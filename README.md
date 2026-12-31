@@ -2,14 +2,15 @@
 
 *Created by DethDatGamer AKA Jarron Person*
 
-![Title screen](Docs/title.png)
+![Bodega Beasts](Docs/thumbnail.png)
 
 An original top-down adventure with a 90s Baltimore-inspired look. Explore ten towns, catch and raise 256 Beastkins, win ten dojos, climb the pagoda, and take on the two gangs that want the valley to go quiet.
 
 | | |
 |---|---|
+| ![Title screen](Docs/title.png) | ![Splash](Docs/splash.png) |
 | ![City](Docs/city.png) | ![Battle](Docs/battle.png) |
-| ![Dojo](Docs/dojo.png) | ![Splash](Docs/splash.png) |
+| ![Dojo](Docs/dojo.png) | |
 
 ## Play
 
