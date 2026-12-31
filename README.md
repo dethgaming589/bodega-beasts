@@ -21,7 +21,7 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 | ![Title screen](Docs/title.png) | ![Marrow opens the story on the morning radio](Docs/story.png) |
 | ![Choosing a first partner](Docs/partner.png) | ![Walking around Lanternport](Docs/city.png) |
 | ![An autumn battle](Docs/autumn.png) | ![Fighting beside your team in a dojo](Docs/dojo_battle.png) |
-| ![A dojo puzzle](Docs/puzzle.png) | ![The magic shop](Docs/magic_shop.png) |
+| ![A boulder puzzle in a dojo](Docs/puzzle.png) | ![The magic shop](Docs/magic_shop.png) |
 | ![Driving to the next town](Docs/driving.png) | ![Flying](Docs/flying.png) |
 | ![Sailing](Docs/sailing.png) | ![Choosing a ride](Docs/rides.png) |
 
@@ -29,7 +29,7 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 
 - **Catch and raise 256 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new.
 - **Explore a connected world:** a valley, a harbor city, ten towns, wild roads, 15 caves and 20 ancient ruins with sliding-tile puzzles.
-- **Win ten dojos,** each with a puzzle before its leader, then climb the pagoda and face the Elite Three.
+- **Win ten dojos,** each with a boulder puzzle before its leader, then climb the pagoda and face the Elite Three.
 - **Fight beside your team** in dojos, the pagoda and boss battles, with 48 weapons and a book of spells.
 - **Follow a full story:** a prologue, 12 chapters and an epilogue, with two villain gangs, a hometown rival and a missing father.
 - **Make it yours:** hairstyles, 90s outfits, nicknames, menu colors, homes to buy, and a bike, moped, car, boat and plane to paint.
@@ -43,10 +43,10 @@ Get the game from the **Releases** page.
 - **Linux:** run this to download, extract and install the game, then open it from your app menu. Needs a graphics card with Vulkan.
 
   ```
-  gh api repos/dethgaming589/bodega-beasts/contents/install.sh -H "Accept: application/vnd.github.raw" | bash
+  curl -fsSL https://raw.githubusercontent.com/dethgaming589/bodega-beasts/main/install.sh | bash
   ```
 
-  This uses the [GitHub CLI](https://cli.github.com), signed in to an account that can see this repo. To install by hand instead, extract `BodegaBeasts-Linux.tar.gz` and run `./BodegaBeasts.sh`. To remove it, see [Remove the game](#remove-the-game).
+  To install by hand instead, extract `BodegaBeasts-Linux.tar.gz` and run `./BodegaBeasts.sh`. To remove it, see [Remove the game](#remove-the-game).
 - **Android:** install `BodegaBeasts-Android.apk` (Android 8 or newer, 64-bit). This is a test build that has not been tried on a real phone yet.
 - **Windows:** no download yet. Build it with `BuildWindows.bat` (see below).
 
@@ -59,14 +59,14 @@ Get the game from the **Releases** page.
 | Menu | Tab | Menu | Options | + |
 | Switch ride | R | Y | Triangle | X |
 
-The game notices whether you are using a keyboard, a controller or touch, and its hints change to match. If it guesses wrong, choose the layout in **Tab > Buttons**. Phones show on-screen buttons, which hide while a controller is in use. Controller support has only been tested with simulated input so far.
+The game notices whether you are using a keyboard, a controller or touch, and its hints change to match. If it guesses wrong, choose the layout in **Tab > Buttons**. Phones show on-screen buttons, which hide while a controller is in use; tap **RUN** once to keep running and again to walk. Controller support has only been tested with simulated input so far.
 
 ## Remove the game
 
 **Linux:** close the game, then run:
 
 ```
-gh api repos/dethgaming589/bodega-beasts/contents/install.sh -H "Accept: application/vnd.github.raw" | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/dethgaming589/bodega-beasts/main/install.sh | bash -s -- --uninstall
 ```
 
 This removes the game, its app launcher entry and its icon. Your save is kept, so you can install again later and carry on.
