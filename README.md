@@ -61,6 +61,10 @@ Get the game from the **Releases** page.
 
 The game notices whether you are using a keyboard, a controller or touch, and its hints change to match. If it guesses wrong, choose the layout in **Tab > Buttons**. Phones show on-screen buttons, which hide while a controller is in use; tap **RUN** once to keep running and again to walk. Controller support has only been tested with simulated input so far.
 
+On a phone you can also tap menu choices, moves and puzzle pieces directly. Lists where a slip could cost you, such as shops and the world map, need a second tap to confirm.
+
+There are three save slots. **New game** asks which one to use, and **Continue** lets you pick when you have more than one.
+
 ## Remove the game
 
 **Linux:** close the game, then run:
