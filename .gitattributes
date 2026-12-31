@@ -1,0 +1,5 @@
+*.uasset binary
+*.umap binary
+*.png binary
+*.bat text eol=crlf
+Config/DefaultEngine.ini filter=notoken

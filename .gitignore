@@ -1,0 +1,17 @@
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+Packages/
+Platforms/
+.vscode/
+.freebuff
+.ignore
+Makefile
+*.code-workspace
+*.sln
+*.apk
+*.tar.gz
+__pycache__/
+*.pyc
