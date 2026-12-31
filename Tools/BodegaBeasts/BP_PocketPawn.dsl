@@ -193,7 +193,7 @@
       (set `local.D` (`KismetMathLibrary.RandomInteger` 4))
       (if (== (`KismetArrayLibrary.Array_Get` (`self.Wan`) (`local.K`)) 1)
         (set `local.X` (+ (`KismetArrayLibrary.Array_Get` (`self.NX`) (`local.K`)) (select `int` (`local.D`) :`0` 0 :`1` -1 :`2` 1 :`3` 0 :!type "Integer"))) (set `local.Y` (+ (`KismetArrayLibrary.Array_Get` (`self.NY`) (`local.K`)) (select `int` (`local.D`) :`0` 1 :`1` 0 :`2` 0 :`3` -1 :!type "Integer")))
-        (set `local.Go2` (and (== (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (`local.Y`) 64) (`local.X`)) 1) ".") (and (<= (`KismetMathLibrary.Abs_Int` (- (`local.X`) (`KismetArrayLibrary.Array_Get` (`self.HX`) (`local.K`)))) 3) (and (<= (`KismetMathLibrary.Abs_Int` (- (`local.Y`) (`KismetArrayLibrary.Array_Get` (`self.HY`) (`local.K`)))) 2) (and (not (and (== (`local.X`) (`self.PX`)) (== (`local.Y`) (`self.PY`)))) (and (not (and (== (`local.X`) (`self.AX`)) (== (`local.Y`) (`self.AY`)))) (and (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) 0) 64) (+ (`local.X`) 1)) 1) ">") (and (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) 0) 64) (+ (`local.X`) -1)) 1) ">") (and (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) 1) 64) (+ (`local.X`) 0)) 1) ">") (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) -1) 64) (+ (`local.X`) 0)) 1) ">"))))))))))
+        (set `local.Go2` (and (== (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (`local.Y`) 64) (`local.X`)) 1) ".") (and (not (`KismetArrayLibrary.Array_Contains` (`self.Front`) (+ (+ (* 4096 (`self.Area`)) (* 64 (`local.Y`))) (`local.X`)))) (and (<= (`KismetMathLibrary.Abs_Int` (- (`local.X`) (`KismetArrayLibrary.Array_Get` (`self.HX`) (`local.K`)))) 3) (and (<= (`KismetMathLibrary.Abs_Int` (- (`local.Y`) (`KismetArrayLibrary.Array_Get` (`self.HY`) (`local.K`)))) 2) (and (not (and (== (`local.X`) (`self.PX`)) (== (`local.Y`) (`self.PY`)))) (and (not (and (== (`local.X`) (`self.AX`)) (== (`local.Y`) (`self.AY`)))) (and (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) 0) 64) (+ (`local.X`) 1)) 1) ">") (and (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) 0) 64) (+ (`local.X`) -1)) 1) ">") (and (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) 1) 64) (+ (`local.X`) 0)) 1) ">") (!= (`KismetStringLibrary.GetSubstring` (`self.Sol`) (+ (* (+ (`local.Y`) -1) 64) (+ (`local.X`) 0)) 1) ">")))))))))))
         (if (`local.Go2`)
           (`self.PutTile` (`KismetArrayLibrary.Array_Get` (`self.NX`) (`local.K`)) (`KismetArrayLibrary.Array_Get` (`self.NY`) (`local.K`)) ".") (`self.PutTile` (`local.X`) (`local.Y`) "@")
           (`KismetArrayLibrary.Array_Set` (`self.NX`) (`local.K`) (`local.X`) true) (`KismetArrayLibrary.Array_Set` (`self.NY`) (`local.K`) (`local.Y`) true) (`KismetArrayLibrary.Array_Set` (`self.NF`) (`local.K`) (`local.D`) true)
@@ -298,6 +298,7 @@
         (`KismetArrayLibrary.Array_Set` (`self.Theme`) (`local.At`) (`KismetMathLibrary.Clamp` (+ (`KismetArrayLibrary.Array_Get` (`self.Theme`) (`local.At`)) (* (`self.NavX`) (`KismetMathLibrary.SelectInt` 25 5 (`self.Run`)))) 0 255) true)))))
   (if (or (`self.Ok`) (or (`self.Back`) (`self.MenuKey`))) (`self.SaveGame`) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Perk.FX_Perk" 0.4 1.4) (set `self.Sub` 0) (set `self.Cursor` 11)))
 (fn `NewGame`
+  (set `self.Ride` 0) (set `self.RunLock` false) (set `self.Afloat` false)
   (`KismetArrayLibrary.Array_Resize` (`self.Look`) 9) (`self.Preset` 0)
   (set `self.DayN` 0) (set `self.Story` 0) (set `self.Opening` 1) (set `self.PlayerN` "") (set `self.Extra` 0)
   (`KismetArrayLibrary.Array_Clear` (`self.PSpecies`)) (`KismetArrayLibrary.Array_Clear` (`self.PLevel`)) (`KismetArrayLibrary.Array_Clear` (`self.PXP`)) (`KismetArrayLibrary.Array_Clear` (`self.PHP`)) (`KismetArrayLibrary.Array_Clear` (`self.PNick`)) (`KismetArrayLibrary.Array_Clear` (`self.SSpecies`)) (`KismetArrayLibrary.Array_Clear` (`self.SLevel`)) (`KismetArrayLibrary.Array_Clear` (`self.SXP`)) (`KismetArrayLibrary.Array_Clear` (`self.SHP`)) (`KismetArrayLibrary.Array_Clear` (`self.SNick`))
@@ -342,8 +343,8 @@
   (bind (_sv _oks) (cast `/Game/WildsparkPocket/Blueprints/BP_PocketSave.BP_PocketSave_C` (`GameplayStatics.CreateSaveGameObject` "/Game/WildsparkPocket/Blueprints/BP_PocketSave.BP_PocketSave_C") :!pure true))
   (if _oks
     (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PadSet` _sv (`self.PadSet`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.TouchM` _sv (`self.TouchM`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Trial` _sv (`self.Trial`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.RideC` _sv (`self.RideC`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PNick` _sv (`self.PNick`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.SNick` _sv (`self.SNick`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PlayerN` _sv (`self.PlayerN`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Opening` _sv (`self.Opening`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Charm` _sv (`self.Charm`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Bag` _sv (`self.Bag`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Jam` _sv (`self.Jam`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Link` _sv (`self.Link`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Story` _sv (`self.Story`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.TimeMin` _sv (`self.TimeMin`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.DayN` _sv (`self.DayN`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Treats` _sv (`self.Treats`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Calm` _sv (`self.Calm`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Theme` _sv (`self.Theme`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Area` _sv (`self.Area`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Coins` _sv (`self.Coins`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Weapon` _sv (`self.Weapon`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.OwnW` _sv (`self.OwnW`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Spells` _sv (`self.Spells`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Homes` _sv (`self.Homes`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Trophies` _sv (`self.Trophies`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Found` _sv (`self.Found`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Rides` _sv (`self.Rides`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Ruins` _sv (`self.Ruins`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Beat` _sv (`self.Beat`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.HMP` _sv (`self.HMP`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.SSpecies` _sv (`self.SSpecies`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.SLevel` _sv (`self.SLevel`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.SXP` _sv (`self.SXP`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.SHP` _sv (`self.SHP`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Look` _sv (`self.Look`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PSpecies` _sv (`self.PSpecies`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PLevel` _sv (`self.PLevel`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PXP` _sv (`self.PXP`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PHP` _sv (`self.PHP`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Dex` _sv (`self.Dex`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PX` _sv (`self.PX`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.PY` _sv (`self.PY`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Dir` _sv (`self.Dir`)) (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.Volume` _sv (`self.Volume`))
-    (`GameplayStatics.SaveGameToSlot` _sv "WildsparkPocket" 0)
-    (set `self.HasSave` true)))
+    (bind _did (`GameplayStatics.SaveGameToSlot` _sv "WildsparkPocket" 0))
+    (set `self.SaveBad` (not _did)) (if _did (set `self.HasSave` true))))
 (fn `LoadGame`
   (if (`GameplayStatics.DoesSaveGameExist` "WildsparkPocket" 0)
     (bind _raw (`GameplayStatics.LoadGameFromSlot` "WildsparkPocket" 0))
@@ -1126,12 +1127,12 @@
     (:`18` (`self.HealTeam`) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Perk.FX_Perk" 0.6 1.0)
       (if (and (>= (`self.TimeMin`) 360.0) (< (`self.TimeMin`) 1080.0)) (set `self.TimeMin` 1230.0) (`self.SaveGame`) (`self.ClearQueue`)
 (set `self.TalkTo` 0)
-(`self.Push` "You take a long nap in your own bed. It is night when everyone wakes up rested, and your adventure is saved." 0)
+(`self.Push` (`KismetMathLibrary.SelectString` "You take a long nap, and everyone wakes up rested. But the game could not be saved. Check your free disk space." "You take a long nap in your own bed. It is night when everyone wakes up rested, and your adventure is saved." (`self.SaveBad`)) 0)
 (set `self.Mode` 3)
 (`self.NextEvent`)
         (else (if (>= (`self.TimeMin`) 1080.0) (set `self.DayN` (+ (`self.DayN`) 1))) (set `self.TimeMin` 420.0) (`self.SaveGame`) (`self.ClearQueue`)
 (set `self.TalkTo` 0)
-(`self.Push` "You sleep until morning in your own bed. Everyone wakes up rested, and your adventure is saved." 0)
+(`self.Push` (`KismetMathLibrary.SelectString` "You sleep until morning, and everyone is rested. But the game could not be saved. Check your free disk space." "You sleep until morning in your own bed. Everyone wakes up rested, and your adventure is saved." (`self.SaveBad`)) 0)
 (set `self.Mode` 3)
 (`self.NextEvent`))))
     (:`19` (`self.ClearQueue`)
@@ -1198,7 +1199,7 @@
 (`self.NextEvent`) (set `self.Pending` 10))
     (:`30` (`self.HealTeam`) (`self.SaveGame`) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Perk.FX_Perk" 0.6 1.0) (`self.ClearQueue`)
 (set `self.TalkTo` 0)
-(`self.Push` "HEAL HOUSE: Your team is rested, your magic is full, and your adventure is saved." 0)
+(`self.Push` (`KismetMathLibrary.SelectString` "HEAL HOUSE: Your team is rested. But the game could not be saved. Check your free disk space." "HEAL HOUSE: Your team is rested, your magic is full, and your adventure is saved." (`self.SaveBad`)) 0)
 (set `self.Mode` 3)
 (`self.NextEvent`))
     (:`31` (set `self.Shop` 3) (set `self.Mode` 8) (set `self.Cursor` 0) (set `self.Msg` "Every ride here purrs. What are you driving home?") (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.4 1.2))
@@ -1785,7 +1786,7 @@
     (:`3`
       (set `self.Roll` (`KismetMathLibrary.RandomFloat`))
       (if (or (> (`self.Duel`) 0) (< (`self.Roll`) 0.8))
-        (`self.Push` (`KismetMathLibrary.SelectString` "You bow and step out of the ring." "You got away safely." (> (`self.Duel`) 0)) 0) (set `self.NextPhase` 5)
+        (`self.Push` (`KismetMathLibrary.SelectString` (`KismetMathLibrary.SelectString` "You bow and step out of the ring." (`KismetMathLibrary.SelectString` "You slip away before they can stop you." (`KismetMathLibrary.SelectString` "You get out alive. This is not over." "You call it a day and step back." (and (>= (`self.Duel`) 59) (<= (`self.Duel`) 63))) (and (>= (`self.Duel`) 45) (<= (`self.Duel`) 58))) (<= (`self.Duel`) 13)) "You got away safely." (> (`self.Duel`) 0)) 0) (set `self.NextPhase` 5)
         (else (`self.Push` "No way out this time!" 0) (`self.FoeTurn`))))
     (:`4` (`self.HunterAct`) (if (> (`self.FoeHP`) 0) (`self.FoeTurn`)))
     (:`5`
@@ -1856,6 +1857,10 @@
         (set `self.AtRival` (<= (`self.FoeHP`) 0))
         (`self.Push` (`KismetStringLibrary.Concat_StrStr` "You cast " (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.SpName`) (`self.CastEl`)) "!")) 13)
         (`self.HunterHit` (`KismetArrayLibrary.Array_Get` (`self.SpPow`) (`self.CastEl`)) (`self.CastEl`))))))))
+(fn `Rally`
+  (locals (Up :type Boolean))
+  (for _i (range (`KismetArrayLibrary.Array_Length` (`self.PHP`))) (if (> (`KismetArrayLibrary.Array_Get` (`self.PHP`) _i) 0) (set `local.Up` true)))
+  (if (not (`local.Up`)) (`KismetArrayLibrary.Array_Set` (`self.PHP`) 0 1 true) (`self.Push` (`KismetStringLibrary.Concat_StrStr` (`KismetMathLibrary.SelectString` (`KismetArrayLibrary.Array_Get` (`self.PNick`) 0) (`KismetArrayLibrary.Array_Get` (`self.Names`) (`KismetArrayLibrary.Array_Get` (`self.PSpecies`) 0)) (!= (`KismetArrayLibrary.Array_Get` (`self.PNick`) 0) "")) " gets back up for you!") 16)))
 (fn `HunterHit`
   (params (Pow :type Integer) (El :type Integer))
   (locals (Dmg :type Integer) (Mult :type Float))
@@ -1865,7 +1870,7 @@
   (if (`self.AtRival`)
     (set `self.RHP` (`KismetMathLibrary.Max` 0 (- (`self.RHP`) (`local.Dmg`))))
     (`self.Push` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.RName`) (- (`self.Duel`) 1)) " staggers back!") 14)
-    (if (<= (`self.RHP`) 0) (`self.Push` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.RName`) (- (`self.Duel`) 1)) (`KismetMathLibrary.SelectString` " is struck down! The battle is over!" " is knocked out! The battle is over!" (and (>= (`self.Duel`) 59) (<= (`self.Duel`) 63)))) 5) (set `self.Won` true) (`self.GiveXP`) (`self.WinDuel`) (set `self.NextPhase` 5))
+    (if (<= (`self.RHP`) 0) (`self.Push` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.RName`) (- (`self.Duel`) 1)) (`KismetMathLibrary.SelectString` " is struck down! The battle is over!" " is knocked out! The battle is over!" (and (>= (`self.Duel`) 59) (<= (`self.Duel`) 63)))) 5) (set `self.Won` true) (`self.Rally`) (`self.GiveXP`) (`self.WinDuel`) (set `self.NextPhase` 5))
     (else
       (set `self.FoeHP` (`KismetMathLibrary.Max` 0 (- (`self.FoeHP`) (`local.Dmg`))))
       (`self.Push` (`KismetMathLibrary.SelectString` "It hits hard!" (`KismetMathLibrary.SelectString` "It barely tickles..." "A solid hit." (< (`local.Mult`) 0.9)) (> (`local.Mult`) 1.3)) 1))))
@@ -1969,6 +1974,7 @@
 (fn `CheckEnd`
   (if (<= (`self.FoeHP`) 0)
     (`self.Push` (`KismetStringLibrary.Concat_StrStr` (`KismetMathLibrary.SelectString` "Wild " "" (== (`self.Duel`) 0)) (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.Names`) (`self.FoeS`)) " is worn out and slips away.")) 5)
+    (if (or (== (`self.Duel`) 0) (>= (`self.FoeI`) (`KismetMathLibrary.SelectInt` 1 2 (>= (`self.Duel`) 84)))) (`self.Rally`))
     (`self.GiveXP`)
     (if (== (`self.Duel`) 0) (set `self.NextPhase` 5)
       (elif (< (`self.FoeI`) (`KismetMathLibrary.SelectInt` 1 2 (>= (`self.Duel`) 84)))
@@ -2030,7 +2036,7 @@
             (:`7` (set `self.Cursor` 7))
             (:`8` (`self.SaveGame`) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Perk.FX_Perk" 0.5 1.0) (set `self.Mode` 1) (`self.ClearQueue`)
 (set `self.TalkTo` 0)
-(`self.Push` "Your adventure is saved." 0)
+(`self.Push` (`KismetMathLibrary.SelectString` "The game could not be saved. Check your free disk space, then try again." "Your adventure is saved." (`self.SaveBad`)) 0)
 (set `self.Mode` 3)
 (`self.NextEvent`))
             (:`9` (`self.SaveGame`) (set `self.Mode` 0) (set `self.Cursor` 0) (`self.PlayMusic` 0))

@@ -84,7 +84,7 @@ DOT|That is Josie's tune. She used to hum it while I sewed. You would not rememb
 YOU|What was she like?
 DOT|Loud. Gloriously loud. She sang the part in the middle, the part that answers. The rest of us were just holding the door open for her.
 DOT|She got sick the winter before your father left. She sang right up to the end of it. ... I am going to mop now. Go bother some brokers.''')
-beat(4,(4,4),'Beat four Bureau officers. They stand in Lanternport, Drumhollow, Lotus Heights, Cobblecrest and beyond.','''N|The last broker's briefcase bursts open. Inside is a catalogue, printed on paper as thick as a cracker.
+beat(4,(4,4),'Beat four Bureau officers. Look in Lanternport, Drumhollow, Lotus Heights and beyond.','''N|The last broker's briefcase bursts open. Inside is a catalogue, printed on paper as thick as a cracker.
 YOU|Small beasts, nine ninety-nine. Medium. Large. Collector's grade. They have put a price on every kind in Marrow's book.
 N|You turn to the last page. There is a drawing of a small round beast like a drum. You know the scuff on its left side.
 YOU|Drumlo. No price. It just says: Reserved for the Chair.
