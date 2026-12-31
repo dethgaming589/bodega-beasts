@@ -3,3 +3,4 @@
 *.png binary
 *.bat text eol=crlf
 Config/DefaultEngine.ini filter=notoken
+*.sh text eol=lf

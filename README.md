@@ -15,7 +15,13 @@ An original top-down adventure with a 90s Baltimore-inspired look. Explore ten t
 
 Get the game from the **Releases** page.
 
-- **Linux:** extract `BodegaBeasts-Linux.tar.gz` and run `./BodegaBeasts.sh`. Needs a graphics card with Vulkan.
+- **Linux:** run this to download, extract and install the game, then open it from your app menu. Needs a graphics card with Vulkan.
+
+  ```
+  gh api repos/dethgaming589/bodega-beasts/contents/install.sh -H "Accept: application/vnd.github.raw" | bash
+  ```
+
+  This uses the [GitHub CLI](https://cli.github.com), signed in to an account that can see this repo. To install by hand instead, extract `BodegaBeasts-Linux.tar.gz` and run `./BodegaBeasts.sh`. To remove the game, run `bash install.sh --uninstall`.
 - **Android:** install `BodegaBeasts-Android.apk` (Android 8 or newer, 64-bit). This is a test build that has not been tried on a real phone yet.
 - **Windows:** no download yet. Build it with `BuildWindows.bat` (see below).
 
