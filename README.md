@@ -46,7 +46,7 @@ Get the game from the **Releases** page.
   gh api repos/dethgaming589/bodega-beasts/contents/install.sh -H "Accept: application/vnd.github.raw" | bash
   ```
 
-  This uses the [GitHub CLI](https://cli.github.com), signed in to an account that can see this repo. To install by hand instead, extract `BodegaBeasts-Linux.tar.gz` and run `./BodegaBeasts.sh`. To remove the game, run `bash install.sh --uninstall`.
+  This uses the [GitHub CLI](https://cli.github.com), signed in to an account that can see this repo. To install by hand instead, extract `BodegaBeasts-Linux.tar.gz` and run `./BodegaBeasts.sh`. To remove it, see [Remove the game](#remove-the-game).
 - **Android:** install `BodegaBeasts-Android.apk` (Android 8 or newer, 64-bit). This is a test build that has not been tried on a real phone yet.
 - **Windows:** no download yet. Build it with `BuildWindows.bat` (see below).
 
@@ -60,6 +60,26 @@ Get the game from the **Releases** page.
 | Switch ride | R | Y | Triangle | X |
 
 The game notices whether you are using a keyboard, a controller or touch, and its hints change to match. If it guesses wrong, choose the layout in **Tab > Buttons**. Phones show on-screen buttons, which hide while a controller is in use. Controller support has only been tested with simulated input so far.
+
+## Remove the game
+
+**Linux:** close the game, then run:
+
+```
+gh api repos/dethgaming589/bodega-beasts/contents/install.sh -H "Accept: application/vnd.github.raw" | bash -s -- --uninstall
+```
+
+This removes the game, its app launcher entry and its icon. Your save is kept, so you can install again later and carry on.
+
+To delete your save and settings too, run this afterwards. **It can't be undone.**
+
+```
+rm -r ~/.config/Epic/MyProject4
+```
+
+If you extracted the game by hand, just delete the `BodegaBeasts` folder.
+
+**Android:** hold the Bodega Beasts icon and choose **Uninstall**. This normally deletes your save too.
 
 ## Build it yourself
 
