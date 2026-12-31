@@ -88,7 +88,7 @@ _g=[list(HD['s3'][y*64:y*64+64]) for y in range(48)]
 for y_,row_ in enumerate(BD['grid']): _g[12+y_][48:64]=list(row_)
 HD['s3']=''.join(''.join(q_) for q_ in _g)
 for x_,y_,i_ in BD['spots']: HD['spots'].append((3,x_,y_)); HD['D']['SKey'].append(_k(3,x_,y_)); HD['D']['SId'].append(i_)
-for a_,x_,y_,t_ in ((1,37,10,(3,55,22,3)),(1,38,10,(3,55,22,3)),(3,55,23,(1,37,11,0)),(3,56,23,(1,38,11,0)),
+for a_,x_,y_,t_ in ((1,39,10,(3,55,22,3)),(1,40,10,(3,55,22,3)),(3,55,23,(1,39,11,0)),(3,56,23,(1,40,11,0)),
     (0,41,34,(0,20,18,0)),(0,42,34,(0,21,18,0)),(0,20,17,(0,41,35,0)),(0,21,17,(0,42,35,0))):   # valley tunnel
     HD['warps'].append((a_,x_,y_)); HD['D']['WKey'].append(_k(a_,x_,y_))
     for n_,z_ in zip(('WA','WX','WY','WD'),t_): HD['D'][n_].append(z_)
@@ -2641,7 +2641,7 @@ D['BP_PocketHUD']=f'''
   ; Dot's Bodega: an Alleykit helps behind the counter, and Penny keeps watch from her crate
   (if (and {IN(3)} (and (>= {P('PX')} 48) (and (>= {P('PY')} 12) (< {P('PY')} 24))))
     {mini(209,0,792,225,fr=MARCH(1.2))}
-    {spr('T_PocketInside',796,303,24,24,f"(* {24/1024} {fl(sel(mod(tr('(* 1.4 '+P('Clock')+')'),6),[0,0,1,0,2,1]))})",.5,24/1024,24/768)})
+    {spr('T_PocketPenny',796,303,24,24,f"(* {1/3} {fl(sel(mod(tr('(* 1.4 '+P('Clock')+')'),6),[0,0,1,0,2,1]))})",0,1/3,1)})
   (for _g (range ({AR}Array_Length` {P('GSA')}))
     (if (== {pa('GSA','_g')} {P('Area')})
       (bind _gx {fl('(* 16 '+pa('GSX','_g')+')')}) (bind _gy {fl('(* 16 '+pa('GSY','_g')+')')})
@@ -3130,7 +3130,7 @@ D['BP_PocketHUD']=f'''
       (else {txt(pa('HName','_n'),18,'_y')} {txt(ss('"Yours"',st(pa('HPrice','_n')),f"(> {pa('Homes','_n')} 0)"),170,'_y',GO)})))
   (if (< {P('Shop')} 2) {txt(cat(st('(+ 1 _cur)'),ss('" / 23"','" / 22"',f"(== {P('Shop')} 0)")),170,12,SOFT)})
   (if (== {P('Shop')} 4)
-    (if (== _cur 4) {spr('T_PocketInside',265,28,72,72,f"(* {24/1024} {fl(si(1,0,'(> '+sin('(* 5.0 '+P('Clock')+')')+' 0.0)'))})",.5,24/1024,24/768)}
+    (if (== _cur 4) {spr('T_PocketPenny',265,28,72,72,f"(* {1/3} {fl(si(1,0,'(> '+sin('(* 5.0 '+P('Clock')+')')+' 0.0)'))})",0,1/3,1)}
       (else {mini(pa('PSpecies',0),0,265,24,72,fr=MARCH(3))}))
     {txt(sel('_cur',['Heals your whole team and your magic.','Your lead monster grows one level.','Next 5 sparks catch better.','No wild monsters for 150 steps.','For Penny. She earned it.','In battle: half health.','In battle: full health.','In battle: wakes a friend.'],'String'),234,106,CY,22)}
     {txt(ss(cat('"You have "',st(pa('Bag',f'({M}Max` 0 (- _cur 5))'))),cat('"Treats "',st(P('Treats')),'"  Calm "',st(P('Calm'))),'(> _cur 4)'),234,138,SOFT)}

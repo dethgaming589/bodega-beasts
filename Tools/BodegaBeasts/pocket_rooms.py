@@ -201,3 +201,4 @@ if __name__=='__main__':
         reg.append('Marrow\'s House' if tag=='Marrow' else dict(heal='Heal House',gun='Volt Bolt',blade='Iron Petal',rides='Deth Motors',item='Item Shop',hq=('Goldspire Floor %d' if tag in(0,1,2) else 'Bureau Level %d')%(tag%3+2) if kind=='hq' else '').get(kind) or names[h]+' Family Home'); h+=kind in('home','item')
     json.dump(dict(sol=[''.join(c for l in s for c in l) for s in S],spots=spots,warps=warps,people=people,open=OPEN,reg=reg,doors=[[a,list(t),y] for a,t,y,_,_ in DOORS],items=[[a,t[0],y] for a,t,y,k,_ in DOORS if k=='item']),open(D+'rooms.json','w'))
     print(n,'sheets',len(people),'people',max(len(p[4]) for p in people),use)
+    import subprocess,sys; subprocess.run([sys.executable,'pocket_magic.py'],check=True) # the magic shop replaces room 8

@@ -45,6 +45,9 @@ def blk(x,y,w=1,h=1,c='#'):
         for m in range(w): g[y+n][x+m]=c
 blk(5,5,6,1,'@'); blk(5,4,6,1); blk(6,3,4,1); blk(11,3,4,1); blk(1,4,3,2); blk(12,7,2,1); blk(1,9); blk(14,9)
 # ---------------------------------------------------------------- write sheet and data
+if json.load(open(D+'rooms.json'))['reg'][8]!='Moonlit Remedies': # freshly generated rooms: keep a clean copy to paint over
+    import shutil
+    for f,e in(('T_PocketRooms0','.png'),('rooms','.json')): shutil.copy(D+f+e,D+f+'_before_magic'+e)
 raw=bytearray(subprocess.run(['ffmpeg','-loglevel','error','-i',D+'T_PocketRooms0_before_magic.png','-f','rawvideo','-pix_fmt','rgba','-'],capture_output=True,check=True).stdout); assert len(raw)==1024*768*4
 for y in range(192): i=((384+y)*1024)*4; raw[i:i+1024]=im.p[y*1024:y*1024+1024]
 png(D+'T_PocketRooms0.png',1024,768,raw)
