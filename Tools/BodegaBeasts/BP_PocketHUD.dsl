@@ -848,7 +848,7 @@
     (`self.Text` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Conv_IntToString` (`local.Hp`)) (`KismetStringLibrary.Concat_StrStr` "/" (`KismetStringLibrary.Conv_IntToString` _hm))) 306.0 181.0 (`self.CText`) 99 999)
     (else (`self.Text` "Free space" 14.0 181.0 (`self.CSoft`) 99 999)))
   (if (!= (`/Game/WildsparkPocket/Blueprints/BP_PocketPawn.Msg` _m) "") (`self.Text` (`/Game/WildsparkPocket/Blueprints/BP_PocketPawn.Msg` _m) 14.0 197.0 (`self.CHi`) 99 999)
-    (elif (< (`/Game/WildsparkPocket/Blueprints/BP_PocketPawn.Picked` _m) 0) (`self.Text` "^E pick up   ^X back   Go past the right edge to turn page" 14.0 197.0 (`self.CSoft`) 99 999)
+    (elif (< (`/Game/WildsparkPocket/Blueprints/BP_PocketPawn.Picked` _m) 0) (`self.Text` "^E pick up   ^R sort   ^X back   Right edge: next page" 14.0 197.0 (`self.CSoft`) 99 999)
 (else (`self.Text` "^E put here or swap   ^X cancel" 14.0 197.0 (`self.CHi`) 99 999)))))
 (fn `DrawGear`
   (bind (_m _okm) (cast `/Game/WildsparkPocket/Blueprints/BP_PocketPawn.BP_PocketPawn_C` (`self.GetOwningPawn`) :!pure true))
