@@ -31,7 +31,10 @@ for k_,d_ in enumerate(DOORS):
 assert len(_seen)==10
 HQ=len(DOORS); assert HQ==86
 for k_ in range(6): DOORS.append((3,(),0,'hq',k_))               # floors 2-4 of Goldspire Tower, then of the Bureau Annex
-HOMES=sum(d[3]=='home' for d in DOORS); print('rooms',len(DOORS),'homes',HOMES); assert len(DOORS)<=96
+# Lotus Heights: the ride shop and six family homes (added last, so earlier rooms keep their places)
+DOORS.append((2,(5,6),21,'rides','Lotus'))
+for x_,y_ in((3,10),(13,17),(43,17),(53,17),(43,10),(43,3)): DOORS.append((2,(x_+2,x_+3),y_+3,'home','Lotus'))
+HOMES=sum(d[3]=='home' for d in DOORS); print('rooms',len(DOORS),'homes',HOMES); assert len(DOORS)<=112
 WALL=[('e8c8a8','c49870'),('c8dcc8','8cb494'),('d8c8e8','a48cc4'),('f0d8b0','d0a868'),('c4d8ec','88a8cc'),('f0c8cc','cc8c98'),('e0e0cc','aeae88'),('d0b8a0','9c7c60')]
 FLOOR=[('c08c5c','b88454','a87848'),('b47c54','ac744c','985f3c'),('d8b080','d0a878','bc9464'),('a88468','a07c60','8c6a50'),('c8a0a0','c09898','ac8484'),('9cb0a8','94a8a0','809690')]
 FAB=[('b83c5c','e8647c','ffa8b0'),('2c78a8','4ca8d8','a0e0f8'),('a86c1c','e8a438','ffe08c'),('3a7a4a','5cb46c','a8e8a8'),('5a3a8a','8a64c4','c4a8f4'),('30344c','586080','9ca8c8')]
@@ -180,7 +183,7 @@ if __name__=='__main__':
     n=(len(DOORS)+15)//16
     with ProcessPoolExecutor(6) as e: R=[x for l in e.map(sheet,range(n)) for x in l]
     S=[[['#']*64 for _ in range(48)] for _ in range(n)]; spots=[]; warps=[]; people=[]; reg=[]; q=random.Random(3); pools={'adult':A_[:],'second':B_[:],'kid':C_[:],'heal':HC[:],'gun':SC[:],'blade':SC[:],'rides':GC[:],'item':IC[:]}; use={k:0 for k in pools}
-    names='Banks Carter Dixon Ellis Foster Greene Hayes Irving Jackson Kelly Lewis Mason Nash Owens Parker Quinn Reed Simms Tate Upton Vance Walker Young Zell Avery Bishop Coles Drew Easton Finley Grant Holmes Ivory James Knox Lane Moss Neal Otis Price Rhodes Shaw Turner Usher Vaughn Wells York Ames Boone Cobb Dale Ford Gaines Hill Ingram Joyner'.split()
+    names='Banks Carter Dixon Ellis Foster Greene Hayes Irving Jackson Kelly Lewis Mason Nash Owens Parker Quinn Reed Simms Tate Upton Vance Walker Young Zell Avery Bishop Coles Drew Easton Finley Grant Holmes Ivory James Knox Lane Moss Neal Otis Price Rhodes Shaw Turner Usher Vaughn Wells York Ames Boone Cobb Dale Ford Gaines Hill Ingram Joyner Kemp Lyons Monroe Nolan Osborne Pratt Rowe Sutton'.split()
     h=0
     for r,g,SP,P in R:
         a,tiles,yb,kind,tag=DOORS[r]; A=26+r//16; X,Y=(r%4)*16,(r%16//4)*12

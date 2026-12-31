@@ -103,7 +103,7 @@ for i_ in range(len(HD['D']['WKey'])):
     if (HD['D']['WA'][i_],HD['D']['WX'][i_],HD['D']['WY'][i_])==(0,22,46): HD['D']['WX'][i_]=20; HD['D']['WY'][i_]=41; _c+=1
 assert _c==2,_c
 SOLS=[sol,city,HD['s2'],HD['s3'],HD['s4']]+HD['towns']+HD['caves']+HD['ruins']+RT['sol']+RM['sol']
-assert len(SOLS)==32
+assert len(SOLS)==33
 for a_,x_,y_ in HD['spots']: SOLS[a_]=put(SOLS[a_],(x_,y_),'@')
 for a_,x_,y_ in HD['warps']: SOLS[a_]=put(SOLS[a_],(x_,y_),'>')
 WEAPONS=[('Tin Sword',6,98,5,0,0),('Harbor Cutlass',8,95,5,300,0),('Comet Blade',14,78,3,1200,0),('Lantern Spear',10,96,2,600,0),('Petal Fan',9,100,4,500,0),('Drum Gauntlet',12,88,0,900,0),
@@ -220,6 +220,8 @@ def warp(a_,x_,y_,b_,u_,w_,d_):
     assert k_ not in HD['D']['WKey'],(a_,x_,y_); HD['D']['WKey'].append(k_)
     for n_,z_ in zip(('WA','WX','WY','WD'),(b_,u_,w_,d_)): HD['D'][n_].append(z_)
 for x_,y_ in RM['open']: cell(1,x_,y_,'.')
+for k_ in (5,6):                                                 # the Lotus Heights ride shop has a real room now, not a counter on the street
+    i_=HD['D']['SKey'].index(_k(2,k_,21)); assert HD['D']['SId'][i_]==31; del HD['D']['SKey'][i_],HD['D']['SId'][i_]
 for w_ in RM['warps']: warp(*w_)
 for a_,x_,y_,i_ in RM['spots']: spot(a_,x_,y_,i_)
 # one road from Springhollow through all ten towns.  Route i leads into town i
@@ -304,8 +306,8 @@ for i_ in range(10):
     for w_ in RM['warps']:
         if w_[0]==5+i_: assert (w_[1],w_[2]) in z_,('door',w_)
 assert (62,24) in _reach(0,(31,40)) and (20,41) in _reach(0,(31,40))
-for a_ in (0,1):
-    z_=_reach(a_,(31,40) if a_==0 else (31,2))
+for a_ in (0,1,2):
+    z_=_reach(a_,((31,40),(31,2),(31,24))[a_])
     for w_ in RM['warps']:
         if w_[0]==a_ and (w_[1],w_[2]) not in z_: print('UNREACHED DOOR',w_)
 # a named sign beside every patch of tall grass
@@ -2263,7 +2265,7 @@ def layer(y0,h,y,spd,c,k=1.0,x0=-1024): # one endless strip of scenery
     return f"""(bind _o{y0} ({M}FMod` (* {TT} {spd}.0) {512*k}))
     (for _i{y0} (range 4) {spr('T_PocketTrip',f"(- (+ -768.0 (* {512*k} {fl(f'_i{y0}')})) _o{y0})",y,512*k,h*k,0,y0/1280,1,h/1280,c)})"""
 def tx(l): return ' '.join(f':`{k}` "{R}Sprites/{n}.{n}"' for k,n in enumerate(l))+' :!type "Texture2D Object Reference"'
-MAPS=['T_PocketMap','T_PocketCity','T_PocketHeights','T_PocketInside','T_PocketDojos']+['T_PocketTown%d'%i for i in range(10)]+['T_PocketCaves%d'%i for i in range(4)]+['T_PocketRuins0','T_PocketRuins1']+['T_PocketRoute%d'%i for i in range(5)]+['T_PocketRooms%d'%i for i in range(6)]
+MAPS=['T_PocketMap','T_PocketCity','T_PocketHeights','T_PocketInside','T_PocketDojos']+['T_PocketTown%d'%i for i in range(10)]+['T_PocketCaves%d'%i for i in range(4)]+['T_PocketRuins0','T_PocketRuins1']+['T_PocketRoute%d'%i for i in range(5)]+['T_PocketRooms%d'%i for i in range(7)]
 OVER=['T_PocketOver','T_PocketCityOver','T_PocketHeightsOver','T_PocketOver','T_PocketOver']+['T_PocketTownOver%d'%i for i in range(10)]+['T_PocketOver']*6+['T_PocketRouteOver%d'%i for i in range(5)]
 def small(row,t): return spr('T_PocketStyle','X','Y',32,32,'(/ '+fl('Cell')+' 12.0)',f"(/ {fl(row)} 72.0)",1/12,1/72,t)
 def big(row,t): return spr('T_PocketStyleBig','X','Y','(* 80.0 K)','(* 80.0 K)',f"(/ (+ (* 2.0 {fl(mod(row,4))}) {fl('Back')}) 8.0)",f"(/ {fl(div(row,4))} 18.0)",1/8,1/18,t)
