@@ -26,16 +26,16 @@ Get the game from the **Releases** page.
 - **Android:** install `BodegaBeasts-Android.apk` (Android 8 or newer, 64-bit). This is a test build that has not been tried on a real phone yet.
 - **Windows:** no download yet. Build it with `BuildWindows.bat` (see below).
 
-| Key | Action |
-|---|---|
-| WASD or arrows | Move |
-| Shift | Run |
-| E | Talk, select, fire |
-| X | Back |
-| Tab | Menu |
-| R | Switch ride |
+| Action | Keyboard | Xbox style | PlayStation style | Switch style |
+|---|---|---|---|---|
+| Move | WASD or arrows | Stick or D-pad | Stick or D-pad | Stick or D-pad |
+| Run | Shift | RT | R2 | ZR |
+| Talk, select, fire | E | A | Cross | B |
+| Back | X | B | Circle | A |
+| Menu | Tab | Menu | Options | + |
+| Switch ride | R | Y | Triangle | X |
 
-Phones show on-screen buttons with the same names. Gamepad buttons are mapped too, but have not been tested.
+The game notices whether you are using a keyboard, a controller or touch, and its hints change to match. If it guesses wrong, choose the layout in **Tab > Buttons**. Phones show on-screen buttons, which hide while a controller is in use. Controller support has only been tested with simulated input so far.
 
 ## Build it yourself
 
