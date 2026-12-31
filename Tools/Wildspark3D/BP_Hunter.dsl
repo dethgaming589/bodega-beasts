@@ -1,0 +1,267 @@
+(event `self.ReceiveBeginPlay`
+  (`KismetArrayLibrary.Array_Resize` (`self.Counts`) 5)
+  (`KismetArrayLibrary.Array_Resize` (`self.LevelUps`) 5)
+  (`KismetArrayLibrary.Array_Resize` (`self.XP`) 5)
+  (set `CharacterMovementComponent.JumpZVelocity` (`self.CharacterMovement`) 560.0)
+  (set `CharacterMovementComponent.AirControl` (`self.CharacterMovement`) 0.6)
+  (`self.LoadSettings`)
+  (`self.LoadProgress`))
+(event `Key|F9`
+  (:`Pressed`
+    ; Press twice to erase the save and start over
+    (if (and (`self.ResetArmed`) (> (`self.BannerTime`) 0.0))
+      (`self.StartOver`)
+      (else
+        (set `self.ResetArmed` true)
+        (set `self.Banner` "START OVER?")
+        (set `self.BannerSub` "Press F9 again to erase your journal and followers")
+        (set `self.BannerTime` 4.0)))))
+(event `Key|P`
+  (:`Pressed` (`self.OpenMenu`)))
+(event `Key|Tab`
+  (:`Pressed` (`self.OpenMenu`)))
+(event `Key|Escape`
+  (:`Pressed` (`self.OpenMenu`)))
+(event `Key|V`
+  (:`Pressed` (set `self.FirstPerson` (not (`self.FirstPerson`)))))
+(event `Key|LeftMouseButton`
+  (:`Pressed` (set `self.Firing` true))
+  (:`Released` (set `self.Firing` false)))
+(event `Key|RightMouseButton`
+  (:`Pressed` (set `self.Aiming` true))
+  (:`Released` (set `self.Aiming` false)))
+(event `Key|SpaceBar`
+  (:`Pressed` (`self.Jump`))
+  (:`Released` (`self.StopJumping`)))
+(event `InputAxisKey|MouseX`
+  (params (AxisValue))
+  (`self.AddControllerYawInput` (* AxisValue (`self.Sensitivity`))))
+(event `InputAxisKey|MouseY`
+  (params (AxisValue))
+  (`self.AddControllerPitchInput` (* AxisValue -1.0 (`self.Sensitivity`))))
+(event `self.ReceiveTick`
+  (params (DeltaSeconds))
+  (bind _pc (`GameplayStatics.GetPlayerController` 0))
+  (if (not (`self.Booted`))
+    ; Title screen waits for the first tick so the controller is ready
+    (set `self.Booted` true)
+    (`self.OpenMenu`))
+  (if (not (`self.Started`))
+    ; Title screen: drift slowly around the live meadow
+    (`self.AddControllerYawInput` (* DeltaSeconds 1.6)))
+  ; Movement
+  (set `CharacterMovementComponent.MaxWalkSpeed` (`self.CharacterMovement`) (* 620.0 (`self.SpeedScale`) (`KismetMathLibrary.SelectFloat` 1.55 1.0 (`PlayerController.IsInputKeyDown` "LeftShift" :`self` _pc))))
+  (`self.AddMovementInput` (`self.GetActorForwardVector`) (- (`KismetMathLibrary.Conv_BoolToDouble` (`PlayerController.IsInputKeyDown` "W" :`self` _pc)) (`KismetMathLibrary.Conv_BoolToDouble` (`PlayerController.IsInputKeyDown` "S" :`self` _pc))))
+  (`self.AddMovementInput` (`self.GetActorRightVector`) (- (`KismetMathLibrary.Conv_BoolToDouble` (`PlayerController.IsInputKeyDown` "D" :`self` _pc)) (`KismetMathLibrary.Conv_BoolToDouble` (`PlayerController.IsInputKeyDown` "A" :`self` _pc))))
+  (if (< (.z (`self.K2_GetActorLocation`)) -2000.0)
+    (`self.K2_SetActorLocation` (0 0 200) false true))
+  ; Timers and blaster feel
+  (set `self.FireCooldown` (`KismetMathLibrary.FMax` 0.0 (- (`self.FireCooldown`) (* DeltaSeconds 1.0))))
+  (set `self.Kick` (`KismetMathLibrary.FMax` 0.0 (- (`self.Kick`) (* DeltaSeconds 7.0))))
+  (set `self.HitFlash` (`KismetMathLibrary.FMax` 0.0 (- (`self.HitFlash`) (* DeltaSeconds 5.0))))
+  (set `self.HurtFlash` (`KismetMathLibrary.FMax` 0.0 (- (`self.HurtFlash`) (* DeltaSeconds 2.0))))
+  (set `self.SinceHurt` (+ (`self.SinceHurt`) DeltaSeconds))
+  (if (> (`self.SinceHurt`) 5.0)
+    (set `self.Health` (`KismetMathLibrary.FMin` 100.0 (+ (`self.Health`) (* DeltaSeconds 12.0)))))
+  (set `self.BannerTime` (`KismetMathLibrary.FMax` 0.0 (- (`self.BannerTime`) (* DeltaSeconds 1.0))))
+  (set `self.Energy` (`KismetMathLibrary.FMin` (`self.MaxEnergy`) (+ (`self.Energy`) (* DeltaSeconds (`self.Recharge`)))))
+  (`CameraComponent.SetFieldOfView` (`KismetMathLibrary.FInterpTo` (`CameraComponent.FieldOfView` (`self.Eyes`)) (`KismetMathLibrary.SelectFloat` 52.0 95.0 (`self.Aiming`)) DeltaSeconds 14.0) :`self` (`self.Eyes`))
+  (`SceneComponent.K2_SetRelativeLocation` (`KismetMathLibrary.MakeVector` (- 52.0 (* (`self.Kick`) 7.0)) 24.0 (+ -22.0 (* (`self.Kick`) 1.5))) :`self` (`self.Blaster`))
+  ; Camera: over the shoulder, or first person with V
+  (bind _fp (`self.FirstPerson`))
+  (set `self.CamDist` (`KismetMathLibrary.FInterpTo` (`self.CamDist`) (`KismetMathLibrary.SelectFloat` 0.0 (`KismetMathLibrary.SelectFloat` 230.0 400.0 (`self.Aiming`)) _fp) DeltaSeconds 12.0))
+  (set `SpringArmComponent.TargetArmLength` (`self.Boom`) (`self.CamDist`))
+  (set `SpringArmComponent.SocketOffset` (`self.Boom`) (`KismetMathLibrary.SelectVector` (0 0 0) (`KismetMathLibrary.SelectVector` (0 65 30) (0 -150 10) (`self.Started`)) _fp))
+  (`SceneComponent.SetVisibility` _fp true :`self` (`self.Blaster`))
+  (`SceneComponent.SetVisibility` (not _fp) true :`self` (`self.Figure`))
+  ; Hunter animation: stride, arm swing, aim
+  (bind _spd (`KismetMathLibrary.VSizeXY` (`self.GetVelocity`)))
+  (bind _air (`NavMovementComponent.IsFalling` :`self` (`self.CharacterMovement`)))
+  (set `self.WalkPhase` (+ (`self.WalkPhase`) (* _spd DeltaSeconds 0.016)))
+  (set `self.Swing` (`KismetMathLibrary.FInterpTo` (`self.Swing`) (`KismetMathLibrary.SelectFloat` 30.0 (* 38.0 (`KismetMathLibrary.FMin` 1.0 (/ _spd 500.0)) (`KismetMathLibrary.Sin` (`self.WalkPhase`))) _air) DeltaSeconds 18.0))
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 (`self.Swing`) 0.0) :`self` (`self.LegL`))
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 (- 0.0 (`self.Swing`)) 0.0) :`self` (`self.LegR`))
+  ; Knees fold as each leg swings forward; the elbow follows the arm
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 (- -4.0 (`KismetMathLibrary.FMax` 0.0 (* 46.0 (/ _spd 700.0) (`KismetMathLibrary.Cos` (`self.WalkPhase`))))) 0.0) :`self` (`self.ShinL`))
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 (- -4.0 (`KismetMathLibrary.FMax` 0.0 (* -46.0 (/ _spd 700.0) (`KismetMathLibrary.Cos` (`self.WalkPhase`))))) 0.0) :`self` (`self.ShinR`))
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 (+ 14.0 (* 30.0 (`KismetMathLibrary.FMin` 1.0 (/ _spd 500.0)))) 0.0) :`self` (`self.GloveL`))
+  ; Title screen: the hunter turns to greet the player
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 0.0 (`KismetMathLibrary.SelectFloat` 0.0 158.0 (`self.Started`))) :`self` (`self.Figure`))
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 (* -0.8 (`self.Swing`)) 0.0) :`self` (`self.ArmL`))
+  (`SceneComponent.K2_SetRelativeRotation` (`KismetMathLibrary.MakeRotator` 0.0 (+ (.pitch (`self.GetControlRotation`)) (* 7.0 (`self.Kick`))) 0.0) :`self` (`self.GunArm`))
+  ; Shooting
+  (if (and (`self.Firing`) (<= (`self.FireCooldown`) 0.0))
+    (if (>= (`self.Energy`) 8.0)
+      (set `self.Energy` (- (`self.Energy`) 8.0))
+      (set `self.FireCooldown` 0.16)
+      (set `self.Kick` 1.0)
+      (`GameplayStatics.PlaySound2D` "/Game/Wildspark/Audio/S_Fire.S_Fire" 0.45 (`KismetMathLibrary.RandomFloatInRange` 0.94 1.06))
+      (bind _eye (+ (`SceneComponent.K2_GetComponentLocation` :`self` (`self.Eyes`)) (`KismetMathLibrary.Multiply_VectorFloat` (`SceneComponent.GetForwardVector` :`self` (`self.Eyes`)) (`self.CamDist`))))
+      (bind _far (+ _eye (`KismetMathLibrary.Multiply_VectorFloat` (`SceneComponent.GetForwardVector` :`self` (`self.Eyes`)) 12000.0)))
+      (bind (_hit _ok) (`KismetSystemLibrary.LineTraceSingle` _eye _far "TraceTypeQuery1"))
+      (bind (_b _io _tm _ds _hl) (`GameplayStatics.BreakHitResult` _hit))
+      (bind _mz (`KismetMathLibrary.SelectVector` (`SceneComponent.K2_GetComponentLocation` :`self` (`self.Muzzle`)) (`SceneComponent.K2_GetComponentLocation` :`self` (`self.BodyMuzzle`)) (`self.FirstPerson`)))
+      (bind _aim (`KismetMathLibrary.FindLookAtRotation` _mz (`KismetMathLibrary.SelectVector` _hl _far _ok)))
+      (bind _bolt (`|SpawnActorFromClass` "/Game/Wildspark/Blueprints/BP_SparkBolt.BP_SparkBolt_C" (`KismetMathLibrary.MakeTransform` _mz _aim (1 1 1)) :`CollisionHandlingOverride` "AlwaysSpawn"))
+      (set `/Game/Wildspark/Blueprints/BP_SparkBolt.Power` _bolt (`self.BoltPower`))
+      (else
+        (set `self.FireCooldown` 0.35)
+        (`GameplayStatics.PlaySound2D` "/Game/Wildspark/Audio/S_Empty.S_Empty" 0.6)))))
+(fn `OpenMenu`
+  (if (not (`self.MenuOpen`))
+    (set `self.MenuOpen` true)
+    (set `self.Firing` false)
+    (set `self.Aiming` false)
+    (bind _pc (`GameplayStatics.GetPlayerController` 0))
+    (set `HUD.bShowHUD` (`PlayerController.GetHUD` :`self` _pc) false)
+    (bind _w (`|CreateWidget` "/Game/Wildspark/Blueprints/WBP_WildsparkMenu.WBP_WildsparkMenu_C" _pc))
+    (set `self.Menu` _w)
+    (`UserWidget.AddToViewport` 10 :`self` _w)
+    (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` _pc _w)
+    (set `PlayerController.bShowMouseCursor` _pc true)
+    ; The title keeps the meadow alive; the pause screen freezes it
+    (`GameplayStatics.SetGamePaused` (`self.Started`))))
+(fn `CloseMenu`
+  (if (`self.MenuOpen`)
+    (`self.SaveSettings`)
+    (set `self.MenuOpen` false)
+    (bind _pc (`GameplayStatics.GetPlayerController` 0))
+    (if (`KismetSystemLibrary.IsValid` (`self.Menu`))
+      (`Widget.RemoveFromParent` :`self` (`self.Menu`)))
+    (set `self.Menu` null)
+    (`WidgetBlueprintLibrary.SetInputMode_GameOnly` _pc)
+    (set `PlayerController.bShowMouseCursor` _pc false)
+    (set `HUD.bShowHUD` (`PlayerController.GetHUD` :`self` _pc) true)
+    (`GameplayStatics.SetGamePaused` false)
+    (if (and (not (`self.Started`)) (> (`self.Kinds`) 0))
+      (set `self.BannerTime` 4.5))
+    (set `self.Started` true)))
+(fn `StartOver`
+  ; Erases progress only: volume and sensitivity live in their own slot
+  (`GameplayStatics.DeleteGameInSlot` "Wildspark" 0)
+  (bind _lvl (`GameplayStatics.GetCurrentLevelName` true))
+  (`GameplayStatics.OpenLevel` (`KismetStringLibrary.Conv_StringToName` _lvl)))
+(fn `ApplySettings`
+  (`GameplayStatics.SetBaseSoundMix` "/Game/Wildspark/Audio/SMX_Wildspark.SMX_Wildspark")
+  (`GameplayStatics.SetSoundMixClassOverride` "/Game/Wildspark/Audio/SMX_Wildspark.SMX_Wildspark" "/Game/Wildspark/Audio/SC_Wildspark.SC_Wildspark" (`self.Volume`) 1.0 0.0 true))
+(fn `SaveSettings`
+  (bind (_sv _oksv) (cast `/Game/Wildspark/Blueprints/BP_WildsparkSettings.BP_WildsparkSettings_C` (`GameplayStatics.CreateSaveGameObject` "/Game/Wildspark/Blueprints/BP_WildsparkSettings.BP_WildsparkSettings_C") :!pure true))
+  (if _oksv
+    (set `/Game/Wildspark/Blueprints/BP_WildsparkSettings.Volume` _sv (`self.Volume`))
+    (set `/Game/Wildspark/Blueprints/BP_WildsparkSettings.Sensitivity` _sv (`self.Sensitivity`))
+    (`GameplayStatics.SaveGameToSlot` _sv "WildsparkSettings" 0)))
+(fn `LoadSettings`
+  (if (`GameplayStatics.DoesSaveGameExist` "WildsparkSettings" 0)
+    (bind _raw (`GameplayStatics.LoadGameFromSlot` "WildsparkSettings" 0))
+    (bind (_ld _okld) (cast `/Game/Wildspark/Blueprints/BP_WildsparkSettings.BP_WildsparkSettings_C` _raw :!pure true))
+    (if _okld
+      (set `self.Volume` (`/Game/Wildspark/Blueprints/BP_WildsparkSettings.Volume` _ld))
+      (set `self.Sensitivity` (`/Game/Wildspark/Blueprints/BP_WildsparkSettings.Sensitivity` _ld))))
+  (`self.ApplySettings`))
+(fn `TakeHit`
+  (params (Amount :type "Float"))
+  (set `self.Health` (- (`self.Health`) Amount))
+  (set `self.SinceHurt` 0.0)
+  (set `self.HurtFlash` 1.0)
+  (`GameplayStatics.PlaySound2D` "/Game/Wildspark/Audio/S_Hurt.S_Hurt" 0.8)
+  (if (<= (`self.Health`) 0.0)
+    ; Knocked out: wake up safe in the meadow, nothing lost
+    (set `self.Health` 100.0)
+    (set `self.Energy` (`self.MaxEnergy`))
+    (`self.K2_SetActorLocation` (0 0 120) false true)
+    (set `self.Banner` "KNOCKED OUT")
+    (set `self.BannerSub` "Your followers carried you back to the meadow")
+    (set `self.BannerTime` 5.0)
+    (set `self.ResetArmed` false)))
+(fn `RegisterCatch`
+  (params (Index :type Integer) (Name :type "String"))
+  (`KismetArrayLibrary.Array_Set` (`self.Counts`) Index (+ (`KismetArrayLibrary.Array_Get` (`self.Counts`) Index) 1) true)
+  (set `self.Total` (+ (`self.Total`) 1))
+  (set `self.BannerTime` 4.5)
+  (set `self.ResetArmed` false)
+  (if (== (`KismetArrayLibrary.Array_Get` (`self.Counts`) Index) 1)
+    (set `self.Kinds` (+ (`self.Kinds`) 1))
+    (set `self.Banner` (`KismetStringLibrary.Concat_StrStr` Name " joined you!"))
+    (`GameplayStatics.PlaySound2D` "/Game/Wildspark/Audio/S_Perk.S_Perk" 0.8)
+    (`self.ApplyPerk` Index)
+    (if (>= (`self.Kinds`) 5)
+      (set `self.Banner` "FIELD JOURNAL COMPLETE!")
+      (set `self.BannerSub` "You befriended every creature in Spark Meadow")
+      (set `self.BannerTime` 12.0))
+    (else
+      (set `self.Banner` (`KismetStringLibrary.Concat_StrStr` "Caught " Name))
+      (set `self.BannerSub` (`KismetStringLibrary.Concat_StrStr` "Total caught: " (`KismetStringLibrary.Conv_IntToString` (`self.Total`))))))
+  (`self.AwardParty` Index)
+  (`self.UpdateTeam`)
+  (`self.SaveProgress`))
+(fn `AwardParty`
+  (params (Index :type Integer))
+  (set `self.LeveledCount` 0)
+  (for _i (range 5)
+    ; Everyone already in the party learns from the catch; same species learns more
+    (if (and (> (`KismetArrayLibrary.Array_Get` (`self.Counts`) _i) 0) (or (!= _i Index) (> (`KismetArrayLibrary.Array_Get` (`self.Counts`) Index) 1)))
+      (`self.GrantXP` _i (+ (select `int` Index :`0` 10 :`1` 12 :`2` 14 :`3` 16 :`4` 40 :!type "Integer") (`KismetMathLibrary.SelectInt` 10 0 (== _i Index)) (`self.CatchBonus`)))))
+  (if (> (`self.LeveledCount`) 0)
+    (`GameplayStatics.PlaySound2D` "/Game/Wildspark/Audio/S_Perk.S_Perk" 0.6 1.25)
+    (set `self.BannerSub` (`KismetStringLibrary.Concat_StrStr` (`self.BannerSub`) (`KismetStringLibrary.Concat_StrStr` "   -   Followers leveled up: " (`KismetStringLibrary.Conv_IntToString` (`self.LeveledCount`)))))))
+(fn `UpdateTeam`
+  (locals (Sum :type Integer))
+  ; Average follower level sets how strong wild creatures are
+  (set `local.Sum` 0)
+  (for _i (range 5)
+    (set `local.Sum` (+ (`local.Sum`) (`KismetArrayLibrary.Array_Get` (`self.LevelUps`) _i))))
+  (set `self.TeamLevel` (/ (`local.Sum`) (`KismetMathLibrary.Max` 1 (`self.Kinds`)))))
+(fn `GrantXP`
+  (params (Who :type Integer) (Amount :type Integer))
+  (locals (Pool :type Integer) (Lv :type Integer))
+  (set `local.Pool` (+ (`KismetArrayLibrary.Array_Get` (`self.XP`) Who) Amount))
+  (set `local.Lv` (`KismetArrayLibrary.Array_Get` (`self.LevelUps`) Who))
+  (if (and (< (`local.Lv`) 9) (>= (`local.Pool`) (+ 20 (* 10 (`local.Lv`)))))
+    (set `self.LeveledCount` (+ (`self.LeveledCount`) 1)))
+  ; Level 10 is the cap (9 level-ups)
+  (while (and (< (`local.Lv`) 9) (>= (`local.Pool`) (+ 20 (* 10 (`local.Lv`)))))
+    (set `local.Pool` (- (`local.Pool`) (+ 20 (* 10 (`local.Lv`)))))
+    (set `local.Lv` (+ (`local.Lv`) 1)))
+  (`KismetArrayLibrary.Array_Set` (`self.XP`) Who (`local.Pool`) true)
+  (`KismetArrayLibrary.Array_Set` (`self.LevelUps`) Who (`local.Lv`) true))
+(fn `SaveProgress`
+  (bind (_sv _oksv) (cast `/Game/Wildspark/Blueprints/BP_WildsparkSave.BP_WildsparkSave_C` (`GameplayStatics.CreateSaveGameObject` "/Game/Wildspark/Blueprints/BP_WildsparkSave.BP_WildsparkSave_C") :!pure true))
+  (if _oksv
+    (set `/Game/Wildspark/Blueprints/BP_WildsparkSave.Counts` _sv (`self.Counts`))
+    (set `/Game/Wildspark/Blueprints/BP_WildsparkSave.Total` _sv (`self.Total`))
+    (set `/Game/Wildspark/Blueprints/BP_WildsparkSave.LevelUps` _sv (`self.LevelUps`))
+    (set `/Game/Wildspark/Blueprints/BP_WildsparkSave.XP` _sv (`self.XP`))
+    (`GameplayStatics.SaveGameToSlot` _sv "Wildspark" 0)))
+(fn `LoadProgress`
+  (if (`GameplayStatics.DoesSaveGameExist` "Wildspark" 0)
+    (bind _raw (`GameplayStatics.LoadGameFromSlot` "Wildspark" 0))
+    (bind (_ld _okld) (cast `/Game/Wildspark/Blueprints/BP_WildsparkSave.BP_WildsparkSave_C` _raw :!pure true))
+    (if _okld
+      (set `self.Counts` (`/Game/Wildspark/Blueprints/BP_WildsparkSave.Counts` _ld))
+      (`KismetArrayLibrary.Array_Resize` (`self.Counts`) 5)
+      (set `self.Total` (`/Game/Wildspark/Blueprints/BP_WildsparkSave.Total` _ld))
+      (set `self.LevelUps` (`/Game/Wildspark/Blueprints/BP_WildsparkSave.LevelUps` _ld))
+      (set `self.XP` (`/Game/Wildspark/Blueprints/BP_WildsparkSave.XP` _ld))
+      (`KismetArrayLibrary.Array_Resize` (`self.LevelUps`) 5) ; saves from before levels existed load as level 1
+      (`KismetArrayLibrary.Array_Resize` (`self.XP`) 5)
+      (for _i (range 5)
+        (if (> (`KismetArrayLibrary.Array_Get` (`self.Counts`) _i) 0)
+          (set `self.Kinds` (+ (`self.Kinds`) 1))
+          (`self.ApplyPerk` _i)
+          (bind _place (select `int` _i :`0` (0 -230 0) :`1` (0 300 0) :`2` (-150 -340 0) :`3` (-150 420 0) :`4` (-60 -480 0) :!type "Vector Structure"))
+          (bind _pal (`|SpawnActorFromClass` (select `int` _i :`0` "/Game/Wildspark/Blueprints/BP_Drumlo.BP_Drumlo_C" :`1` "/Game/Wildspark/Blueprints/BP_Quillop.BP_Quillop_C" :`2` "/Game/Wildspark/Blueprints/BP_Skelter.BP_Skelter_C" :`3` "/Game/Wildspark/Blueprints/BP_Vesperoo.BP_Vesperoo_C" :`4` "/Game/Wildspark/Blueprints/BP_Monolo.BP_Monolo_C" :!type "Actor Class Reference") (`KismetMathLibrary.MakeTransform` (+ (`self.K2_GetActorLocation`) (`KismetMathLibrary.Multiply_VectorFloat` (`self.GetActorForwardVector`) (.x _place)) (`KismetMathLibrary.Multiply_VectorFloat` (`self.GetActorRightVector`) (.y _place))) (struct) (1 1 1)) :`CollisionHandlingOverride` "AlwaysSpawn"))
+          (bind (_pc _okpc) (cast `/Game/Wildspark/Blueprints/BP_Creature.BP_Creature_C` _pal :!pure true))
+          (if _okpc
+            (set `/Game/Wildspark/Blueprints/BP_Creature.Companion` _pc true)
+            (`PrimitiveComponent.SetCollisionEnabled` "NoCollision" :`self` (`/Game/Wildspark/Blueprints/BP_Creature.Body` _pc)))))
+      (`self.UpdateTeam`)
+      (set `self.Banner` "WELCOME BACK")
+      (set `self.BannerSub` "Your journal and followers were restored"))))
+(fn `ApplyPerk`
+  (params (Index :type Integer))
+  (switch `int` Index
+    (:`0` (set `self.MaxEnergy` 160.0) (set `self.BannerSub` "Perk: bigger energy cell"))
+    (:`1` (set `CharacterMovementComponent.JumpZVelocity` (`self.CharacterMovement`) 950.0) (set `self.BannerSub` "Perk: spring boots, jump much higher"))
+    (:`2` (set `self.SpeedScale` 1.35) (set `self.BannerSub` "Perk: swift stride, move faster"))
+    (:`3` (set `self.Recharge` 44.0) (set `self.BannerSub` "Perk: moonlit coil, energy recharges twice as fast"))
+    (:`4` (set `self.BoltPower` 2.0) (set `self.BannerSub` "Perk: ancient spark, double bolt power"))))

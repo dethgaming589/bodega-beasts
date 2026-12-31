@@ -4,13 +4,37 @@
 
 ![Bodega Beasts](Docs/thumbnail.png)
 
-An original top-down adventure with a 90s Baltimore-inspired look. Explore ten towns, catch and raise 256 Beastkins, win ten dojos, climb the pagoda, and take on the two gangs that want the valley to go quiet.
+**Catch the beat. Keep the valley loud.**
+
+Bodega Beasts is an original top-down adventure with a 90s Baltimore-inspired look. Its creatures, characters, story, maps, art and music were all made for this game.
+
+Nine years ago your father walked out of Springhollow. He left you a jacket, a little drum of a beast named Drumlo, and a note: do not let this valley go quiet. Now two gangs are buying up the streets and locking away the Beastkins who fill them with music. Style your hunter, build a team and find out why he left.
+
+![Preview](Docs/preview.gif)
+
+**Videos:** [Trailer (56 seconds)](Docs/videos/trailer.mp4) · [Catching a Beastkin](Docs/videos/catching.mp4) · [Road trip](Docs/videos/road-trip.mp4) · [Sailing](Docs/videos/sailing.mp4)
+
+## Pictures
 
 | | |
 |---|---|
-| ![Title screen](Docs/title.png) | ![Splash](Docs/splash.png) |
-| ![City](Docs/city.png) | ![Battle](Docs/battle.png) |
-| ![Dojo](Docs/dojo.png) | |
+| ![Title screen](Docs/title.png) | ![Marrow opens the story on the morning radio](Docs/story.png) |
+| ![Choosing a first partner](Docs/partner.png) | ![Walking around Lanternport](Docs/city.png) |
+| ![An autumn battle](Docs/autumn.png) | ![Fighting beside your team in a dojo](Docs/dojo_battle.png) |
+| ![A dojo puzzle](Docs/puzzle.png) | ![The magic shop](Docs/magic_shop.png) |
+| ![Driving to the next town](Docs/driving.png) | ![Flying](Docs/flying.png) |
+| ![Sailing](Docs/sailing.png) | ![Choosing a ride](Docs/rides.png) |
+
+## What you can do
+
+- **Catch and raise 256 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new.
+- **Explore a connected world:** a valley, a harbor city, ten towns, wild roads, 15 caves and 20 ancient ruins with sliding-tile puzzles.
+- **Win ten dojos,** each with a puzzle before its leader, then climb the pagoda and face the Elite Three.
+- **Fight beside your team** in dojos, the pagoda and boss battles, with 48 weapons and a book of spells.
+- **Follow a full story:** a prologue, 12 chapters and an epilogue, with two villain gangs, a hometown rival and a missing father.
+- **Make it yours:** hairstyles, 90s outfits, nicknames, menu colors, homes to buy, and a bike, moped, car, boat and plane to paint.
+- **Watch the world change** with day and night, four seasons, and travel scenes by road, sea and air.
+- **Listen:** ten original hip-hop, R&B, pop and jazz tracks, with a music player and a visualizer that follows the beat.
 
 ## Play
 
@@ -42,5 +66,7 @@ The game notices whether you are using a keyboard, a controller or touch, and it
 1. Install Unreal Engine 5.9.
 2. Open `MyProject4.uproject` and press **Play**. The game opens on `L_Pocket`.
 3. For a Windows `.exe`, install Visual Studio 2022 with "Game development with C++", then run `BuildWindows.bat`.
+
+The scripts that made the art, music, story and game logic are in [`Tools`](Tools/README.md).
 
 The 2D game is in `Content/WildsparkPocket`. An earlier 3D game, Wildspark, is in `Content/Wildspark`; open `L_SparkMeadow` to play it.
