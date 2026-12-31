@@ -205,3 +205,4 @@ if __name__=='__main__':
     json.dump(dict(sol=[''.join(c for l in s for c in l) for s in S],spots=spots,warps=warps,people=people,open=OPEN,reg=reg,doors=[[a,list(t),y] for a,t,y,_,_ in DOORS],items=[[a,t[0],y] for a,t,y,k,_ in DOORS if k=='item']),open(D+'rooms.json','w'))
     print(n,'sheets',len(people),'people',max(len(p[4]) for p in people),use)
     import subprocess,sys; subprocess.run([sys.executable,'pocket_magic.py'],check=True) # the magic shop replaces room 8
+    subprocess.run([sys.executable,'pocket_corner.py'],check=True) # the corner shops replace rooms 1 and 96

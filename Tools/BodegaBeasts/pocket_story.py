@@ -239,7 +239,32 @@ WREN|Here is a headline for you. There is a man in a navy suit out by the meadow
 MARROW|The pond? Nobody owns the pond. It is a pond.
 WREN|That is what I said! He wrote it down. Anyway, I am late, and most of the news is in your hedge. Bye, @!
 MARROW|A navy suit. Hm. @, take your two friends into the tall grass and make one more. Three heads are better than two.
-MARROW|Then find me, and we will go and ask that man about our pond. Oh, and here comes the slipper. Most of it.''')]
+MARROW|Then find me, and we will go and ask that man about our pond. Oh, and here comes the slipper. Most of it.''',
+# Wren again: after two, five and eight dojo trophies, and once more as champion
+'''N|A bell rings twice. A kid in a yellow hat skids to a stop with a camera, a notebook and one shoe.
+WREN|@! Wren's News has gone up in the world. I have a camera now. It only takes pictures of my thumb.
+WREN|I followed those navy suits for a week. They have a list. It has every pond in the valley on it, with a price next to each one.
+YOU|What did you do?
+WREN|I printed the list. On the front page. Next to the crossword. They were very upset about the crossword.
+WREN|My partners have been carrying the Sunday edition uphill. You should see their legs. Come on, test them!''',
+'''N|Somebody is asleep on a stack of newspapers. The stack says good morning before Wren does.
+WREN|@. Hi. I am not hiding. I am resting quietly in a place nobody would look.
+WREN|A very polite man offered to buy Wren's News. I said no. The next day, somebody had borrowed my printing press. All of it.
+YOU|Are you giving up?
+WREN|I have a potato, a knife and a lot of ink. That is a printing press. Page one says GIVE IT BACK.
+WREN|I could use a win today. I am not going to let you give me one, though. So do not try it.''',
+'''N|There is a paper on every doorstep in town. Wren is putting down the last one, very carefully, like an egg.
+WREN|Look at that. Eleven towns, one morning. People read it out loud to each other, @. I heard them.
+WREN|They used to say it was only a pond, or only a cave. Now they are asking who made the list.
+YOU|You did that.
+WREN|We did that. You keep winning, and I keep writing it down. But I have trained every night, and I am not here for a story.
+WREN|I am here because I think I can beat you. Really beat you. No papers. No hat. All right, the hat stays.''',
+'''N|A yellow hat waits at the end of the street. For once, there is no crash.
+WREN|Champion @. I had a headline ready, and then I threw it away. It did not sound like you.
+WREN|You remember the porch? Three wet beasts and one slipper. I got there late. I have thought about that a lot.
+YOU|You got there.
+WREN|I did. So here is my last question for the front page, and you cannot answer it with words.
+WREN|Everything I have, against everything you have. Then we go and get breakfast. Ready?''')]
 def wrap(t,w):
     t=t.replace('@','W'*10)
     n=0; r=1

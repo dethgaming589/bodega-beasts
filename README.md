@@ -63,6 +63,8 @@ The game notices whether you are using a keyboard, a controller or touch, and it
 
 On a phone you can also tap menu choices, moves and puzzle pieces directly. Lists where a slip could cost you, such as shops and the world map, need a second tap to confirm.
 
+Every town has an item shop. The world map marks them, and tells you where to find the one in the town you pick.
+
 There are three save slots. **New game** asks which one to use, and **Continue** lets you pick when you have more than one.
 
 ## Remove the game
