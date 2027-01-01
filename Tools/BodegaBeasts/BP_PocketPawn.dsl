@@ -606,8 +606,8 @@
   (switch `int` (`self.PKind`)
     (:`0` (if (and (and (>= AtX 14.0) (< AtX 206.0)) (and (>= AtY 12.0) (< AtY 204.0)))
       (bind _cz (/ 192.0 (`KismetMathLibrary.Conv_IntToDouble` (`self.PN`))))
-      (bind _mvx (- (`KismetMathLibrary.Percent_IntInt` (`self.PB`) (`self.PN`)) (`KismetMathLibrary.FFloor` (/ (- AtX 14.0) _cz)))) (bind _mvy (- (`KismetMathLibrary.Divide_IntInt` (`self.PB`) (`self.PN`)) (`KismetMathLibrary.FFloor` (/ (- AtY 12.0) _cz))))
-      (if (== (+ (* _mvx _mvx) (* _mvy _mvy)) 1) (set `self.NavX` (- 0 _mvx)) (set `self.NavY` (- 0 _mvy)))))
+      (bind _ts (+ (* (`self.PN`) (`KismetMathLibrary.Clamp` (`KismetMathLibrary.FFloor` (/ (- AtY 12.0) _cz)) 0 (- (`self.PN`) 1))) (`KismetMathLibrary.Clamp` (`KismetMathLibrary.FFloor` (/ (- AtX 14.0) _cz)) 0 (- (`self.PN`) 1))))
+      (if (== _ts (`self.PSel`)) (set `self.Back` true) (elif (!= _ts (`self.PB`)) (set `self.PSel` _ts) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.25 1.4)))))
     (:`1` (if (and (and (>= AtX 22.0) (< AtX 198.0)) (and (>= AtY 20.0) (< AtY 196.0)))
       (bind _lz (/ 176.0 (`KismetMathLibrary.Conv_IntToDouble` (`self.PN`))))
       (set `self.PB` (+ (* (`self.PN`) (`KismetMathLibrary.FFloor` (/ (- AtY 20.0) _lz))) (`KismetMathLibrary.FFloor` (/ (- AtX 22.0) _lz)))) (set `self.Ok` true)))
@@ -1261,7 +1261,7 @@
 (`self.NextEvent`) (set `self.Pending` (+ 300 Which))
 (else
       (set `self.PN` (`KismetMathLibrary.SelectInt` 3 4 (< Which 12))) (`self.Scramble`)
-      (set `self.PDone` false) (set `self.Hint` false) (set `self.Moves` 0) (set `self.Mode` 10) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Perk.FX_Perk" 0.5 0.6)))))
+      (set `self.PSel` (`KismetMathLibrary.SelectInt` (- (`self.PB`) 1) (+ (`self.PB`) 1) (> (`KismetMathLibrary.Percent_IntInt` (`self.PB`) (`self.PN`)) 0))) (set `self.PDone` false) (set `self.Hint` false) (set `self.Moves` 0) (set `self.Mode` 10) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Perk.FX_Perk" 0.5 0.6)))))
 (fn `Scramble`
   (`KismetArrayLibrary.Array_Clear` (`self.PZ`))
   (for _i (range (* (`self.PN`) (`self.PN`))) (`KismetArrayLibrary.Array_Add` (`self.PZ`) _i))
@@ -1409,7 +1409,18 @@
 (fn `HqGo`
   (params (Rm :type Integer))
   (`self.Go` 31 (+ (* 16 (`KismetMathLibrary.Percent_IntInt` Rm 4)) 7) (+ (* 12 (`KismetMathLibrary.Divide_IntInt` (`KismetMathLibrary.Percent_IntInt` Rm 16) 4)) 10) 3))
+
+(fn `PickStone`
+  (params (DX :type Integer) (DY :type Integer))
+  (locals (C :type Integer) (R :type Integer))
+  (set `local.C` (+ (`KismetMathLibrary.Percent_IntInt` (`self.PSel`) (`self.PN`)) DX)) (set `local.R` (+ (`KismetMathLibrary.Divide_IntInt` (`self.PSel`) (`self.PN`)) DY))
+  (if (== (+ (* (`local.R`) (`self.PN`)) (`local.C`)) (`self.PB`)) (if (and (and (>= (`local.C`) 0) (< (`local.C`) (`self.PN`))) (and (>= (`local.R`) 0) (< (`local.R`) (`self.PN`))))
+    (set `local.C` (+ (`local.C`) DX)) (set `local.R` (+ (`local.R`) DY))))
+  (if (and (and (>= (`local.C`) 0) (< (`local.C`) (`self.PN`))) (and (>= (`local.R`) 0) (< (`local.R`) (`self.PN`))))
+    (set `self.PSel` (+ (* (`local.R`) (`self.PN`)) (`local.C`))) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.25 1.4)
+    (else (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Nope.FX_Nope" 0.25 1.0))))
 (fn `TickPuzzle`
+  (locals (Old :type Integer))
   (if (`self.PDone`)
     (if (or (> (`self.FxT`) 3.0) (and (`self.Ok`) (> (`self.FxT`) 0.6)))
       (`KismetArrayLibrary.Array_Set` (`self.Ruins`) (`self.PZId`) 1 true) (`self.SaveGame`)
@@ -1421,10 +1432,14 @@
 (`self.NextEvent`)
       (set `self.Pending` (+ 300 (`self.PZId`))))
     (else
-      (if (!= (`self.NavX`) 0) (`self.Slide` (- 0 (`self.NavX`)) 0 false)
-        (elif (!= (`self.NavY`) 0) (`self.Slide` 0 (- 0 (`self.NavY`)) false)))
+      (if (!= (`self.NavX`) 0) (`self.PickStone` (`self.NavX`) 0) (elif (!= (`self.NavY`) 0) (`self.PickStone` 0 (`self.NavY`))))
+      (if (`self.Back`)
+        (bind _mx (- (`KismetMathLibrary.Percent_IntInt` (`self.PB`) (`self.PN`)) (`KismetMathLibrary.Percent_IntInt` (`self.PSel`) (`self.PN`)))) (bind _my (- (`KismetMathLibrary.Divide_IntInt` (`self.PB`) (`self.PN`)) (`KismetMathLibrary.Divide_IntInt` (`self.PSel`) (`self.PN`))))
+        (if (== (+ (* _mx _mx) (* _my _my)) 1)
+          (set `local.Old` (`self.PB`)) (`self.Slide` (- (`KismetMathLibrary.Percent_IntInt` (`self.PB`) (`self.PN`)) (`KismetMathLibrary.Percent_IntInt` (`self.PSel`) (`self.PN`))) (- (`KismetMathLibrary.Divide_IntInt` (`self.PB`) (`self.PN`)) (`KismetMathLibrary.Divide_IntInt` (`self.PSel`) (`self.PN`))) false) (set `self.PSel` (`local.Old`))
+          (else (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Nope.FX_Nope" 0.5 1.0))))
       (if (`self.Ok`) (set `self.Hint` (not (`self.Hint`))))
-      (if (`self.Back`) (set `self.Mode` 1) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Nope.FX_Nope" 0.5 1.0)
+      (if (`self.MenuKey`) (set `self.Mode` 1) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Nope.FX_Nope" 0.5 1.0)
         (else
           (set `self.Slot` 0)
           (for _i (range (`KismetArrayLibrary.Array_Length` (`self.PZ`))) (if (!= (`KismetArrayLibrary.Array_Get` (`self.PZ`) _i) _i) (set `self.Slot` 1)))

@@ -1199,8 +1199,8 @@ D['BP_PocketPawn']=f'''
   (switch `int` {v('PKind')}
     (:`0` (if {tpin(14,206,12,204)}
       (bind _cz (/ 192.0 {fl(v('PN'))}))
-      (bind _mvx (- {mod(v('PB'),v('PN'))} ({M}FFloor` (/ (- AtX 14.0) _cz)))) (bind _mvy (- {div(v('PB'),v('PN'))} ({M}FFloor` (/ (- AtY 12.0) _cz))))
-      (if (== (+ (* _mvx _mvx) (* _mvy _mvy)) 1) {s('NavX','(- 0 _mvx)')} {s('NavY','(- 0 _mvy)')})))
+      (bind _ts (+ (* {v('PN')} ({M}Clamp` ({M}FFloor` (/ (- AtY 12.0) _cz)) 0 (- {v('PN')} 1))) ({M}Clamp` ({M}FFloor` (/ (- AtX 14.0) _cz)) 0 (- {v('PN')} 1))))
+      (if (== _ts {v('PSel')}) {s('Back','true')} (elif (!= _ts {v('PB')}) {s('PSel','_ts')} {snd('S_Hit',.25,1.4)}))))
     (:`1` (if {tpin(22,198,20,196)}
       (bind _lz (/ 176.0 {fl(v('PN'))}))
       {s('PB',f"(+ (* {v('PN')} ({M}FFloor` (/ (- AtY 20.0) _lz))) ({M}FFloor` (/ (- AtX 22.0) _lz)))")} {s('Ok','true')}))
@@ -1813,7 +1813,7 @@ D['BP_PocketPawn']=f'''
     (elif (== {ag('Ruins','Which')} 1) {say(cat(name('(+ 224 Which)'),'" is still here, and it is watching you."'),'^E to face it, ^X to leave.')} {s('Pending','(+ 300 Which)')})
     (else
       {s('PN',si(3,4,'(< Which 12)'))} (`self.Scramble`)
-      {s('PDone','false')} {s('Hint','false')} {s('Moves',0)} {s('Mode',10)} {snd('S_Perk',.5,.6)})))
+      {s('PSel',si('(- (`self.PB`) 1)','(+ (`self.PB`) 1)','(> '+mod(v('PB'),v('PN'))+' 0)'))} {s('PDone','false')} {s('Hint','false')} {s('Moves',0)} {s('Mode',10)} {snd('S_Perk',.5,.6)})))
 (fn `Scramble`
   {clr('PZ')}
   (for _i (range (* {v('PN')} {v('PN')})) {add('PZ','_i')})
@@ -1919,17 +1919,32 @@ D['BP_PocketPawn']=f'''
 (fn `HqGo`
   (params (Rm :type Integer))
   (`self.Go` 31 (+ (* 16 {mod('Rm',4)}) 7) (+ (* 12 {div(mod('Rm',16),4)}) 10) 3))
+; Moves the outline one stone over; it hops across the gap, and stays put at the rim
+(fn `PickStone`
+  (params (DX :type Integer) (DY :type Integer))
+  (locals (C :type Integer) (R :type Integer))
+  (set `local.C` (+ {mod(v('PSel'),v('PN'))} DX)) (set `local.R` (+ {div(v('PSel'),v('PN'))} DY))
+  (if (== (+ (* (`local.R`) {v('PN')}) (`local.C`)) {v('PB')}) (if (and (and (>= (`local.C`) 0) (< (`local.C`) {v('PN')})) (and (>= (`local.R`) 0) (< (`local.R`) {v('PN')})))
+    (set `local.C` (+ (`local.C`) DX)) (set `local.R` (+ (`local.R`) DY))))
+  (if (and (and (>= (`local.C`) 0) (< (`local.C`) {v('PN')})) (and (>= (`local.R`) 0) (< (`local.R`) {v('PN')})))
+    {s('PSel',"(+ (* (`local.R`) "+v('PN')+") (`local.C`))")} {snd('S_Hit',.25,1.4)}
+    (else {snd('S_Empty',.25)})))
 (fn `TickPuzzle`
+  (locals (Old :type Integer))
   (if {v('PDone')}
     (if (or (> {v('FxT')} 3.0) (and {v('Ok')} (> {v('FxT')} 0.6)))
       {aset('Ruins',v('PZId'),1)} (`self.SaveGame`)
       {say('The last stone clicks into place. The whole chamber shakes!',cat('"The ancient "',name("(+ 224 (`self.PZId`))"),'" wakes from its long sleep!"'))}
       {s('Pending',"(+ 300 (`self.PZId`))")})
     (else
-      (if (!= {v('NavX')} 0) (`self.Slide` (- 0 {v('NavX')}) 0 false)
-        (elif (!= {v('NavY')} 0) (`self.Slide` 0 (- 0 {v('NavY')}) false)))
+      (if (!= {v('NavX')} 0) (`self.PickStone` {v('NavX')} 0) (elif (!= {v('NavY')} 0) (`self.PickStone` 0 {v('NavY')})))
+      (if {v('Back')}
+        (bind _mx (- {mod(v('PB'),v('PN'))} {mod(v('PSel'),v('PN'))})) (bind _my (- {div(v('PB'),v('PN'))} {div(v('PSel'),v('PN'))}))
+        (if (== (+ (* _mx _mx) (* _my _my)) 1)
+          (set `local.Old` {v('PB')}) (`self.Slide` (- {mod(v('PB'),v('PN'))} {mod(v('PSel'),v('PN'))}) (- {div(v('PB'),v('PN'))} {div(v('PSel'),v('PN'))}) false) {s('PSel','(`local.Old`)')}
+          (else {snd('S_Empty',.5)})))
       (if {v('Ok')} {s('Hint',f"(not {v('Hint')})")})
-      (if {v('Back')} {s('Mode',1)} {snd('S_Empty',.5)}
+      (if {v('MenuKey')} {s('Mode',1)} {snd('S_Empty',.5)}
         (else
           {s('Slot',0)}
           (for _i (range {ln('PZ')}) (if (!= {ag('PZ','_i')} _i) {s('Slot',1)}))
@@ -4716,16 +4731,18 @@ D['BP_PocketHUD']=f'''
         {rect('_x','(- (+ _y _sz) 1.0)','_sz',1,INK)} {rect('(- (+ _x _sz) 1.0)','_y',1,'_sz',INK)}
         (if (== _t _i) {rect('(- (+ _x _sz) 10.0)','(+ _y 3.0)',7,7,INK)} {rect('(- (+ _x _sz) 9.0)','(+ _y 4.0)',5,5,col('3ae868'))})
         (if {P('Hint')} {rect('(+ _x 2.0)','(+ _y 2.0)',15,11,INK)} {txt(st('(+ _t 1)'),'(+ _x 4.0)','(+ _y 4.0)',GO)}))))
+  (bind _dc (- {mod('(`local.Gap`)','_n')} {mod(P('PSel'),'_n')})) (bind _dr (- {div('(`local.Gap`)','_n')} {div(P('PSel'),'_n')})) (bind _can (== (+ (* _dc _dc) (* _dr _dr)) 1))
   (if (not {P('PDone')})
-    (bind _gx (+ 14.0 (* _sz {fl(mod('(`local.Gap`)','_n'))}))) (bind _gy (+ 12.0 (* _sz {fl(div('(`local.Gap`)','_n'))}))) (bind _gc ({M}MakeColor` 0.1 0.75 1.0 _pu))
+    (bind _gx (+ 14.0 (* _sz {fl(mod(P('PSel'),'_n'))}))) (bind _gy (+ 12.0 (* _sz {fl(div(P('PSel'),'_n'))}))) (bind _gc ({M}SelectColor` ({M}MakeColor` 0.1 0.75 1.0 _pu) ({M}MakeColor` 1.0 0.16 0.2 _pu) _can))
     {rect('_gx','_gy','_sz',3,'_gc')} {rect('_gx','(- (+ _gy _sz) 3.0)','_sz',3,'_gc')} {rect('_gx','(+ _gy 3.0)',3,'(- _sz 6.0)','_gc')} {rect('(- (+ _gx _sz) 3.0)','(+ _gy 3.0)',3,'(- _sz 6.0)','_gc')})
   (if {P('PDone')} {rect(14,12,192,192,f"({M}MakeColor` 1.0 0.95 0.7 {mx(0.0,'(- 0.8 '+FT+')')})")})
   {box(220,8,156,200)}
   {txt(q('ANCIENT STONES'),232,18,CY)} {txt(cat('"Ruin "',st('(+ _id 1)'),'" of 20"'),232,32,GO)}
   {txt(q('Slide the stones to rebuild the picture. Something is asleep behind it.'),232,52,WH,22)}
   {txt(cat('"Moves "',st(P('Moves'))),232,112,GO)}
-  {txt(q('^M: move the gap'),232,136,SOFT)} {txt(q('^E show numbers'),232,150,SOFT)} {txt(q('^X leave'),232,164,SOFT)}
-  (if {P('PDone')} {txt(q('It is awake!'),232,186,GO)} (else {rect(232,179,7,7,f"({M}MakeColor` 0.1 0.75 1.0 _pu)")} {txt(q('blue: the gap'),243,179,WH)} {rect(232,191,7,7,col('3ae868'))} {txt(q('green: in place'),243,191,WH)})))
+  {txt(q('^M: pick a stone'),232,136,SOFT)} {txt(q('^X move it'),232,148,GO)} {txt(q('^E numbers  ^T leave'),232,160,SOFT)}
+  (if {P('PDone')} {txt(q('It is awake!'),232,186,GO)} (else {rect(232,175,7,7,'({M}MakeColor` 0.1 0.75 1.0 _pu)'.format(M=M))} {txt(q('blue: it can move'),243,175,WH)} {rect(232,186,7,7,'({M}MakeColor` 1.0 0.16 0.2 _pu)'.format(M=M))} {txt(q('red: not by the gap'),243,186,WH)} {rect(232,197,7,7,col('3ae868'))} {txt(q('green: in place'),243,197,WH)})))
+
 (fn `DrawFade`
   {ME}
   (bind _k {P('FadeT')})
@@ -5245,7 +5262,7 @@ def nest(t):
             if k:
                 a=b+k.end(); e=end(t,a); t=t[:b-1]+'\n'+t[a:e]+')'+t[e:]; break
         else: return t
-PV=dict(BPrev='Boolean',**{k_:'Integer' for k_ in ('BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
+PV=dict(BPrev='Boolean',**{k_:'Integer' for k_ in ('PSel','BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
  Ok='Boolean',Back='Boolean',MenuKey='Boolean',Run='Boolean',Moving='Boolean',HasSave='Boolean',Confirming='Boolean',FoeGone='Boolean',OwnGone='Boolean',Won='Boolean',Forced='Boolean',
  SplT='Float',SplN='Integer',Clock='Float',MoveT='Float',FxT='Float',RegionT='Float',ShownFoe='Float',ShownOwn='Float',TgtFoe='Float',TgtOwn='Float',QT='Float',FadeT='Float',Roll='Float',AimT='Float',AimX='Float',AimY='Float',Aimed='Float',Volume='Float',
  Sol='String',Line='String',Under='String',Music='AudioComponent Object Reference',**{a:'Array of Integer' for a in ('PSpecies','PLevel','PXP','PHP','Dex','QFoe','QOwn','QSp','QLv','QFx')},QText='Array of String',Names='Array of String',MoveN='Array of String',**{a:'Array of Integer' for a in ('Elem','HPB','HPG','Spd','Atk','Rate','Evo','EvoLv','MSet','Home','ZoneA','ZoneN','MoveP','MoveA','MoveD')})
