@@ -140,6 +140,23 @@ void lasttrain(){Song S(78,16,.58);vector<Ch>c={C(1,"M9"),C(0,"m7"),C(10,"m9"),C
  for(int b=0;b<16;b++){auto&h=c[b%8];double t=b*4;auto v=vo(h,57);int r=bs(h,30);for(size_t i=0;i<v.size();i++){S.rhodes(t+.04*i,v[i],2.2,.75,-.3+.15*i);S.rhodes(t+2.75,v[i],1,.5);S.ooh(t,v[i],3.8,.3,i%2?.5:-.5);}S.sub(t,r,1.8,.8);S.sub(t+2.75,r,1,.65);S.ebass(t+2.25,r+12,.35,.5);S.kick(t,.9,.26);S.kick(t+1.75,.5,.24);S.kick(t+2.75,.75,.24);S.snare(t+1,.65,185,.09,.4);S.snare(t+3,.7,185,.09,.4);
   for(int i=0;i<16;i++)S.noise(S.T(t+i*.25),i%4==0?.10:i%4==1?.07:.025,.02,2500,8000,i%2?.3:-.3,.1);if(b%4==2)S.rim(t+3.5,.6);if(b%8==7)for(int x:{61,65,68})S.brass(t+2,x,1.6,.25,x%2?.5:-.5);}
  tune(S,0,16,c,1,key(1,PENT),65,82,{lng,sparse,synco},151,[&](double b,int m,double d,double v){S.sax(b,m,d,v*.8);});S.write("S_PocketTrain",.13,.75,.3,true);}
+// ---- four more battle songs (1.11.1)
+void ringout(){Song S(150,24);vector<Ch>c={C(2,"m7"),C(2,"m7"),C(10,"M7"),C(0,"7")}; // Breakbeat battle: "Ring Out"
+ for(int b=0;b<24;b++){auto&h=c[b%4];double t=b*4;auto v=vo(h,57);int r=bs(h,31);for(double k:{0.,.5,2.5})S.kick(t+k,k?.8:1,.18,54);if(b%2)S.kick(t+2.75,.6,.16,54);S.snare(t+1,1,210,.07,.15);S.snare(t+3,1,210,.07,.15);S.snare(t+1.75,.35);S.snare(t+2.25,.3);for(int i=0;i<16;i++)S.hat(t+i*.25,i%2?.35:.7,i%16==14);
+  double bl[6]={0,.75,1.5,2,2.75,3.5};int bn[6]={0,0,12,7,10,0};for(int i=0;i<6;i++)S.ebass(t+bl[i],r+bn[i],.4,.95);for(double k:{0.,1.5,2.5})for(int x:v)S.brass(t+k,x,k==0?.5:.25,b>=4?.55:.35,x%2?.45:-.45);for(int i=0;i<8;i++)S.pluck(t+i*.5+.25,v[(i*5)%v.size()]+12,.2,.35,i%2?.55:-.55);if(b%8==7){S.scratch(t+2,.6,1);for(int i=0;i<4;i++)S.snare(t+3+i*.25,.5+.12*i);}if(b%8==0)S.crash(t,.7);}
+ tune(S,0,24,c,1,key(2,MPEN),67,84,{run,synco,q8},167,[&](double b,int m,double d,double v){if((int)(b/32)%2==0)S.lead(b,m,d,v*.95);else S.sax(b,m,d,v*.9);});S.write("S_PocketRing",.16,.75,.14);}
+void heavyhitter(){Song S(74,16,.5);vector<Ch>c={C(5,"m"),C(5,"m"),C(1,"M7"),C(0,"b9")}; // Slow, heavy trap battle: "Heavy Hitter"
+ for(int b=0;b<16;b++){auto&h=c[b%4];double t=b*4;auto v=vo(h,53);int r=bs(h,28);S.sub(t,r,1.6,1.1);S.sub(t+1.75,r,.6,.9);S.sub(t+2.5,r,1.3,1,b%4==3?-5:0);S.kick(t,1.1,.3,44);S.kick(t+1.75,.8,.26,44);S.kick(t+2.5,.9,.28,44);S.snare(t+2,1.15,180,.11,.35);S.clap(t+2,.8);for(int i=0;i<16;i++)S.hat(t+i*.25,i%4==0?.8:.45);for(int i=0;i<8;i++)S.hat(t+(b%2?3:1.5)+i*.0625,.25+.05*i,false,-.3);
+  for(int x:v){S.pad(t,x,4,.9,x%2?.6:-.6,900);if(b%2==0)S.brass(t,x-12<45?x:x-12,1.2,.9,x%2?.4:-.4);}for(int i=0;i<8;i++)S.vibes(t+i*.5,v[i%v.size()]+(i%3==2?24:12),.3,.4,i%2?.5:-.5);if(b%8==0)S.crash(t,.8);if(b%8==7)S.scratch(t+3,.7,1);}
+ tune(S,0,16,c,1,key(5,MIN),65,80,{synco,ans,sparse},181,[&](double b,int m,double d,double v){S.brass(b,m,d,v*1.2,.1);S.lead(b,m,d,v*.4);});S.write("S_PocketHeavy",.16,.75,.22);}
+void fistsflowers(){Song S(124,24,.5);vector<Ch>c={C(4,"m9"),C(0,"M9"),C(9,"m7"),C(11,"m7")}; // House battle: "Fists and Flowers"
+ for(int b=0;b<24;b++){auto&h=c[b%4];double t=b*4;auto v=vo(h,59);int r=bs(h,31);for(int k=0;k<4;k++){S.kick(t+k,1,.2,50);S.hat(t+k+.5,.9,true);S.ebass(t+k+.5,r,.3,1);S.ebass(t+k+.75,r+(k%2?12:7),.2,.7);}S.clap(t+1,.9);S.clap(t+3,.9);for(int i=0;i<16;i++)S.hat(t+i*.25,.3);for(double k:{0.,.75,1.5,2.25,3.})for(int x:v)S.rhodes(t+k,x,.35,.7,x%2?.3:-.3);
+  if(b>=8)for(int x:v)S.pad(t,x+12,4,.5,x%2?.6:-.6,1900);if(b%4==3)for(int i=0;i<4;i++)S.rim(t+3+i*.25,.6);if(b%8==7)for(int i=0;i<8;i++)S.snare(t+2+i*.25,.3+.08*i);if(b%8==0)S.crash(t,.6);}
+ tune(S,0,24,c,1,key(4,MPEN),67,86,{q8,synco,lng},193,[&](double b,int m,double d,double v){if((int)(b/16)%3==1)S.vibes(b,m,d,v*1.1);else S.pluck(b,m,d*1.3,v*1.9,.1);});S.write("S_PocketFists",.155,.75,.22);}
+void laststand(){Song S(160,32);vector<Ch>c={C(0,"m"),C(8,"M"),C(3,"M"),C(10,"M"),C(0,"m"),C(8,"M"),C(5,"m"),C(7,"7")}; // Big final battle: "Last Stand"
+ for(int b=0;b<32;b++){auto&h=c[b%8];double t=b*4;auto v=vo(h,55);int r=bs(h,31);for(int i=0;i<8;i++)S.ebass(t+i*.5,r+(i%4==2?12:0),.42,.95);S.kick(t,1.1,.24,46);S.kick(t+1.5,.8,.2,46);S.kick(t+2,.9,.2,46);S.kick(t+3.5,.6,.2,46);S.snare(t+1,1,190,.09,.3);S.snare(t+3,1,190,.09,.3);for(int i=0;i<8;i++)S.hat(t+i*.5,i%2?.5:.8);for(int i=0;i<4;i++)S.rim(t+i+.75,.35);
+  for(int x:v){S.ooh(t,x+12,3.8,.6,x%2?.5:-.5);S.pad(t,x,4,.8,x%2?-.6:.6,1500);if(b%2==0){S.brass(t,x,.9,.75,x%2?.4:-.4);S.brass(t+1.5,x,.4,.6,x%2?.4:-.4);}}for(int i=0;i<16;i++)S.pluck(t+i*.25,v[i%v.size()]+(i%8>3?24:12),.18,.3,i%2?.5:-.5);if(b%8==7)for(int i=0;i<8;i++)S.snare(t+2+i*.25,.35+.09*i);if(b%8==0)S.crash(t,.9);}
+ tune(S,0,32,c,1,key(0,MIN),67,86,{lng,synco,q8},211,[&](double b,int m,double d,double v){S.lead(b,m,d,v);if(b>=64)S.brass(b,m-12,d,v*.6);});S.write("S_PocketStand",.16,.75,.22);}
 void fx(){auto mk=[](double s,double bpm=120){return Song(bpm,1,.5,4,s);}; // beats at 120 bpm: 1 beat = half a second
  {auto S=mk(.12);S.rim(0,1);S.hat(0,.7);S.write("FX_Tick",.10,.75,0);}
  {auto S=mk(.5);S.rhodes(0,51,.18,1.3);S.rhodes(0,52,.18,1.1);S.rhodes(.3,46,.3,1.3);S.rhodes(.3,47,.3,1);S.write("FX_Nope",.12,.75,0);}
@@ -179,6 +196,6 @@ void fxel(){auto mk=[](double s){return Song(120,1,.5,4,s);};
  {auto S=mk(1.3);int n[6]={84,81,77,74,70,67};for(int i=0;i<6;i++){S.ooh(i*.16,n[i]-5,.4,1,-.5+.2*i);S.vibes(i*.16,n[i],.3,.7,-.5+.2*i);}S.rhodes(1.05,74,1,1);S.rhodes(1.05,79,1,1);S.write("FX_Sip",.13);}
  {auto S=mk(1.3);for(int i=0;i<10;i++)S.pluck(i*.1,55+i*3,.25,1.1,-.45+.1*i);S.noise(0,.6,.3,1500,9000,0,.3,.6);for(int x:{82,86,89})S.brass(1.05,x-12,.8,1);S.kick(1.05,1,.25,48);S.write("FX_Power",.15);}
  {auto S=mk(1.2);for(int x:{50,57,62})S.rhodes(0,x,1.6,1.2);S.ride(0,4);S.ride(.06,3);S.kick(0,1.1,.2,70);for(int i=0;i<4;i++)S.vibes(.3+i*.12,86+i*2,.6,.6,-.4+.25*i);S.write("FX_Guard",.14,.75,.2);}}
-int main(int n_,char**a_){void(*J[])()={title,trail,city,rnb,jazz,cave,fight,rival,dojo,boss,voyage,fireflies,snowfall,dunes,moonwalk,arcade,cardtable,pagoda,blockparty,lasttrain,fx,fxel};
+int main(int n_,char**a_){void(*J[])()={title,trail,city,rnb,jazz,cave,fight,rival,dojo,boss,voyage,fireflies,snowfall,dunes,moonwalk,arcade,cardtable,pagoda,blockparty,lasttrain,fx,fxel,ringout,heavyhitter,fistsflowers,laststand};
 #pragma omp parallel for schedule(dynamic) num_threads(8)
  int K=sizeof J/sizeof*J;for(int i=0;i<K;i++)if(n_<2||atoi(a_[1])==i)J[i]();}

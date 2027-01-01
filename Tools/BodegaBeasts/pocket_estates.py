@@ -21,6 +21,13 @@ def png(fn,w,h,p):
 def one(job):
     base,over,sfx,season,area=job; ns=tools(season); Im=ns['Im']; im=Im(1024,768); ov=Im(1024,768); im.p[:]=px(B+base+sfx+'.png'); ov.p[:]=px(B+over+sfx+'.png')
     ns['im'],ns['ov']=im,ov; ns['box'],ns['frame'],ns['text']=ns['paint'](im); box,frame,text=ns['box'],ns['frame'],ns['text']
+    gone=set()
+    if area>=5:                                                  # trees that make way for a building
+        import pocket_depth as pd
+        for tx,ty in pd.towns()[area-5]['trees']:
+            if any(a==area and x<=tx<x+6 and yb-3<=ty<=yb for a,x,yb,_,_ in EST):
+                gone.add((tx,ty))
+                for v in range(ty*16-6,ty*16+34): i=(v*1024+tx*16-5)*4; ov.p[i:i+42*4]=bytes(42*4)
     for a,x,yb,kind,tag in sorted(EST,key=lambda e:e[2]):
         if a==area: ns['building'](x,yb-3,6,'keys' if kind=='keys' else 'home',0 if kind=='keys' else (a*3+(2 if kind=='own' else 5)))
     if area==0:                                                  # an open-air listings stand beside the path
@@ -30,7 +37,7 @@ def one(job):
     if area==1:                                                  # the sign over the converted rowhouse door
         X,Y=OFFICE[0]*16,OFFICE[1]*16; frame(X-12,Y+28,X+27,Y+39,'2a2248'); text("REALTY",X-10,Y+30,'ffe08a')
     import pocket_depth as pd
-    tr=[(x*16+16,y*16,y*16+32) for x,y in pd.towns()[area-5]['trees']] if area>=5 else []
+    tr=[(x*16+16,y*16,y*16+32) for x,y in pd.towns()[area-5]['trees'] if (x,y) not in gone] if area>=5 else []
     pd.depth(im,ov,pd.masks(area,EST,ns),tr)
     if area==1: pd.city(im,ov,ns,pd.LAMPS)
     png(D+base+sfx+'.png',1024,768,im.p); png(D+over+sfx+'.png',1024,768,ov.p); return base+sfx,ns.get('skipped',[])[:0]
