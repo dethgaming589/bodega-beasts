@@ -58,17 +58,17 @@ async def go(unreal,call_tool,src,duels,tag,out):
             for t in range(4):
                 if g('Phase')!=1: break
                 await b.choose(1); await S(.25); slow(.4); await until(near,6); await b.press('E',.02); slow(1.0)
-                await until(lambda:g('Fx')==3 and g('Phase')==0,4) if False else None
+                await until(lambda:g('BtlFx')==3 and g('Phase')==0,4) if False else None
                 e=time.time()+4
-                while g('Fx')!=3 and time.time()<e and g('Mode')==2:
+                while g('BtlFx')!=3 and time.time()<e and g('Mode')==2:
                     if g('QT')>1.1: await b.press('E',.02)
                     await S(.01)
-                if g('Fx')!=3: break
+                if g('BtlFx')!=3: break
                 _f=unreal.SystemLibrary.get_frame_count(); _q=time.time(); slow(.15); await until(lambda:g('FxT')>.5,5); r.append(('fps in effect',round((unreal.SystemLibrary.get_frame_count()-_f)/(time.time()-_q))))
                 if t==0: await b.shot(f'cx_{n}_a')
                 slow(1.0); e=time.time()+4
-                while g('Fx')==3 and time.time()<e: await b.press('E',.02) if g('QT')>1.5 else None; await S(.005)
-                k=g('Fx'); slow(.12); await until(lambda:g('FxT')>.2,4); await b.shot(f'cx_{n}_{"c" if k==4 else "b"}'); slow(1.0); r.append((g('Line'),k,g('FoeHP')==hp))
+                while g('BtlFx')==3 and time.time()<e: await b.press('E',.02) if g('QT')>1.5 else None; await S(.005)
+                k=g('BtlFx'); slow(.12); await until(lambda:g('FxT')>.2,4); await b.shot(f'cx_{n}_{"c" if k==4 else "b"}'); slow(1.0); r.append((g('Line'),k,g('FoeHP')==hp))
                 if k==4: break
                 break
     finally: slow(1.0)

@@ -16,7 +16,10 @@ async def run(unreal,call_tool,src):
     await b.press('E'); await S(.3); 
     while g('Cursor')!=0: await b.press('W')
     await b.press('E'); await S(.4); out['slot']=(g('SaveN'),g('PlayerN')); await ns['ready'](b,g,p); p.go(1,30,30,2); await S(.8)
-    await ns['menu'](b,g,14); await S(.2); await b.press('X'); await S(.3); out['touch']=g('TOn')
+    for _t in range(3):
+        if g('TOn'): break
+        await ns['menu'](b,g,14); await S(.3)
+    await S(.1); await b.press('X'); await S(.3); out['touch']=g('TOn')
     async def shops():
         r=[]
         for sh,i in ((0,4),(2,1),(3,3),(4,2),(5,1),(6,2)):

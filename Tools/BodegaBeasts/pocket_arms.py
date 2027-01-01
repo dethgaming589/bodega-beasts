@@ -1,7 +1,7 @@
 """Original side-on weapon sprites for Wildspark Pocket: 8x3 cells of 48x32, all pointing right.
 Guns: main grip at (17,20), fore grip at (31,19). Blades: grip at (15,25)."""
 import subprocess,math,zlib,struct
-W,H=384,192; P={}
+W,H=384,256; P={}
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4))
 def mix(c,d,t): return tuple(int(a+(b-a)*t) for a,b in zip(c,d))
 INK=(20,15,32)
@@ -246,6 +246,48 @@ def _(g): # Snowball Stand: shaved ice cannon
 @gun(47)
 def _(g): # Golden Turnstile: three arms that never stop turning
     stock(g,'8a5a1c',14); grip(g,'8a5a1c'); guard(g); g.r(13,12,29,18,'f0b83c'); g.r(16,14,26,15,'fff0a0'); g.c(33,15,5,'c88a2c'); g.c(33,15,2,'fff0a0'); [g.r(36,y,46,y+2,'f8d870') for y in(9,14,19)]; g.r(45,9,46,21,'c88a2c')
+# ---- 1.9.0: five blades and a bow, then five guns
+@gun(48)
+def _(g): # Skyline Saber: a slim blade with a row of lit windows
+    B(g,[(3,-2),(22,-3),(34,2),(26,3.4),(3,3)],'5a6ab0'); B(g,[(4,1),(24,1.4),(33,2.2),(26,3.2),(4,2.8)],'c8d8ff'); [pix(g,'ffe07a',(u,-.6),(u+1,-.6)) for u in (6,10,14,18,22)]; wrapg(g,-9,3,'2c3060','5ae0ea'); B(g,[(1,-6),(4,-6),(4,6),(1,6)],'ffb84a')
+@gun(49)
+def _(g): # Ice Pop Mallet
+    haft(g,-9,14,1.5,'e8c08a'); B(g,[(13,-8),(28,-8),(31,-5),(31,5),(28,8),(13,8)],'58c8f0'); B(g,[(13,-8),(18,-8),(18,8),(13,8)],'ff6aa0'); B(g,[(18,-8),(23,-8),(23,8),(18,8)],'f8f4ec'); B(g,[(20,4),(28,4),(29,6),(20,6)],'e0faff'); pix(g,'ffffff',(26,-4),(27,-3),(25,-5)); disc(g,-9,0,1,'c89058')
+@gun(50)
+def _(g): # Ember Nunchucks: two sticks, one hot chain
+    B(g,[(-7,-2),(9,-2),(9,2),(-7,2)],'8c2c34'); B(g,[(7,-2.4),(10,-2.4),(10,2.4),(7,2.4)],BR)
+    for k in range(7): pix(g,('ffd65a','ff9a3c')[k%2],(11+k,1.5*math.sin(k)),(11+k,1.5*math.sin(k)+1))
+    B(g,[(18,-7),(33,-3),(32,1),(17,-3)],'8c2c34'); B(g,[(30,-4),(34,-3),(33,2),(29,1)],'ff9a3c'); disc(g,34,-1,2,'ffe07a'); disc(g,-7,0,2,'ff9a3c')
+@gun(51)
+def _(g): # Rose Thorn Rapier
+    B(g,[(3,-1.2),(34,-.3),(36,0),(34,.3),(3,1.2)],'dfe8f4')
+    for u,v in((9,1.6),(14,-1.8),(19,1.5),(24,-1.5)): B(g,[(u,0),(u+3,0),(u+1,v*1.7)],'4caa5c')
+    wrapg(g,-8,2,'2c6a3c','8ade7a'); disc(g,3,0,4,'d83c5c'); disc(g,3,0,2,'ff8aa8'); pix(g,'fff0f4',(3,0),(4,1)); B(g,[(0,4),(3,8),(5,4)],'4caa5c'); B(g,[(0,-4),(3,-8),(5,-4)],'4caa5c')
+@gun(52)
+def _(g): # Kite String Bow: diamond kites at both tips
+    bow(g,'e8504a','ffd65a',string='ffffff',head='5ae0ea',fl='ffd65a',w=1.7,t=(26,5))
+    for y in(5,32): 
+        yy=min(y,28); g.poly([(26,yy-4),(31,yy),(26,yy+4),(21,yy)],'5a8cf0'); g.dot('ffd65a',(26,yy),(25,yy),(27,yy))
+    g.r(31,16,33,22,'2c4a8c')
+@gun(53)
+def _(g): # Bubble Blaster
+    grip(g,'ff8ac0'); guard(g); g.r(12,11,32,18,'ff8ac0'); g.r(15,13,28,15,'ffd0e8'); g.c(16,8,4,'8ae0ff'); g.dot('ffffff',(15,6),(14,7)); g.r(32,13,40,16,'f8f4ec'); g.c(43,14,3,'5ac8f0'); g.c(43,14,1,'e8ffff'); g.c(38,7,2,'b8f0ff'); g.c(45,6,1,'b8f0ff')
+@gun(54)
+def _(g): # Sparkler Pistol
+    grip(g,'3a3a5a'); guard(g); g.r(13,13,28,18,'4a4a78'); g.r(28,14,37,16,'d8dce8'); g.r(16,14,24,15,'ffb84a')
+    for x,y in((40,15),(43,12),(43,18),(45,15),(40,10),(40,20),(46,10),(46,20)): g.dot('ffe07a',(x,y)); g.dot('ff7a3c',(x-1,y))
+    g.c(40,15,1,'fff8d0')
+@gun(55)
+def _(g): # Vinyl Launcher: spins records off the top
+    stock(g,'70449a'); grip(g,'70449a'); guard(g); g.r(13,14,42,18,'46465c'); g.r(42,12,45,19,'ff5ab4'); g.poly([(17,12),(22,8),(36,8),(41,12),(36,14),(22,14)],BK); g.r(26,10,32,11,'ff5ab4'); g.dot('f8ead0',(29,10)); g.dot('70708c',(21,11),(24,9),(35,9),(37,12)); g.r(28,19,33,21,'70449a')
+@gun(56)
+def _(g): # Comet Cannon
+    grip(g,'2c2c5c'); guard(g); g.r(4,10,30,19,'3c3c84'); g.poly([(30,10),(40,7),(46,7),(46,22),(40,22),(30,19)],'5a5ac0'); g.r(44,9,46,20,'ffe08a'); g.c(14,14,4,'ffb84a'); g.c(14,14,2,'fff4c0'); g.poly([(5,11),(2,9),(3,14),(2,19),(5,18)],'ff7a3c'); g.r(20,12,28,13,'8ae0ff'); g.dot('ffffff',(22,16),(26,15),(36,11),(39,17)); g.r(29,19,33,23,'2c2c5c')
+@gun(57)
+def _(g): # Prism Railgun: two rails with every color between them
+    stock(g,'d8dce8',14); grip(g,BK); guard(g); g.r(13,12,24,19,'d8dce8'); g.r(24,10,45,11,LM); g.r(24,18,45,19,LM)
+    for k,c in enumerate(('ff5a6a','ffb84a','ffe86a','5ae08a','5ac8ff','a07aff')): g.r(25+k*3+(k>2),13,27+k*3+(k>2),16,c)
+    g.poly([(15,12),(19,5),(23,12)],'b8f4ff'); g.r(33,8,35,21,DM); g.r(42,8,44,21,DM)
 for i,c in G.items(): c.out(i)
 def save(fn,w,h,get):
     b=b''.join(b'\0'+b''.join(bytes((*get(x,y),255)) if get(x,y) else b'\0\0\0\0' for x in range(w)) for y in range(h)); ck=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d))

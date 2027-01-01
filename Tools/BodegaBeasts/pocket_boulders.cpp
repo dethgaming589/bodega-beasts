@@ -11,10 +11,9 @@ bool board(int c){return c>=W&&c<W*(H+1)&&!wall[c];}
 void fill(const B&b,int n,int p,vector<char>&r){r.assign(N,0); vector<char> bl(N,0); for(int i=0;i<n;i++)bl[b[i]]=1; vector<int> q{p}; r[p]=1; while(q.size()){int a=q.back();q.pop_back();for(int d=0;d<4;d++){int t;if(step(a,d,t)&&!wall[t]&&!bl[t]&&!r[t]){r[t]=1;q.push_back(t);}}}}
 int top(const vector<char>&r){for(int i=0;i<N;i++)if(r[i])return i; return 0;}
 int main(){
-  int nb[10]={2,2,3,3,3,3,4,4,4,4}, want[10]={5,8,10,12,15,17,19,22,25,28};
-  int which=atoi(getenv("DJ")); int n=nb[which],goal=want[which]; mt19937 q(7700+which*37); auto R=[&](int m){return (int)(q()%m);};
+  int which=atoi(getenv("DJ")),n=atoi(getenv("NB")),goal=atoi(getenv("WANT")); double secs=atof(getenv("SECS")); mt19937 q(9100+which*41); auto R=[&](int m){return (int)(q()%m);};
   double best=-1; string out; auto t0=chrono::steady_clock::now();
-  for(int tr=0;chrono::duration<double>(chrono::steady_clock::now()-t0).count()<35;tr++){
+  for(int tr=0;chrono::duration<double>(chrono::steady_clock::now()-t0).count()<secs;tr++){
     memset(wall,0,sizeof wall); int k=7+R(6);
     for(int i=0;i<k;i++){int w=1+R(3),h=1+R(2); if(w==3)h=1; int x=R(W),y=1+R(H); for(int b=0;b<h;b++)for(int a=0;a<w;a++)if(x+a<W&&y+b<=H)wall[(y+b)*W+x+a]=1;}
     int nw=0; for(int i=0;i<N;i++)nw+=wall[i]; if(nw<20||nw>40)continue;
@@ -23,7 +22,7 @@ int main(){
     int c=f[R(f.size())]; vector<int> near; for(int i:f)if(abs(i%W-c%W)<=2&&abs(i/W-c/W)<=1)near.push_back(i); if((int)near.size()<n)continue; shuffle(near.begin(),near.end(),q); for(int i=0;i<n;i++)g[i]=near[i]; sort(g.begin(),g.begin()+n);
     vector<char> r; fill(g,n,(H+1)*W+6,r); bool ok=r[6]&&r[7]; int un=0; for(int i=0;i<N;i++)if(!wall[i]&&!r[i])un++; if(!ok||un>n)continue; // everything but the plates stays walkable once solved
     unordered_map<S,pair<S,int>,Hs> seen; S s0{g,(unsigned char)top(r)}; vector<S> cur{s0}; seen[s0]={s0,0}; int dep=0;
-    while(cur.size()&&dep<goal&&seen.size()<260000){vector<S> nx; for(auto&s:cur){fill(s.b,n,s.p,r); vector<char> bl(N,0); for(int i=0;i<n;i++)bl[s.b[i]]=1;
+    while(cur.size()&&dep<goal&&seen.size()<700000){vector<S> nx; for(auto&s:cur){fill(s.b,n,s.p,r); vector<char> bl(N,0); for(int i=0;i<n;i++)bl[s.b[i]]=1;
         for(int i=0;i<n;i++)for(int e=0;e<4;e++){int a,b2; if(!step(s.b[i],e,a)||!r[a]||!step(a,e,b2)||wall[b2]||bl[b2]||!board(a))continue; // pull: hunter stands at a, ends at b2, boulder comes to a
           S t=s; t.b[i]=a; sort(t.b.begin(),t.b.begin()+n); vector<char> r2; fill(t.b,n,b2,r2); t.p=top(r2); if(seen.count(t))continue; seen[t]={s,dep+1}; nx.push_back(t);} }
       cur.swap(nx); dep++; }

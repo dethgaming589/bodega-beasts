@@ -14,7 +14,7 @@ CH=[('PROLOGUE','The Jacket','Nine years ago your father walked out of Springhol
 ('CHAPTER 8','Two Keys','Two more fights, and two more lives. Sterling Crane left a gold key and an old photograph. Director Holt left a green key and the truth: a loud world once hurt somebody he loved.'),
 ('CHAPTER 9','The Whole Song','All ten verses are yours. The masters say the song still has a hole in the middle, where one voice is missing. It belonged to Josie, your mother.'),
 ('CHAPTER 10','The Vault','Under the tower you met Odelia Gray, the Chairwoman, once the fifth of the Corner Five. Her machine was built to swallow every song in the world. Drumlo kept the beat, the Hush broke, and Odelia died listening to the song.'),
-('CHAPTER 11','Three Floors','In the pagoda, the Elite Three told you the rest. When Josie died, Odelia could not bear to hear the song again. Your father made a bargain to keep Springhollow safe: he would vanish, and she would leave the valley alone.'),
+('CHAPTER 11','Three Floors','In the pagoda, the Hokage San told you the rest. When Josie died, Odelia could not bear to hear the song again. Your father made a bargain to keep Springhollow safe: he would vanish, and she would leave the valley alone.'),
 ('CHAPTER 12','Homecoming','Behind the wooden door your father was waiting, humming. You beat him fair and square, and he gave you the last verse. It had been stitched into the lining of the jacket all along.'),
 ('EPILOGUE','The Loud and Lovely World','The summit guardian keeps the beat now, the streets are noisy again, and Dot keeps five chairs at the counter, two of them empty. The song belongs to whoever is singing it. Today, that is you.')]
 B=[]
@@ -159,7 +159,7 @@ ODELIA|So I bought a company to gather them, and a Bureau to make it lawful. Whe
 YOU|It will stop everything!
 ODELIA|Yes. That is what I said. Now give me the little drum. He was hers before he was yours, and he is the very last piece.
 N|Drumlo steps in front of you. Boom.''')
-beat(10,(2,62),'Climb the pagoda in Lotus Heights and beat Zuri, first of the Elite Three.','''N|The Hush shudders. It has swallowed ten verses, and now it reaches for the silence in the middle, and there is nothing there to eat.
+beat(10,(2,62),'Climb the pagoda in Lotus Heights and beat Zuri, first of the Hokage San.','''N|The Hush shudders. It has swallowed ten verses, and now it reaches for the silence in the middle, and there is nothing there to eat.
 N|Boom, says Drumlo. Boom. Boom. The needle on every screen jumps. Something behind the vault door cracks like river ice.
 N|And all the sound comes back at once: radios, rain, church bells, ten thousand beasts, and somewhere in it, a woman singing.
 ODELIA|... That is her. That is the block party. She was flat on the high note, and she laughed. I had forgotten that she laughed.

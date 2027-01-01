@@ -73,7 +73,7 @@ async def go(unreal,call_tool,src,part,out):
             q=[(x[:42],f) for x,f in zip(g('QText'),g('QFx'))]; out['last']=q; out['hp']=(g('HHP'),g('RHP'),g('FoeI'),g('NextPhase'))
             if n==1:
                 for _ in range(300):
-                    if g('Fx') in(11,12): break
+                    if g('BtlFx') in(11,12): break
                     await b.press('E',.01) if g('QT')>.4 else await asyncio.sleep(.01)
                 await b.shot('x_hit%d'%w)
         await until(lambda:g('Mode')!=2,3); out['end']=(n,g('Mode'),g('Line')[:40],g('Coins')-c0,g('Beat')[who-1],g('Area'),g('Duel'),list(g('PHP'))[:3]); await b.talk(); out['after']=(g('Mode'),music())

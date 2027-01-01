@@ -60,7 +60,7 @@ async def go(unreal,call_tool,src,part,out):
             await b.press('S',.02)
         await b.press('E'); await b.press('X'); await b.press('X')
         p.start_duel(d); await fight(); await b.shot('y_h%d'%d); await b.choose(1); await until(lambda:g('Phase')==2); await b.press('E'); t=time.time()
-        await until(lambda:g('Fx') in(11,12),9); await asyncio.sleep(.02); await b.shot('y_hit%d'%d); out['q']=[x[:40] for x in g('QText')]; await until(lambda:g('Phase')==1 or g('Mode')!=2,14); out['hp']=(g('HHP'),g('RHP'),g('RMax')); await leave()
+        await until(lambda:g('BtlFx') in(11,12),9); await asyncio.sleep(.02); await b.shot('y_hit%d'%d); out['q']=[x[:40] for x in g('QText')]; await until(lambda:g('Phase')==1 or g('Mode')!=2,14); out['hp']=(g('HHP'),g('RHP'),g('RMax')); await leave()
     if part=='styles':
         L=g('Look')
         for k,l in enumerate(([0,1,1,0,0,5,1,3,1],[1,3,0,0,0,2,0,1,2],[1,4,6,1,7,6,5,4,7])):

@@ -54,9 +54,9 @@ async def go(unreal,call_tool,src,duels,tag,out):
             out[n]=r=[await equip(w0(name))]
             p.start_battle(foe,6,0); await until(lambda:g('Mode')==2); await S(.4); await menu(); await b.choose(idx); await S(.3); hp=g('FoeHP')
             slow(.35); await until(cond,8); await b.press('E',.02); await until(lambda:g('Phase')==0,2); slow(.1)
-            await until(lambda:g('FxT')>(.2 if n!=1 else .06),4); r.append((g('Line'),g('Fx'))); await b.shot(f'cu_{n}'); slow(1.0)
+            await until(lambda:g('FxT')>(.2 if n!=1 else .06),4); r.append((g('Line'),g('BtlFx'))); await b.shot(f'cu_{n}'); slow(1.0)
             await S(1.3); await b.press('E',.02); await S(.05); r.append((g('Line'),g('FoeHP')==hp))
-            if n==0: slow(.1); await until(lambda:g('Fx')==3 and g('FxT')>.3,5); await b.shot('cu_ring'); slow(1.0)
+            if n==0: slow(.1); await until(lambda:g('BtlFx')==3 and g('FxT')>.3,5); await b.shot('cu_ring'); slow(1.0)
     finally: slow(1.0)
     for _ in range(60):
         if g('Mode')==1: break

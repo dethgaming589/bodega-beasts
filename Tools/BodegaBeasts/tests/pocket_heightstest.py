@@ -16,8 +16,8 @@ async def go(unreal,call_tool,src,part,out):
         e=time.time()+secs; t=0; shots=0
         while time.time()<e and g('Mode') in(2,5):
             if g('Mode')==5 or g('Phase')==0:
-                if shots<3 and g('Mode')==2 and g('Fx') in((11,12),(13,),(15,))[shots] and .12<g('FxT')<.5: await b.shot(n+str(shots)); shots+=1
-                if g('Mode')==2 and g('Fx') not in (11,12,13,15): await b.press('E',.02)
+                if shots<3 and g('Mode')==2 and g('BtlFx') in((11,12),(13,),(15,))[shots] and .12<g('FxT')<.5: await b.shot(n+str(shots)); shots+=1
+                if g('Mode')==2 and g('BtlFx') not in (11,12,13,15): await b.press('E',.02)
                 await asyncio.sleep(.02); continue
             ph=g('Phase')
             if ph==1:

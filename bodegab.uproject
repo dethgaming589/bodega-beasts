@@ -5,7 +5,7 @@
 	"Description": "",
 	"Modules": [
 		{
-			"Name": "MyProject4",
+			"Name": "myproject4",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		}

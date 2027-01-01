@@ -11,7 +11,10 @@ async def run(unreal,call_tool,src):
     await S(.5); await b.press('E'); await S(.3)
     while g('Cursor')!=0: await b.press('W')
     await b.press('E'); await S(.4); out['slot']=(g('SaveN'),g('PlayerN')); await ns['ready'](b,g,p); p.go(1,30,30,2); await S(.8)
-    await ns['menu'](b,g,14); await S(.2); await b.press('X'); await S(.3)
+    for _t in range(3):
+        if g('TOn'): break
+        await ns['menu'](b,g,14); await S(.3)
+    await S(.1); await b.press('X'); await S(.3)
     p.open_trial(2); await S(.6); await b.shot('tp_code0'); await tap(26+88+15,28); await tap(26+88+15,28); await tap(26+44+15,28); await tap(26+15,55); out['code']=(g('PKind'),g('PB')); await tap(300,100); out['tries']=g('Moves'); await b.shot('tp_code'); await b.press('X'); await S(.3)
     g('PLevel')[0]=70; g('Ruins')[3]=0; p.ruin(3); await S(.8)
     for _ in range(8):

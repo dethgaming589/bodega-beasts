@@ -93,15 +93,24 @@ main() {
   local pack="${1:-}"
   if [ -z "$pack" ]; then
     pack="$tmp/$file"
-    echo "Downloading Bodega Beasts (about 383 MB)..."
-    if ! curl -fL --progress-bar -o "$pack" "https://github.com/$repo/releases/latest/download/$file" 2>"$tmp/curl.log"; then
+    local url="https://github.com/$repo/releases/latest/download" sums="$tmp/SHA256SUMS" want got
+    echo "Downloading Bodega Beasts..."
+    if ! { curl -fsL -o "$sums" "$url/SHA256SUMS" && curl -fL --progress-bar -o "$pack" "$url/$file"; }; then
       # A private repo needs the GitHub command, signed in to an account that can see it.
       if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
-        gh release download -R "$repo" -p "$file" -O "$pack" --clobber
+        gh release download -R "$repo" -p "$file" -p SHA256SUMS -D "$tmp" --clobber
       else
-        echo "Could not download the game. If the repo is private, install the GitHub CLI and run: gh auth login" >&2
+        echo "Could not download the game. Check your internet connection and try again." >&2
+        echo "If the repo is private, install the GitHub CLI and run: gh auth login" >&2
         return 1
       fi
+    fi
+    echo "Checking the download..."
+    want="$(awk -v f="$file" '$2 == f || $2 == "*" f { print $1; exit }' "$sums")"
+    got="$(sha256sum "$pack" | cut -d' ' -f1)"
+    if [ -z "$want" ] || [ "$want" != "$got" ]; then
+      echo "The download is damaged or incomplete, so nothing was installed. Please run the command again." >&2
+      return 1
     fi
   fi
   [ -f "$pack" ] || { echo "File not found: $pack" >&2; return 1; }
@@ -116,7 +125,7 @@ main() {
 
   printf '#!/bin/sh\nexec "%s/BodegaBeasts.sh" "$@"\n' "$dir" > "$cmd"
   chmod +x "$cmd"
-  printf '[Desktop Entry]\nType=Application\nName=Bodega Beasts\nComment=Catch and raise Beastkins\nExec="%s"\nIcon=%s\nCategories=Game;\nTerminal=false\nStartupWMClass=MyProject4-Linux-Shipping\n' "$cmd" "$icon" > "$menu"
+  printf '[Desktop Entry]\nType=Application\nName=Bodega Beasts\nComment=Catch and raise Beastkins\nExec="%s"\nIcon=%s\nCategories=Game;\nTerminal=false\nStartupWMClass=BodegaBeasts-Linux-Shipping\n' "$cmd" "$icon" > "$menu"
   icon_data | base64 -d > "$icon"
   refresh_menu "$data"
 

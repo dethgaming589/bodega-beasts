@@ -82,14 +82,14 @@ async def go(unreal,call_tool,src,part,out):
             await b.choose(1); await S(.1); await b.press('E',.02)
             ok=False; e=time.time()+7
             while time.time()<e and not ok:
-                if g('Phase')==0 and g('Fx') in (11,12):
+                if g('Phase')==0 and g('BtlFx') in (11,12):
                     await until(lambda:g('FxT')>.16,1); ok=True; await b.shot('ar_%dx'%n)
                 elif g('Phase')==0 and g('QT')>1.12: await b.press('E',.02)
                 elif g('Phase') in (2,5): await b.press('E',.02); await S(.05)
-                await S(.01); out['w%d'%n]=(ok,g('Weapon'),g('Fx'),round(g('FxT'),2))
+                await S(.01); out['w%d'%n]=(ok,g('Weapon'),g('BtlFx'),round(g('FxT'),2))
             ok=False; e=time.time()+3
             while time.time()<e:
-                if g('Fx')==15 and g('FxT')<.3: await b.shot('ar_%dr'%n); ok=True; break
+                if g('BtlFx')==15 and g('FxT')<.3: await b.shot('ar_%dr'%n); ok=True; break
                 if g('QT')>.7: await b.press('E',.02)
                 if g('Phase')==1: break
                 await S(.01)

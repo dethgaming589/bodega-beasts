@@ -29,10 +29,15 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 
 - **Catch and raise 256 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new.
 - **Explore a connected world:** a valley, a harbor city, ten towns, wild roads, 15 caves and 20 ancient ruins with sliding-tile puzzles.
-- **Win ten dojos,** each with a boulder puzzle before its leader, then climb the pagoda and face the Elite Three.
-- **Fight beside your team** in dojos, the pagoda and boss battles, with 48 weapons and a book of spells.
+- **Win ten dojos,** each with a boulder puzzle before its leader, then climb the pagoda and face the Hokage San.
+- **Fight beside your team** in dojos, the pagoda and boss battles, with 58 weapons, a book of spells and ten magic keepsakes. Every element has its own attack effects and sounds.
 - **Follow a full story:** a prologue, 12 chapters and an epilogue, with two villain gangs, a hometown rival and a missing father.
-- **Make it yours:** hairstyles, 90s outfits, nicknames, menu colors, homes to buy, and a bike, moped, car, boat and plane to paint.
+- **Make it yours:** hairstyles, 90s outfits with dresses, skirts and heels, nicknames, menu colors, a home to buy in every town, and a bike, moped, car, boat and plane to paint. Twenty songs and eight music visualizers to choose from, and an upscaler in the pause menu that smooths the pixel art.
+- **Sail and fly yourself:** steer your boat across the valley's waters or your plane over the map, or sit back and watch the trip.
+- **Docks by the sea:** twelve towns have a pier. Walk to the end and set sail for the islands.
+- **Items and Magic:** open them in the Holo cast to share food with your team and read up on every spell and keepsake.
+- **Glowing puzzles:** floor jigsaws, boulder plates and ancient stones show what is in place and what still has to move.
+- **Play Stoop Clash,** a turn-based card game against 20 neighbors: attach Sparks, evolve, attack, and knock out four Beastkins to win.
 - **Watch the world change** with day and night, four seasons, and travel scenes by road, sea and air.
 - **Listen:** ten original hip-hop, R&B, pop and jazz tracks, with a music player and a visualizer that follows the beat.
 
@@ -80,8 +85,11 @@ This removes the game, its app launcher entry and its icon. Your save is kept, s
 To delete your save and settings too, run this afterwards. **It can't be undone.**
 
 ```
-rm -r ~/.config/Epic/MyProject4
+rm -rf ~/.config/Epic/BodegaBeasts
+rm -f ~/.config/Epic/MyProject4/Saved/SaveGames/WildsparkPocket*.sav
 ```
+
+The second line removes saves from versions before 1.6.1, which used a different folder. Version 1.6.1 copies them across the first time it starts.
 
 If you extracted the game by hand, just delete the `BodegaBeasts` folder.
 
@@ -90,7 +98,7 @@ If you extracted the game by hand, just delete the `BodegaBeasts` folder.
 ## Build it yourself
 
 1. Install Unreal Engine 5.9.
-2. Open `MyProject4.uproject` and press **Play**. The game opens on `L_Pocket`.
+2. Open `bodegab.uproject` and press **Play**. The game opens on `L_Pocket`.
 3. For a Windows `.exe`, install Visual Studio 2022 with "Game development with C++", then run `BuildWindows.bat`.
 
 The scripts that made the art, music, story and game logic are in [`Tools`](Tools/README.md).

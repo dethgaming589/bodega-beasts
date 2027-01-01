@@ -10,6 +10,6 @@ if not exist "%UE%\Engine\Build\BatchFiles\RunUAT.bat" (
   pause
   exit /b 1
 )
-call "%UE%\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project="%~dp0MyProject4.uproject" -platform=Win64 -clientconfig=Shipping -build -cook -stage -pak -package -archive -archivedirectory="%~dp0Packages" -map=/Game/WildsparkPocket/Maps/L_Pocket -nop4 -utf8output -unattended -nodebuginfo -prereqs
+call "%UE%\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project="%~dp0bodegab.uproject" -target=BodegaBeasts -platform=Win64 -clientconfig=Shipping -build -cook -stage -pak -package -archive -archivedirectory="%~dp0Packages" -map=/Game/WildsparkPocket/Maps/L_Pocket -nop4 -utf8output -unattended -nodebuginfo -prereqs
 if errorlevel 1 (echo The build failed. Scroll up for the first error.) else (echo Done. The game is in "%~dp0Packages\Windows".)
 pause

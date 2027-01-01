@@ -2,7 +2,7 @@
 import os,sys,ast,math,random
 os.environ['SDL_VIDEODRIVER']='dummy'; sys.path.insert(0,'/tmp/wsp/pg'); import pygame
 pygame.init(); pygame.display.set_mode((8,8))
-src=open(__import__('os').environ['ROYAL_RESCUE_PY']).read(); tree=ast.parse(src)
+src=open(__import__('sys').argv[1]).read(); tree=ast.parse(src)
 g=dict(pygame=pygame,math=math,random=random,INK=(22,10,40),PIXEL=3,plain={n:getattr(pygame.draw,n) for n in('polygon','circle','ellipse','rect')})
 for n in tree.body:
     if isinstance(n,ast.Assign) and getattr(n.targets[0],'id','') in('RING','ROUND','LETTERS') or isinstance(n,ast.FunctionDef) and n.name in('make_word','big_sprite','sleeping_dragon','sleeping_monk','draw_void_rift'):

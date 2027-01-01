@@ -34,7 +34,15 @@ for k_ in range(6): DOORS.append((3,(),0,'hq',k_))               # floors 2-4 of
 # Lotus Heights: the ride shop and six family homes (added last, so earlier rooms keep their places)
 DOORS.append((2,(5,6),21,'rides','Lotus'))
 for x_,y_ in((3,10),(13,17),(43,17),(53,17),(43,10),(43,3)): DOORS.append((2,(x_+2,x_+3),y_+3,'home','Lotus'))
-HOMES=sum(d[3]=='home' for d in DOORS); print('rooms',len(DOORS),'homes',HOMES); assert len(DOORS)<=112
+# Estates (pocket_sites.py): a realty office and a home for sale in every dojo town, and as many family homes as there is room for
+EST=json.load(open(D+'estates.json')); FIRST=len(DOORS); assert FIRST==99
+for k_ in ('own','keys','home'):
+    for a_,x_,yb_,kind_,tag_ in EST:
+        if kind_==k_ and len(DOORS)<128: DOORS.append((a_,(x_+2,x_+3),yb_,kind_,tag_))
+KC=['I want a place with a big window. My Beastkin likes to watch rain.','Three trophies first, then they hand you the keys. Fair enough.','We grew up on this street. Now we get to stay on it.','They showed me four homes. I liked the smell of the second one.',
+    'Folks here own their own blocks. That is how you keep Goldspire out.','One day I want a shelf just for trophies.']
+AREA=lambda r:4 if r>=112 else 26+r//16                         # the eighth sheet takes the place of the old dojo rooms
+HOMES=sum(d[3]=='home' for d in DOORS); print('rooms',len(DOORS),'homes',HOMES); assert len(DOORS)<=128
 WALL=[('e8c8a8','c49870'),('c8dcc8','8cb494'),('d8c8e8','a48cc4'),('f0d8b0','d0a868'),('c4d8ec','88a8cc'),('f0c8cc','cc8c98'),('e0e0cc','aeae88'),('d0b8a0','9c7c60')]
 FLOOR=[('c08c5c','b88454','a87848'),('b47c54','ac744c','985f3c'),('d8b080','d0a878','bc9464'),('a88468','a07c60','8c6a50'),('c8a0a0','c09898','ac8484'),('9cb0a8','94a8a0','809690')]
 FAB=[('b83c5c','e8647c','ffa8b0'),('2c78a8','4ca8d8','a0e0f8'),('a86c1c','e8a438','ffe08c'),('3a7a4a','5cb46c','a8e8a8'),('5a3a8a','8a64c4','c4a8f4'),('30344c','586080','9ca8c8')]
@@ -46,11 +54,12 @@ def room(r):
     if kind=='item': wall,trim,fa,fb,fl='f4e0b8','38a088','d8b48c','d0a880','b08860'
     if kind=='heal': wall,trim,fa,fb,fl='f4e8ec','e0708c','e8eef4','dce4ee','c4d0e0'
     if kind in('gun','blade'): wall,trim=('4a4468','d8a83a') if kind=='gun' else ('5a4438','c88a4c'); fa,fb,fl='8a7466','826c5e','6c584c'
+    if kind=='keys': wall,trim,fa,fb,fl='d8ecdc','c89a2c','d0b890','c8ae84','a88c64'
     if kind=='rides': wall,trim,fa,fb,fl='c8ccd4','e07a2c','8c909c','848894','6c707c'
     for y in range(192):
         for x in range(256):
             if y<48: k=K if y in(0,47) else trim if y>=41 else wall
-            elif kind in('home','gun','blade'): k=fl if y%8==0 or (x+(y//8%2)*24)%48==0 else fa if (y//8)%2 else fb
+            elif kind in('home','own','gun','blade'): k=fl if y%8==0 or (x+(y//8%2)*24)%48==0 else fa if (y//8)%2 else fb
             else: k=fl if x%16==0 or y%16==0 else fa if (x//16+y//16)%2 else fb
             if kind=='home' and y<41 and x%16<2 and r%3==0: k=trim
             if x<14 or x>241 or (y>178 and not 110<=x<146): k='1a1433' if x<12 or x>243 or y>180 else K
@@ -98,6 +107,19 @@ def room(r):
         if L==1: rug(9,6,5,3,f2); bed(1,4,f1); shelf(4); kitchen(9,3); sofa(10,6,f2); table(3,8); plant(1,10); window(100)
         if L==2: rug(4,5,4,3,f1); tv(5); sofa(4,8,f2) if free(4,8,3,1) else None; shelf(1); bed(12,6,f1); kitchen(9,3); plant(1,10); table(11,9); art_(116,f2)
         if L==3: rug(6,5,4,3,f2); shelf(1,w=3); bed(1,6,f1); table(11,7); tv(10); plant(5,3); plant(14,3); window(112); sofa(11,9,f1) if free(11,9,3,1) else None
+    elif kind=='own':
+        m=tag%3; bx,sx=((12,1),(1,11),(12,5))[m]; rug(5,6,5,3,f2); bed(bx,4,f1); [SP.append((bx+u,4+v,18)) for u in(0,1) for v in(0,1)]
+        X=sx*16; frame(X,14,X+47,62,'5e3a28','946040')
+        for n in range(3):
+            box(X+3,18+n*14,X+44,28+n*14,'2a1c28')
+            for u in range(4): box(X+6+u*10,20+n*14,X+11+u*10,24+n*14,('ffd65a','e8f0fc','ffb468')[(u+n)%3]); box(X+8+u*10,24+n*14,X+9+u*10,27+n*14,'b8862c')
+        block(sx,3,3,1); [SP.append((sx+u,3,19)) for u in range(3)]
+        if m==0: kitchen(5,3); tv(10); sofa(5,9,f2) if 0 else None; table(2,7); plant(1,10); plant(14,10)
+        if m==1: kitchen(5,3); table(11,7); plant(14,10); plant(4,3); plant(1,10)
+        if m==2: kitchen(1,2); tv(9); table(2,8); plant(1,10); plant(14,10)
+        for y_ in range(3,11):
+            for x_ in range(16):
+                if any(p[0]==x_ and p[1]==y_ for p in SP): g[y_][x_]='@'
     elif kind=='hq':
         gold=tag<3; fl_=tag%3; ac,al=('e8b83c','ffe08a') if gold else ('4a9a68','a8f0b8'); b0=600+5*(tag//3)
         lab=('GOLDSPIRE  FLOOR %d' if gold else 'BUREAU  LEVEL %d')%(fl_+2); w=len(lab)*3
@@ -119,10 +141,10 @@ def room(r):
             for x in (2,12): desk(x,8)
             frame(18,48,45,63,ac,al); [box(22+n*8,51,26+n*8,58,'fff4c0') for n in range(3)]; block(1,3,2,1)
     else:
-        X=80; lab={'item':'ITEM SHOP','heal':'HEAL HOUSE','gun':'VOLT BOLT','blade':'IRON PETAL','rides':'DETH MOTORS'}[kind]; w=len(lab)*3
+        X=80; lab={'item':'ITEM SHOP','heal':'HEAL HOUSE','gun':'VOLT BOLT','blade':'IRON PETAL','rides':'DETH MOTORS','keys':'KEY REALTY'}[kind]; w=len(lab)*3
         frame(128-w-6,5,128+w+6,19,'2a2248'); text(lab,128-w,9,'ffe08a')
         c1,c2=('ffffff','f0a8b8') if kind=='heal' else ('9c6440','c89468') if kind!='rides' else ('e07a2c','ffb468')
-        sh(82,94,178,99); frame(80,72,176,95,c1,c2); box(82,76,174,79,'e0708c' if kind=='heal' else '5e3a28'); sid={'item':620,'heal':30,'gun':7,'blade':6,'rides':31}[kind]
+        sh(82,94,178,99); frame(80,72,176,95,c1,c2); box(82,76,174,79,'e0708c' if kind=='heal' else '5e3a28'); sid={'item':620,'heal':30,'gun':7,'blade':6,'rides':31,'keys':9}[kind]
         for x in range(5,11): block(x,5,1,1,sid)
         frame(146,60,164,74,'c4ccd8','ffffff'); box(149,63,161,69,'3a4a3a' if kind!='heal' else '7ae0f0')
         for x in (5,10): g[4][x]='#'
@@ -141,6 +163,13 @@ def room(r):
             for x in (2,11):
                 X_=x*16; sh(X_+2,126,X_+48,131); frame(X_,106,X_+47,127,'2c7868','48b89c'); [disc_(X_+8+n*8,108,('e0506a','ffd65a','8ad85c','ff9a4a','c08cff')[n]) for n in range(5)]; block(x,7,3,1)
             plant(1,10); plant(14,10); rug(5,6,6,1,FAB[1])
+        elif kind=='keys':
+            # listings pinned to the wall, a model of the town and two waiting chairs
+            for n,X_ in enumerate((18,44,186,212)):
+                frame(X_,8,X_+20,36,'8a5a3a','fff8e8'); c_=FAB[n%5]; box(X_+4,18,X_+17,28,c_[2]); [box(X_+4+u,17-u,X_+17-u,18-u,c_[0]) for u in range(5)]; box(X_+9,23,X_+12,28,c_[0]); box(X_+4,31,X_+17,32,'a89880')
+            X_=32; sh(34,126,80,131); frame(32,106,79,127,'6a4430','a87850'); box(35,108,77,117,'8cdcae'); [(box(38+n*10,108-n%2*2,44+n*10,113,FAB[n][1]),box(38+n*10,106-n%2*2,44+n*10,108,FAB[n][0])) for n in range(4)]; block(2,7,3,1)
+            for x in (12,13): X_=x*16; frame(X_+1,116,X_+15,127,'2c7868','48b89c'); block(x,7)
+            plant(1,10); plant(14,10); rug(5,6,6,1,FAB[3])
         elif kind in('gun','blade'):
             for X_ in (18,42,182,206):
                 frame(X_,6,X_+22,40,'3a2c28','6a5040')
@@ -164,13 +193,13 @@ def room(r):
         for m,n in((1,0),(-1,0),(0,1),(0,-1)):
             t=(x+m,y+n)
             if t not in seen and 0<=t[0]<16 and 0<=t[1]<11 and g[t[1]][t[0]]=='.': seen.add(t); st.append(t)
-    F=[t for t in F if t in seen]; q.shuffle(F); n=(q.choice((2,2,3)) if kind=='home' else 0 if kind=='hq' else 3); got=[]
+    F=[t for t in F if t in seen]; q.shuffle(F); n=(q.choice((2,2,3)) if kind=='home' else 0 if kind in('hq','own') else 3); got=[]
     for t in F:
         if len(got)==n: break
         if all(abs(t[0]-o[0])+abs(t[1]-o[1])>=3 for o in got): got.append(t)
     for j,t in enumerate(got): P.append((*t,('adult','second','kid')[j] if kind=='home' else kind,None))
     for x,y,i in SP: assert any((x+m,y+n) in seen for m,n in((0,1),(1,0),(-1,0))) or y<5 or 1
-    assert len(got)>=2 or kind=='hq',(r,kind,len(F)); return bytes(im.p),[''.join(l) for l in g],SP,P
+    assert len(got)>=2 or kind in('hq','own'),(r,kind,len(F)); return bytes(im.p),[''.join(l) for l in g],SP,P
 def sheet(a):
     px=bytearray(1024*768*4); out=[]
     for i in range(1024*768): px[i*4:i*4+4]=b'\x1a\x14\x33\xff'
@@ -182,15 +211,15 @@ def sheet(a):
 if __name__=='__main__':
     n=(len(DOORS)+15)//16
     with ProcessPoolExecutor(6) as e: R=[x for l in e.map(sheet,range(n)) for x in l]
-    S=[[['#']*64 for _ in range(48)] for _ in range(n)]; spots=[]; warps=[]; people=[]; reg=[]; q=random.Random(3); pools={'adult':A_[:],'second':B_[:],'kid':C_[:],'heal':HC[:],'gun':SC[:],'blade':SC[:],'rides':GC[:],'item':IC[:]}; use={k:0 for k in pools}
-    names='Banks Carter Dixon Ellis Foster Greene Hayes Irving Jackson Kelly Lewis Mason Nash Owens Parker Quinn Reed Simms Tate Upton Vance Walker Young Zell Avery Bishop Coles Drew Easton Finley Grant Holmes Ivory James Knox Lane Moss Neal Otis Price Rhodes Shaw Turner Usher Vaughn Wells York Ames Boone Cobb Dale Ford Gaines Hill Ingram Joyner Kemp Lyons Monroe Nolan Osborne Pratt Rowe Sutton'.split()
+    S=[[['#']*64 for _ in range(48)] for _ in range(n)]; spots=[]; warps=[]; people=[]; reg=[]; q=random.Random(3); pools={'adult':A_[:],'second':B_[:],'kid':C_[:],'heal':HC[:],'gun':SC[:],'blade':SC[:],'rides':GC[:],'item':IC[:],'keys':KC[:]}; use={k:0 for k in pools}
+    names='Banks Carter Dixon Ellis Foster Greene Hayes Irving Jackson Kelly Lewis Mason Nash Owens Parker Quinn Reed Simms Tate Upton Vance Walker Young Zell Avery Bishop Coles Drew Easton Finley Grant Holmes Ivory James Knox Lane Moss Neal Otis Price Rhodes Shaw Turner Usher Vaughn Wells York Ames Boone Cobb Dale Ford Gaines Hill Ingram Joyner Kemp Lyons Monroe Nolan Osborne Pratt Rowe Sutton Thorne Underwood Vaden Whitfield Yancey Ashby Bell Crane Duvall Everett Flood Gibbs'.split()
     h=0
     for r,g,SP,P in R:
-        a,tiles,yb,kind,tag=DOORS[r]; A=26+r//16; X,Y=(r%4)*16,(r%16//4)*12
+        a,tiles,yb,kind,tag=DOORS[r]; A=AREA(r); X,Y=(r%4)*16,(r%16//4)*12
         for y in range(12):
             for x in range(16): S[r//16][Y+y][X+x]=g[y][x]
         for x,y,i in SP: spots.append((A,X+x,Y+y,i))
-        for x in tiles: warps.append((a,x,yb,A,X+7,Y+10,3))
+        for x in tiles: spots.append((a,x,yb,957+tag)) if kind=='own' else warps.append((a,x,yb,A,X+7,Y+10,3))
         for x in (7,8):
             if kind=='hq':                                       # back down to the floor below
                 f_=tag%3; dn=(3,3,28) if tag==0 else (3,19,28) if tag==3 else (A,((r-1)%4)*16+10,((r-1)%16//4)*12+4)
@@ -201,8 +230,8 @@ if __name__=='__main__':
             l=pools[k][use[k]%len(pools[k])]; use[k]+=1
             if tag=='Marrow' and k=='adult': l='This is Marrow\'s house. She is out by the path, as usual, waiting for hunters to come home.'
             people.append((A,X+x,Y+y,48+q.randrange(24),l,1,int(k=='kid'))); S[r//16][Y+y][X+x]='@'
-        reg.append('Marrow\'s House' if tag=='Marrow' else dict(heal='Heal House',gun='Volt Bolt',blade='Iron Petal',rides='Deth Motors',item='Item Shop',hq=('Goldspire Floor %d' if tag in(0,1,2) else 'Bureau Level %d')%(tag%3+2) if kind=='hq' else '').get(kind) or names[h]+' Family Home'); h+=kind in('home','item')
-    json.dump(dict(sol=[''.join(c for l in s for c in l) for s in S],spots=spots,warps=warps,people=people,open=OPEN,reg=reg,doors=[[a,list(t),y] for a,t,y,_,_ in DOORS],items=[[a,t[0],y] for a,t,y,k,_ in DOORS if k=='item']),open(D+'rooms.json','w'))
+        reg.append('Marrow\'s House' if tag=='Marrow' else dict(heal='Heal House',gun='Volt Bolt',blade='Iron Petal',rides='Deth Motors',item='Item Shop',keys='Key Realty',own='Your Home',hq=('Goldspire Floor %d' if tag in(0,1,2) else 'Bureau Level %d')%(tag%3+2) if kind=='hq' else '').get(kind) or names[h]+' Family Home'); h+=kind in('home','item')
+    json.dump(dict(sol=[''.join(c for l in s for c in l) for s in S],spots=spots,warps=warps,people=people,open=OPEN,reg=reg,doors=[[a,list(t),y] for a,t,y,k,_ in DOORS if k!='own'],own=[[tag-3,a,t[0]-2,y,AREA(r),(r%4)*16+7,(r%16//4)*12+10] for r,(a,t,y,k,tag) in enumerate(DOORS) if k=='own'],items=[[a,t[0],y] for a,t,y,k,_ in DOORS if k=='item']),open(D+'rooms.json','w'))
     print(n,'sheets',len(people),'people',max(len(p[4]) for p in people),use)
     import subprocess,sys; subprocess.run([sys.executable,'pocket_magic.py'],check=True) # the magic shop replaces room 8
     subprocess.run([sys.executable,'pocket_corner.py'],check=True) # the corner shops replace rooms 1 and 96

@@ -1,6 +1,6 @@
 import json
 B='/Game/WildsparkPocket/Blueprints/'; T='BlueprintToolsets.BlueprintToolset.'
-async def load(call_tool,unreal,src,textures=()):
+async def load(call_tool,unreal,src,textures=(),only=('BP_PocketPawn','BP_PocketHUD')):
     out={}
     for n in textures:
         t=unreal.AssetImportTask(); t.filename=src+'pocket/'+n+'.png'; t.destination_path='/Game/WildsparkPocket/Sprites'; t.automated=True; t.replace_existing=True
@@ -20,8 +20,9 @@ async def load(call_tool,unreal,src,textures=()):
             if f in have or unreal.BlueprintEditorLibrary.find_graph(bp,f): continue
             try: await call_tool(T+'AddFunctionGraph',blueprint=bp,graphName=f)
             except Exception as e: out[n+'.'+f]=str(e)[:150]
-        await call_tool(T+'CompileBlueprint',blueprint=bp)
-    for n in ('BP_PocketPawn','BP_PocketHUD'):
+        try: await call_tool(T+'CompileBlueprint',blueprint=bp)
+        except Exception as e: out[n+'.before']=str(e)[:200]   # the old logic may name things that are gone; the compile after Write is the one that counts
+    for n in only:
         for k,f in (('w',lambda:call_tool('BlueprintToolsets.BlueprintDslToolset.Write',assetPath=B+n+'.'+n,dsl=open(src+n+'.dsl').read())),('c',lambda:call_tool(T+'CompileBlueprint',blueprint=unreal.load_asset(B+n)))):
             try: r=str(await f()); out[n+k]='ok' if r.startswith("{'dsl'") or r=='[]' else r[:1500]
             except Exception as e: out[n+k]=str(e)[:3000]

@@ -3,12 +3,13 @@ import json,math,re,zlib,struct
 src=open('pocket_world.py').read(); hsrc=open('pocket_heights.py').read(); cut=lambda a,b,s=src:s[s.index(a):s.index(b)]
 D='pocket/'; W,H=64,48
 exec(cut('def png(','# -----')); exec(cut("F='''","fo=Im(")); exec(cut('def paint(t)','# ======',hsrc)); exec(re.search(r'(?m)^FL=.*$',hsrc).group(0))
-L=json.load(open(D+'boulders.json'))
+FLR=json.load(open(D+'floors.json')); ROOMS=FLR['rooms']; EMPTY=dict(walls='.'*140,boulders=[],plates=[])
 LOOK=[('7a5ac0','mat','a890d0'),('d8609c','mat','f4c0d8'),('b8503c','mat','d8a890'),('3a8ac8','tile','a0d0e8'),('d8803c','wood','f0c890'),('5a5ac8','plush','8088c8'),('40a0b8','tile','c8ecf0'),('d8a030','wood','f0dc98'),('5a8a34','mat','b0cc88'),('6a5a80','dark','9a8cac')]
 mixh=lambda a,b,u:'%02x%02x%02x'%tuple(int(int(a[i:i+2],16)*(1-u)+int(b[i:i+2],16)*u) for i in(0,2,4))
-sols=[[['#']*W for _ in range(H)] for _ in range(3)]; ims=[Im(W*16,H*16) for _ in range(3)]; start=[]; goal=[]
-for d,l in enumerate(L):
-    ar,cx,cy=d//4,d%2*32,d%4//2*24; g=sols[ar]; im=ims[ar]; X,Y=cx*16,cy*16; box0,frame0,text0=paint(im)
+sols=[[['#']*W for _ in range(H)] for _ in range(10)]; ims=[Im(W*16,H*16) for _ in range(10)]; start=[]; goal=[]
+for i_,q_ in enumerate(ROOMS):
+    if not q_: start+=[-1]*4; goal+=[-1]*4; continue
+    d,kind,l=q_; l=l or EMPTY; low=kind!=9; ar,cx,cy=i_//4,i_%2*32,i_%4//2*24; g=sols[ar]; im=ims[ar]; X,Y=cx*16,cy*16; box0,frame0,text0=paint(im)
     box=lambda x0,y0,x1,y1,c:box0(X+x0,Y+y0,X+x1,Y+y1,c); frame=lambda x0,y0,x1,y1,c,l=None:frame0(X+x0,Y+y0,X+x1,Y+y1,c,l)
     c,fl,wl=LOOK[d]; a,b,e=FL[fl]; ink='241c3c'; dk='1a1433'
     def floor(x0,y0,x1,y1,tint=0):
@@ -27,16 +28,26 @@ for d,l in enumerate(L):
     wall(16,496,0,48)
     for i in range(9):                                      # banners, with a diamond on each
         x=34+i*52; frame(x,6,x+28,34,c,mixh(c,'ffffff',.4)); [box(x+14-w,20-7+w,x+14+w,21-7+w,'fff4d8') for w in range(7)]; [box(x+14-w,28-w,x+14+w,29-w,'fff4d8') for w in range(7)]
-    for y in range(52,172):                                 # the arena ring
+    for y in range(52,172) if not low else ():              # the arena ring
         for x in range(120,392):
             q=math.hypot((x-256)/130,(y-114)/56)
             if .95<q<1 or .44<q<.48: im.set(X+x,Y+y,hx('fff4d8' if q>.9 else c))
-    for x in (1,2,29,30):                                   # the crowd
+    for x in (1,2,29,30) if not low else ():                # the crowd
         for y in range(3,11):
             box(x*16,y*16,x*16+16,y*16+16,mixh(e,c,.35)); box(x*16,y*16+14,x*16+16,y*16+16,ink); g[cy+y][cx+x]='#'
             fan(x*16,y*16,x*3+y*5)
     for x in (4,27): frame(x*16+1,60,x*16+15,78,'5e3a28','b8733a'); frame(x*16+3,44,x*16+13,64,'3aa060','8ce090'); g[cy+4][cx+x]='#'
-    box(X-X+240,96,272,98,c)
+    if not low: box(240,96,272,98,c)
+    else:                                                   # a landing with mats, a stair to the next floor and a card table
+        floor(232,16,280,64); box(232,14,234,64,ink); box(278,14,280,64,ink)
+        for k in range(6): t_=mixh('f4ecdc',ink,.08+.11*(5-k)); box(234,16+k*8,278,24+k*8,t_); box(234,23+k*8,278,24+k*8,mixh(t_,ink,.5))
+        box(244,16,268,64,mixh(c,'ffffff',.12)); [box(244,23+k*8,268,24+k*8,mixh(c,ink,.35)) for k in range(6)]
+        for x_ in (48,368):
+            for k in range(2): frame(x_,72+k*40,x_+64,100+k*40,mixh(e,c,.55),mixh(e,'ffffff',.3)); box(x_+4,84+k*40,x_+60,86+k*40,mixh(c,'ffffff',.35))
+        for x in (14,17): frame(x*16+1,40,x*16+15,62,'9894a8','dcd8e8'); g[cy+3][cx+x]='#'
+        for x in (15,16): g[cy+3][cx+x]='>'
+        for x in (20,21): g[cy+6][cx+x]='#'
+        frame(320,96,352,113,'8a5a3c','c08a5e'); box(322,98,350,108,'2c7868'); [frame(325+k*9,99,332+k*9,108,('f4ecdc','ffe08a','e87a72')[k]) for k in range(3)]; box(322,113,325,117,ink); box(347,113,350,117,ink)
     # the wall between the two halves; the way through stays bare floor, the stone gate is drawn by the game
     wall(16,496,176,208); floor(240,176,272,208); box(238,176,240,208,ink); box(272,176,274,208,ink)
     for x in (15,16):
@@ -67,7 +78,11 @@ for d,l in enumerate(L):
     for x in (15,16): g[cy+23][cx+x]='>'
     frame(371,350,383,367,'5e3a28','b8733a'); frame(370,338,384,353,'f0b840','fff0a0'); box(368,351,386,354,ink); box(369,351,385,353,'d89020'); box(375,354,379,357,ink); g[cy+22][cx+23]='@'
     frame(134,356,137,367,'9c6440'); frame(127,342,143,358,'e8c890','fff0c8'); [box(130,347+k*3,140,348+k*3,'8a5a3c') for k in range(3)]; g[cy+22][cx+8]='@'
-    g[cy+5][cx+15]='.'
+    if not low: g[cy+5][cx+15]='.'
+    if kind==1:                                             # the tray a floor jigsaw lies in
+        box(188,236,324,340,ink); box(190,238,322,338,mixh(c,ink,.25)); box(192,240,320,336,mixh(wl,ink,.7))
+        for k in range(12): x_,y_=192+k%4*32,240+k//4*32; box(x_+15,y_+15,x_+17,y_+17,mixh(wl,ink,.5))
+        for x_,y_ in ((186,234),(318,234),(186,334),(318,334)): frame(x_,y_,x_+8,y_+8,'f0b840','fff0a0')
     at=lambda n:(cy+13+n//14)*64+cx+9+n%14
     start+=[at(n) for n in l['boulders']]+[-1]*(4-len(l['boulders'])); goal+=[at(n) for n in l['plates']]+[-1]*(4-len(l['plates']))
 for i,im in enumerate(ims): im.save('T_PocketHalls%d'%i)

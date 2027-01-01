@@ -17,7 +17,10 @@ async def run(unreal,call_tool,src):
             while g('Cursor')!=0: await b.press('W')
             await b.press('E'); await S(.4)
     out['slot']=(g('SaveN'),g('PlayerN'),g('Mode')); await ns['ready'](b,g,p); p.go(1,30,30,2); await S(.8)
-    await ns['menu'](b,g,14); await S(.2); out['touch']=(g('TouchM'),g('TOn')); await b.press('X'); await S(.4)
+    for _t in range(3):
+        if g('TOn'): break
+        await ns['menu'](b,g,14); await S(.3)
+    await S(.1); out['touch']=(g('TouchM'),g('TOn')); await b.press('X'); await S(.4)
     async def menu(i):
         for _ in range(6):
             if g('Mode')==4 and g('Sub')==0: break

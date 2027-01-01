@@ -55,8 +55,8 @@ async def go(unreal,call_tool,src,duels,tag,out):
             elif g('Phase')==0:
                 l=g('Line')
                 if not r or r[-1]!=l: r.append(l)
-                if tries==2 and g('Fx') in (11,12) and g('FxT')>.25: await b.shot(f'ct_{n}_shot')
-                elif tries==2 and g('Fx')==3 and g('FxT')>.3: await b.shot(f'ct_{n}_ring')
+                if tries==2 and g('BtlFx') in (11,12) and g('FxT')>.25: await b.shot(f'ct_{n}_shot')
+                elif tries==2 and g('BtlFx')==3 and g('FxT')>.3: await b.shot(f'ct_{n}_ring')
                 elif g('QT')>1.12: await b.press('E',.02)
                 await S(.01)
             else: await b.press('E',.02)
