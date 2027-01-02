@@ -733,7 +733,7 @@ D['BP_PocketPawn']=f'''
     {s('TBig',f"({M}FClamp` (- (* 0.5 (- {v('TW')} 384.0)) 8.0) 44.0 52.0)")}
     {s('TCell',"(/ (+ 5.0 (* 2.0 {v('TBig')})) 3.0)".replace("{v('TBig')}",v('TBig')))}
     ; the buttons sit in the same place on every screen
-    {s('TMid',f"(+ 8.5 {v('TBig')})")}
+    {s('TMid',f"(+ (+ 8.5 {v('TBig')}) {sf('(* 0.2 '+v('TH')+')',0.0,v('Phone'))})")}
     {s('TUp',f"(- {v('TMid')} (* 1.5 {v('TCell')}))")}
     (bind (_x1 _y1 _p1) (`PlayerController.GetInputTouchState` _pc "Touch1")) (if (or _p1 (`PlayerController.WasInputKeyJustPressed` _pc "Touch1")) (`self.TouchAt` _x1 _y1 0) (else {aset('TGrab',0,-1)}))
     (bind (_x2 _y2 _p2) (`PlayerController.GetInputTouchState` _pc "Touch2")) (if (or _p2 (`PlayerController.WasInputKeyJustPressed` _pc "Touch2")) (`self.TouchAt` _x2 _y2 1) (else {aset('TGrab',1,-1)}))
@@ -758,7 +758,7 @@ D['BP_PocketPawn']=f'''
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) 21.0) (< ({M}Abs` (- _w 22.0)) 21.0)) {aset('TGrab','Finger',6)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) (+ 2.5 (* 0.5 {v('TBig')}))) (< ({M}Abs` (- _w (- {v('TH')} (+ {v('TMid')} (+ 2.5 (* 0.5 {v('TBig')})))))) (+ 2.5 (* 0.5 {v('TBig')})))) {aset('TGrab','Finger',4)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) (+ 2.5 (* 0.5 {v('TBig')}))) (< ({M}Abs` (- _w (- {v('TH')} (- {v('TMid')} (+ 2.5 (* 0.5 {v('TBig')})))))) (+ 2.5 (* 0.5 {v('TBig')})))) {aset('TGrab','Finger',5)})
-    (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) 22.0) (< ({M}Abs` (- _w (- {v('TH')} (+ {v('TMid')} (+ 27.5 {v('TBig')}))))) 22.0)) (if (or (== {v('Mode')} 1) (== {v('Mode')} 20)) {aset('TGrab','Finger',7)}))
+    (elif (and (< ({M}Abs` (- _u (- {v('TW')} {sf(f"(+ 27.0 {v('TBig')})",f"(+ 4.0 (* 0.5 {v('TBig')}))",v('Phone'))}))) 22.0) (< ({M}Abs` (- _w (- {v('TH')} (+ {v('TMid')} {sf(f"(+ 2.5 (* 0.5 {v('TBig')}))",f"(+ 27.5 {v('TBig')})",v('Phone'))})))) 22.0)) (if (or (== {v('Mode')} 1) (== {v('Mode')} 20)) {aset('TGrab','Finger',7)}))
     (elif (and (not (and (and (or (== {v('Mode')} 2) (== {v('Mode')} 5)) (< (- (+ 108.0 (* 0.5 {v('TH')})) {v('TMid')}) 171.0)) (and (> (- _u (* 0.5 (- {v('TW')} 384.0))) 6.0) (> (- _w (* 0.5 (- {v('TH')} 216.0))) 170.0)))) (or (and (<= {v('Mode')} 1) (and (< ({M}Abs` _dx) (+ 8.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dy) (+ 14.0 (* 1.5 {v('TCell')})))))
         (or (and (< ({M}Abs` _dx) (+ 1.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dy) (* 0.5 {v('TCell')}))) (and (< ({M}Abs` _dy) (+ 1.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dx) (* 0.5 {v('TCell')})))))) {aset('TGrab','Finger',10)})
     (elif (and (> _u 60.0) (< _u (- {v('TW')} 60.0))) {aset('TGrab','Finger',9)} {s('TapX',f"(- _u (* 0.5 (- {v('TW')} 384.0)))")} {s('TapY',f"(- _w (* 0.5 (- {v('TH')} 216.0)))")})))
@@ -4196,7 +4196,7 @@ D['BP_PocketHUD']=f'''
   {s('TextSize',1.0)}
   {rect(64,75,255,13,col('08060a',.6))}
   {txt(q('created by DethDatGamer AKA Jarron Person'),69,78,WH)}
-  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.12.2'),327,78,CY)}
+  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.12.3'),327,78,CY)}
   {s('TextSize',1.0)}
   (bind _show (* 5 {mod(tr('(/ '+P('Clock')+' 2.5)'),40)}))
   (for _i (range 5) {mini('(+ _show _i)',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'88.0',fr=MARCH(4))})
@@ -4319,7 +4319,7 @@ D['BP_PocketHUD']=f'''
   (`self.PadButton` (- (- {v('VW')} (+ 4.0 (* 0.5 {P('TBig')}))) (* 0.5 {P('TBig')})) (- (- {v('VH')} (+ {P('TMid')} (+ 2.5 (* 0.5 {P('TBig')})))) (* 0.5 {P('TBig')})) {P('TBig')} "E" 6.0 (> {pa('Btn',4)} 0))
   (`self.PadButton` (- (- {v('VW')} (+ 4.0 (* 0.5 {P('TBig')}))) (* 0.5 {P('TBig')})) (- (- {v('VH')} (- {P('TMid')} (+ 2.5 (* 0.5 {P('TBig')})))) (* 0.5 {P('TBig')})) {P('TBig')} "X" 6.0 (> {pa('Btn',5)} 0))
   (`self.PadButton` (- (- {v('VW')} (+ 4.0 (* 0.5 {P('TBig')}))) (* 0.5 36.0)) (- 22.0 (* 0.5 36.0)) 36.0 "TAB" 18.0 (> {pa('Btn',6)} 0))
-  (if (or (== {P('Mode')} 1) (== {P('Mode')} 20)) (`self.PadButton` (- (- {v('VW')} (+ 4.0 (* 0.5 {P('TBig')}))) (* 0.5 38.0)) (- (- {v('VH')} (+ {P('TMid')} (+ 27.5 {P('TBig')}))) (* 0.5 38.0)) 38.0 "RUN" 18.0 {P('RunLock')}))
+  (if (or (== {P('Mode')} 1) (== {P('Mode')} 20)) (`self.PadButton` (- (- {v('VW')} {sf(f"(+ 27.0 {P('TBig')})",f"(+ 4.0 (* 0.5 {P('TBig')}))",P('Phone'))}) 19.0) (- (- {v('VH')} (+ {P('TMid')} {sf(f"(+ 2.5 (* 0.5 {P('TBig')}))",f"(+ 27.5 {P('TBig')})",P('Phone'))})) 19.0) 38.0 "RUN" 18.0 {P('RunLock')}))
   (if (or (or (== {P('Mode')} 1) (== {P('Mode')} 9)) (and (== {P('Mode')} 4) (== {P('Sub')} 3))) (`self.PadButton` (- 24.0 (* 0.5 36.0)) (- 22.0 (* 0.5 36.0)) 36.0 "R" 6.0 (> {pa('Btn',8)} 0))))
 (fn `PadButton`
   (params (X :type Float) (Y :type Float) (D :type Float) (Label :type String) (Wide :type Float) (Down :type Boolean))

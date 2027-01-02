@@ -126,7 +126,7 @@
     (set `self.TBig` (`KismetMathLibrary.FClamp` (- (* 0.5 (- (`self.TW`) 384.0)) 8.0) 44.0 52.0))
     (set `self.TCell` (/ (+ 5.0 (* 2.0 (`self.TBig`))) 3.0))
 
-    (set `self.TMid` (+ 8.5 (`self.TBig`)))
+    (set `self.TMid` (+ (+ 8.5 (`self.TBig`)) (`KismetMathLibrary.SelectFloat` (* 0.2 (`self.TH`)) 0.0 (`self.Phone`))))
     (set `self.TUp` (- (`self.TMid`) (* 1.5 (`self.TCell`))))
     (bind (_x1 _y1 _p1) (`PlayerController.GetInputTouchState` "Touch1" :`self` _pc)) (if (or _p1 (`PlayerController.WasInputKeyJustPressed` "Touch1" :`self` _pc)) (`self.TouchAt` _x1 _y1 0) (else (`KismetArrayLibrary.Array_Set` (`self.TGrab`) 0 -1 true)))
     (bind (_x2 _y2 _p2) (`PlayerController.GetInputTouchState` "Touch2" :`self` _pc)) (if (or _p2 (`PlayerController.WasInputKeyJustPressed` "Touch2" :`self` _pc)) (`self.TouchAt` _x2 _y2 1) (else (`KismetArrayLibrary.Array_Set` (`self.TGrab`) 1 -1 true)))
@@ -151,7 +151,7 @@
     (elif (and (< (`KismetMathLibrary.Abs` (- _u (- (`self.TW`) (+ 4.0 (* 0.5 (`self.TBig`)))))) 21.0) (< (`KismetMathLibrary.Abs` (- _w 22.0)) 21.0)) (`KismetArrayLibrary.Array_Set` (`self.TGrab`) Finger 6 true)
 (elif (and (< (`KismetMathLibrary.Abs` (- _u (- (`self.TW`) (+ 4.0 (* 0.5 (`self.TBig`)))))) (+ 2.5 (* 0.5 (`self.TBig`)))) (< (`KismetMathLibrary.Abs` (- _w (- (`self.TH`) (+ (`self.TMid`) (+ 2.5 (* 0.5 (`self.TBig`))))))) (+ 2.5 (* 0.5 (`self.TBig`))))) (`KismetArrayLibrary.Array_Set` (`self.TGrab`) Finger 4 true)
 (elif (and (< (`KismetMathLibrary.Abs` (- _u (- (`self.TW`) (+ 4.0 (* 0.5 (`self.TBig`)))))) (+ 2.5 (* 0.5 (`self.TBig`)))) (< (`KismetMathLibrary.Abs` (- _w (- (`self.TH`) (- (`self.TMid`) (+ 2.5 (* 0.5 (`self.TBig`))))))) (+ 2.5 (* 0.5 (`self.TBig`))))) (`KismetArrayLibrary.Array_Set` (`self.TGrab`) Finger 5 true)
-(elif (and (< (`KismetMathLibrary.Abs` (- _u (- (`self.TW`) (+ 4.0 (* 0.5 (`self.TBig`)))))) 22.0) (< (`KismetMathLibrary.Abs` (- _w (- (`self.TH`) (+ (`self.TMid`) (+ 27.5 (`self.TBig`)))))) 22.0)) (if (or (== (`self.Mode`) 1) (== (`self.Mode`) 20)) (`KismetArrayLibrary.Array_Set` (`self.TGrab`) Finger 7 true))
+(elif (and (< (`KismetMathLibrary.Abs` (- _u (- (`self.TW`) (`KismetMathLibrary.SelectFloat` (+ 27.0 (`self.TBig`)) (+ 4.0 (* 0.5 (`self.TBig`))) (`self.Phone`))))) 22.0) (< (`KismetMathLibrary.Abs` (- _w (- (`self.TH`) (+ (`self.TMid`) (`KismetMathLibrary.SelectFloat` (+ 2.5 (* 0.5 (`self.TBig`))) (+ 27.5 (`self.TBig`)) (`self.Phone`)))))) 22.0)) (if (or (== (`self.Mode`) 1) (== (`self.Mode`) 20)) (`KismetArrayLibrary.Array_Set` (`self.TGrab`) Finger 7 true))
 (elif (and (not (and (and (or (== (`self.Mode`) 2) (== (`self.Mode`) 5)) (< (- (+ 108.0 (* 0.5 (`self.TH`))) (`self.TMid`)) 171.0)) (and (> (- _u (* 0.5 (- (`self.TW`) 384.0))) 6.0) (> (- _w (* 0.5 (- (`self.TH`) 216.0))) 170.0)))) (or (and (<= (`self.Mode`) 1) (and (< (`KismetMathLibrary.Abs` _dx) (+ 8.0 (* 1.5 (`self.TCell`)))) (< (`KismetMathLibrary.Abs` _dy) (+ 14.0 (* 1.5 (`self.TCell`))))))
         (or (and (< (`KismetMathLibrary.Abs` _dx) (+ 1.0 (* 1.5 (`self.TCell`)))) (< (`KismetMathLibrary.Abs` _dy) (* 0.5 (`self.TCell`)))) (and (< (`KismetMathLibrary.Abs` _dy) (+ 1.0 (* 1.5 (`self.TCell`)))) (< (`KismetMathLibrary.Abs` _dx) (* 0.5 (`self.TCell`))))))) (`KismetArrayLibrary.Array_Set` (`self.TGrab`) Finger 10 true)
 (elif (and (> _u 60.0) (< _u (- (`self.TW`) 60.0))) (`KismetArrayLibrary.Array_Set` (`self.TGrab`) Finger 9 true) (set `self.TapX` (- _u (* 0.5 (- (`self.TW`) 384.0)))) (set `self.TapY` (- _w (* 0.5 (- (`self.TH`) 216.0))))))))))))
