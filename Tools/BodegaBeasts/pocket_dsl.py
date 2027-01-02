@@ -606,6 +606,7 @@ def sleeper(n,x,half):
 D={}
 D['BP_PocketPawn']=f'''
 (event `self.ReceiveBeginPlay`
+  {s('Phone','(or (== (`GameplayStatics.GetPlatformName`) "Android") (== (`GameplayStatics.GetPlatformName`) "IOS"))')}
   (`self.SetArea` 0)
   ({AR}Array_Resize` {v('Dex')} {ALL})
   ; Go back to the slot used last; if that one is gone, take the first slot with a game in it
@@ -701,10 +702,10 @@ D['BP_PocketPawn']=f'''
   {s('PadT',f"(- {v('PadT')} Dt)")}
   (set `local.Was` {v('PadIn')})
   (if (not {v('PadSeen')}) {s('PadSeen','true')} {s('PadIn',si(2,0,v('TOn')))} {s('PadBrand',1)} (set `local.Was` {v('PadIn')}))
-  (if (and (`PlayerController.WasInputKeyJustPressed` _pc "AnyKey") (not {orr([f'(`PlayerController.WasInputKeyJustPressed` _pc "{k}")' for k in ('Android_Back','Android_Volume_Up','Android_Volume_Down','Android_Menu','LeftMouseButton')])}))
+  (if (and (`PlayerController.WasInputKeyJustPressed` _pc "AnyKey") (not {orr([f'(`PlayerController.WasInputKeyJustPressed` _pc "{k}")' for k in ('Android_Back','Android_Volume_Up','Android_Volume_Down','Android_Menu','LeftMouseButton','Touch1','Touch2','Touch3','Touch4','Touch5')])}))
     {s('PadIn',si(1,0,orr([f'(`PlayerController.WasInputKeyJustPressed` _pc "Gamepad_{k}")' for k in ['FaceButton_Bottom','FaceButton_Right','FaceButton_Left','FaceButton_Top','DPad_Up','DPad_Down','DPad_Left','DPad_Right','LeftStick_Up','LeftStick_Down','LeftStick_Left','LeftStick_Right','RightStick_Up','RightStick_Down','RightStick_Left','RightStick_Right','LeftShoulder','RightShoulder','LeftTrigger','RightTrigger','Special_Left','Special_Right','LeftThumbstick','RightThumbstick']])))})
   (if {v('TOn')} (for _i (range {ln('Btn')}) (if (> {ag('Btn','_i')} 0) {s('PadIn',2)})))
-  (bind (_tx _ty _tp) (`PlayerController.GetInputTouchState` _pc "Touch1")) (if _tp {s('PadIn',2)})
+  (bind (_tx _ty _tp) (`PlayerController.GetInputTouchState` _pc "Touch1")) (if (or _tp (`PlayerController.WasInputKeyJustPressed` _pc "Touch1")) {s('PadIn',2)})
   (if (== {ln('TTest')} 3) (if (> {ag('TTest',0)} 0.0) {s('PadIn',2)}))
   (if (!= {v('PadIn')} (`local.Was`)) (if (== {v('PadIn')} 1) (`self.FindPad`)) {s('PadT',2.6)})
   {s('PadK',si(f"(- {v('PadSet')} 1)",si(v('PadBrand'),si(4,0,f"(== {v('PadIn')} 2)"),f"(== {v('PadIn')} 1)"),f"(> {v('PadSet')} 0)"))})
@@ -721,7 +722,7 @@ D['BP_PocketPawn']=f'''
   (locals (Was :type Integer))
   {PC}
   (if (< {ln('Btn')} 10) ({AR}Array_Resize` {v('Btn')} 10) ({AR}Array_Resize` {v('BtnP')} 10))
-  {s('TOn',f"(or (== {v('TouchM')} 1) (and (== {v('TouchM')} 0) (and (or (== {ln('TTest')} 3) (or (== (`GameplayStatics.GetPlatformName`) \"Android\") (== (`GameplayStatics.GetPlatformName`) \"IOS\"))) (or (== {v('PadIn')} 2) (not {v('PadSeen')})))))")}
+  {s('TOn',f"(or (== {v('TouchM')} 1) (and (or (== {v('TouchM')} 0) {v('Phone')}) (and (or (== {ln('TTest')} 3) (or (== (`GameplayStatics.GetPlatformName`) \"Android\") (== (`GameplayStatics.GetPlatformName`) \"IOS\"))) (or (== {v('PadIn')} 2) (not {v('PadSeen')})))))")}
   (for _i (range 10) {aset('BtnP','_i',ag('Btn','_i'))} {aset('Btn','_i',0)})
   (set `local.Was` {v('TDir')}) {s('TDir',-1)} {s('TStep','false')}
   (if {v('TOn')}
@@ -734,11 +735,11 @@ D['BP_PocketPawn']=f'''
     ; the buttons sit in the same place on every screen
     {s('TMid',f"(+ 8.5 {v('TBig')})")}
     {s('TUp',f"(- {v('TMid')} (* 1.5 {v('TCell')}))")}
-    (bind (_x1 _y1 _p1) (`PlayerController.GetInputTouchState` _pc "Touch1")) (if _p1 (`self.TouchAt` _x1 _y1 0) (else {aset('TGrab',0,-1)}))
-    (bind (_x2 _y2 _p2) (`PlayerController.GetInputTouchState` _pc "Touch2")) (if _p2 (`self.TouchAt` _x2 _y2 1) (else {aset('TGrab',1,-1)}))
-    (bind (_x3 _y3 _p3) (`PlayerController.GetInputTouchState` _pc "Touch3")) (if _p3 (`self.TouchAt` _x3 _y3 2) (else {aset('TGrab',2,-1)}))
-    (bind (_x4 _y4 _p4) (`PlayerController.GetInputTouchState` _pc "Touch4")) (if _p4 (`self.TouchAt` _x4 _y4 3) (else {aset('TGrab',3,-1)}))
-    (bind (_x5 _y5 _p5) (`PlayerController.GetInputTouchState` _pc "Touch5")) (if _p5 (`self.TouchAt` _x5 _y5 4) (else {aset('TGrab',4,-1)}))
+    (bind (_x1 _y1 _p1) (`PlayerController.GetInputTouchState` _pc "Touch1")) (if (or _p1 (`PlayerController.WasInputKeyJustPressed` _pc "Touch1")) (`self.TouchAt` _x1 _y1 0) (else {aset('TGrab',0,-1)}))
+    (bind (_x2 _y2 _p2) (`PlayerController.GetInputTouchState` _pc "Touch2")) (if (or _p2 (`PlayerController.WasInputKeyJustPressed` _pc "Touch2")) (`self.TouchAt` _x2 _y2 1) (else {aset('TGrab',1,-1)}))
+    (bind (_x3 _y3 _p3) (`PlayerController.GetInputTouchState` _pc "Touch3")) (if (or _p3 (`PlayerController.WasInputKeyJustPressed` _pc "Touch3")) (`self.TouchAt` _x3 _y3 2) (else {aset('TGrab',2,-1)}))
+    (bind (_x4 _y4 _p4) (`PlayerController.GetInputTouchState` _pc "Touch4")) (if (or _p4 (`PlayerController.WasInputKeyJustPressed` _pc "Touch4")) (`self.TouchAt` _x4 _y4 3) (else {aset('TGrab',3,-1)}))
+    (bind (_x5 _y5 _p5) (`PlayerController.GetInputTouchState` _pc "Touch5")) (if (or _p5 (`PlayerController.WasInputKeyJustPressed` _pc "Touch5")) (`self.TouchAt` _x5 _y5 4) (else {aset('TGrab',4,-1)}))
     (if {dn('LeftMouseButton')} (bind (_mx _my _mok) (`PlayerController.GetMousePosition` _pc)) (if _mok (`self.TouchAt` _mx _my 5)) (else {aset('TGrab',5,-1)}))
     (if (>= ({AR}Array_Length` {v('TTest')}) 2) (`self.TouchAt` {ag('TTest',0)} {ag('TTest',1)} 6) (else {aset('TGrab',6,-1)}))
     (if (>= ({AR}Array_Length` {v('TTest')}) 4) (`self.TouchAt` {ag('TTest',2)} {ag('TTest',3)} 7) (else {aset('TGrab',7,-1)}))
@@ -1106,7 +1107,7 @@ D['BP_PocketPawn']=f'''
   (params (AtX :type Float) (AtY :type Float))
   (switch `int` {v('Sub')}
     (:`0` (if {tpin(236,374,9,206)}
-      (bind _r ({M}Min` 9 {tpcell('AtY',15,18)}))
+      (bind _r ({M}Min` {si(8,9,v('Phone'))} {tpcell('AtY',15,18)}))
       (if (== _r 1) {s('Cursor',1)}
         ; the volume bar goes to where it was touched
         (if (> AtX 304.0) {s('Volume',f"(* 0.1 ({M}Conv_IntToDouble` ({M}Round` (* 10.0 ({M}FClamp` (/ (- AtX 312.0) 48.0) 0.0 1.0)))))")} {VOL} {snd('S_Hit',.4,1.2)})
@@ -2895,7 +2896,7 @@ D['BP_PocketPawn']=f'''
 (fn `TickMenu`
   (switch `int` {v('Sub')}
     (:`0`
-      {wrap('Cursor',10)}
+      {wrap('Cursor',si(9,10,v('Phone')))}
       (if (and (== {v('Cursor')} 1) (!= {v('NavX')} 0))
         {s('Volume',f"({M}FClamp` (+ {v('Volume')} (* 0.1 {fl(v('NavX'))})) 0.0 1.0)")}
         {VOL})
@@ -2909,9 +2910,9 @@ D['BP_PocketPawn']=f'''
             (:`3` (`self.SaveGame`) {s('Mode',0)} {s('SlotStep',0)} {s('Cursor',0)} (`self.PlayMusic` 0))
             (:`4` {s('Sub',6)} {s('Cursor',0)} {s('Part',0)})
             (:`5` {s('Sub',8)} {s('Cursor',jrow(v('Jam')))} {s('Msg','""')})
-            (:`6` {s('TouchM',mod('(+ '+v('TouchM')+' 1)',3))})
+            (:`6` {s('TouchM',si(si(0,1,f"(== {v('TouchM')} 1)"),mod('(+ '+v('TouchM')+' 1)',3),v('Phone')))})
             (:`7` {s('PadSet',mod('(+ '+v('PadSet')+' 1)',5))})
-            (:`8` {s('UpM',sel(v('UpM'),[1,3,0,4,2],'Integer'))})
+            (:`8` (if {v('Phone')} {s('Mode',1)} (else {s('UpM',sel(v('UpM'),[1,3,0,4,2],'Integer'))})))
             (:`9` {s('Mode',1)})))))
     (:`1`
       (if (== {v('NoteO')} 1) (`self.TickFriend`) (elif (> {v('TeamO')} 0)
@@ -3401,7 +3402,7 @@ D['BP_PocketHUD']=f'''
   {ME}
   (if _okm
     (`self.Tints`)
-    {s('UpK',P('UpM'))} {s('UpOn',f"(or (or (== {P('UpM')} 1) (>= {P('UpM')} 3)) (and (== {P('UpM')} 0) ({ST}NotEqual_StriStri` (`GameplayStatics.GetPlatformName`) \"Android\")))")}
+    {s('UpK',P('UpM'))} {s('UpOn',f"(and (not {P('Phone')}) (!= {P('UpM')} 2))")}
     ; A 384 x 216 virtual screen, scaled by whole numbers so pixels stay square
     {s('S',mx(1.0,f"({M}Conv_IntToDouble` ({M}FFloor` {mn('(/ ('+M+'Conv_IntToDouble` SizeX) 384.0)','(/ ('+M+'Conv_IntToDouble` SizeY) 216.0)')}))"))}
     (if {P('TOn')} {s('S',mx(1.0,f"(* 0.5 ({M}Conv_IntToDouble` ({M}FFloor` (* 2.0 {mn('(/ ('+M+'Conv_IntToDouble` SizeX) 496.0)','(/ ('+M+'Conv_IntToDouble` SizeY) 216.0)')}))))"))})
@@ -4195,6 +4196,7 @@ D['BP_PocketHUD']=f'''
   {s('TextSize',1.0)}
   {rect(64,75,255,13,col('08060a',.6))}
   {txt(q('created by DethDatGamer AKA Jarron Person'),69,78,WH)}
+  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.12.2'),327,78,CY)}
   {s('TextSize',1.0)}
   (bind _show (* 5 {mod(tr('(/ '+P('Clock')+' 2.5)'),40)}))
   (for _i (range 5) {mini('(+ _show _i)',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'88.0',fr=MARCH(4))})
@@ -4434,8 +4436,8 @@ D['BP_PocketHUD']=f'''
       {box(10,170,220,40)} {txt(q('TROPHIES'),20,178,CY)} {txt(cat(st(P('Won7')),'" / 15"'),20,192,GO)}
       (for _i (range 15) {trophy('_i','(+ 88.0 (* 17.0 '+fl(mod('_i',8))+'))','(+ 173.0 (* 17.0 '+fl(div('_i',8))+'))',f"({M}SelectColor` {W_} {col('2c2a30')} (> {pa('Trophies','_i')} 0))")})
       {box(236,6,138,204)}
-      (for _i (range 10) (`self.Text` {sel('_i',['Holo cast','Volume','Save','Title screen','UI colors','Music','Touch','Buttons','Upscaler','Close'],'String')} 262.0 (+ 20.0 (* 18.0 {fl('_i')})) ({M}SelectColor` {GO} {WH} (== _i {P('Cursor')})) 99 999))
-      {ptr(247,f"(+ 20.0 (* 18.0 {fl(P('Cursor'))}))")} {txt(sel(P('TouchM'),['auto','on','off'],'String'),318,128,CY)} {txt(sel(P('UpM'),['auto','pixel','off','AMD FSR','NVIDIA'],'String'),318,164,CY)}
+      (for _i (range {si(9,10,P('Phone'))}) (`self.Text` {sel(si(9,'_i',f"(and {P('Phone')} (== _i 8))"),['Holo cast','Volume','Save','Title screen','UI colors','Music','Touch','Buttons','Upscaler','Close'],'String')} 262.0 (+ 20.0 (* 18.0 {fl('_i')})) ({M}SelectColor` {GO} {WH} (== _i {P('Cursor')})) 99 999))
+      {ptr(247,f"(+ 20.0 (* 18.0 {fl(P('Cursor'))}))")} {txt(sel(P('TouchM'),['auto','on','off'],'String'),318,128,CY)} (if (not {P('Phone')}) {txt(sel(P('UpM'),['auto','pixel','off','AMD FSR','NVIDIA'],'String'),318,164,CY)})
       {txt(sel(P('PadSet'),['auto','keyboard','Xbox','PS','Switch'],'String'),318,146,CY)}
       {bar(312,39,48,P('Volume'),CY)})
     (:`1` (if (== {P('NoteO')} 1) (`self.DrawFriend`) (else (`self.DrawParty`)
@@ -5298,7 +5300,7 @@ def nest(t):
             if k:
                 a=b+k.end(); e=end(t,a); t=t[:b-1]+'\n'+t[a:e]+')'+t[e:]; break
         else: return t
-PV=dict(BPrev='Boolean',**{k_:'Integer' for k_ in ('PSel','BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
+PV=dict(BPrev='Boolean',Phone='Boolean',**{k_:'Integer' for k_ in ('PSel','BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
  Ok='Boolean',Back='Boolean',MenuKey='Boolean',Run='Boolean',Moving='Boolean',HasSave='Boolean',Confirming='Boolean',FoeGone='Boolean',OwnGone='Boolean',Won='Boolean',Forced='Boolean',
  SplT='Float',SplN='Integer',Clock='Float',MoveT='Float',FxT='Float',RegionT='Float',ShownFoe='Float',ShownOwn='Float',TgtFoe='Float',TgtOwn='Float',QT='Float',FadeT='Float',Roll='Float',AimT='Float',AimX='Float',AimY='Float',Aimed='Float',Volume='Float',
  Sol='String',Line='String',Under='String',Music='AudioComponent Object Reference',**{a:'Array of Integer' for a in ('PSpecies','PLevel','PXP','PHP','Dex','QFoe','QOwn','QSp','QLv','QFx')},QText='Array of String',Names='Array of String',MoveN='Array of String',**{a:'Array of Integer' for a in ('Elem','HPB','HPG','Spd','Atk','Rate','Evo','EvoLv','MSet','Home','ZoneA','ZoneN','MoveP','MoveA','MoveD')})

@@ -32,7 +32,7 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 - **Win ten dojos,** each with a boulder puzzle before its leader, then climb the pagoda and face the Hokage San.
 - **Fight beside your team** in dojos, the pagoda and boss battles, with 58 weapons, a book of spells and ten magic keepsakes. Every element has its own attack effects and sounds.
 - **Follow a full story:** a prologue, 12 chapters and an epilogue, with two villain gangs, a hometown rival and a missing father.
-- **Make it yours:** hairstyles, 90s outfits with dresses, skirts and heels, nicknames, menu colors, a home to buy in every town, and a bike, moped, car, boat and plane to paint. Twenty-four songs and eight music visualizers to choose from, and an upscaler in the pause menu that smooths the pixel art.
+- **Make it yours:** hairstyles, 90s outfits with dresses, skirts and heels, nicknames, menu colors, a home to buy in every town, and a bike, moped, car, boat and plane to paint. Twenty-four songs and eight music visualizers to choose from, and an upscaler in the pause menu that smooths the pixel art (computers only).
 - **Sail and fly yourself:** steer your boat across the valley's waters or your plane over the map, or sit back and watch the trip.
 - **Docks by the sea:** twelve towns have a pier. Walk to the end and set sail for the islands.
 - **Items and Magic:** open them in the Holo cast to share food with your team and read up on every spell and keepsake.
