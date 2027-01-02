@@ -71,8 +71,23 @@ def say(*t,who=0): return '\n'.join(['(`self.ClearQueue`)',s('TalkTo',who)]+[pus
 PC='(bind _pc (`GameplayStatics.GetPlayerController` 0))'
 PAD={'S':'DPad_Down LeftStick_Down','W':'DPad_Up LeftStick_Up','D':'DPad_Right LeftStick_Right','A':'DPad_Left LeftStick_Left','E':'FaceButton_Bottom','X':'FaceButton_Right','Tab':'Special_Right','R':'FaceButton_Top','LeftShift':'RightTrigger FaceButton_Left'}
 def gp(k): return list(k)+[f'Gamepad_{y}' for x in k for y in PAD.get(x,'').split()]+(['Android_Back'] if 'X' in k else [])
-def jp(*k): return orr([f'(`PlayerController.WasInputKeyJustPressed` _pc "{x}")' for x in gp(k)])
-def dn(*k): return orr([f'(`PlayerController.IsInputKeyDown` _pc "{x}")' for x in gp(k)])
+KEYL=[('W','W'),('S','S'),('A','A'),('D','D'),('E','E'),('X','X'),('Tab','Tab'),('R','R'),('LeftShift','Shift'),
+ ('Up','Up'),('Down','Down'),('Left','Left'),('Right','Right'),('Enter','Enter'),('SpaceBar','Space'),('Z','Z'),('BackSpace','Bksp'),('M','M'),('P','P'),('RightShift','RShift'),
+ *[(c_,c_) for c_ in 'BCFGHIJKLNOQTUVY'],*[(n_,str(i_)) for i_,n_ in enumerate('Zero One Two Three Four Five Six Seven Eight Nine'.split())],
+ *[('NumPad'+n_,'Num%d'%i_) for i_,n_ in enumerate('Zero One Two Three Four Five Six Seven Eight Nine'.split())],('Add','Num+'),('Subtract','Num-'),('Multiply','Num*'),('Divide','Num/'),('Decimal','Num.'),
+ ('LeftControl','Ctrl'),('RightControl','RCtrl'),('LeftAlt','Alt'),('RightAlt','RAlt'),('CapsLock','Caps'),('Insert','Ins'),('Delete','Del'),('Home','Home'),('End','End'),('PageUp','PgUp'),('PageDown','PgDn'),
+ ('Comma',','),('Period','.'),('Slash','/'),('Semicolon',';'),('Apostrophe',"'"),('LeftBracket','['),('RightBracket',']'),('Hyphen','-'),('Equals','='),('Tilde','~')]
+KEYI={k_:i_ for i_,(k_,_) in enumerate(KEYL)}; assert len(KEYI)==len(KEYL)
+si_s=lambda a_: ss(ag('KNm',ag('KB',a_)),ag('KSh',ag('KB',a_)),f'(== {a_} 8)')   # the run hint has room for the full name
+KACT={k_:i_ for i_,k_ in enumerate(('W','S','A','D','E','X','Tab','R','LeftShift'))}
+KALT={'Up':0,'Down':1,'Left':2,'Right':3,'Enter':4,'SpaceBar':4,'Z':4,'BackSpace':5,'M':6,'P':6,'RightShift':8}
+def kbd(fn_,k):
+    # the key you chose, then the spare keys that still do this job, then the controller
+    if k[0] not in KACT: return orr([f'(`PlayerController.{fn_}` _pc "{x}")' for x in gp(k)])
+    a_=KACT[k[0]]; assert all(KALT[x]==a_ for x in k[1:]),k
+    return orr([f"(`PlayerController.{fn_}` _pc {ag('KeyT',ag('KB',a_))})"]+[f'''(and (== {ag('KeyA',KEYI[x])} {a_}) (`PlayerController.{fn_}` _pc "{x}"))''' for x in k[1:]]+[f'(`PlayerController.{fn_}` _pc "{x}")' for x in gp(k) if x not in k])
+def jp(*k): return kbd('WasInputKeyJustPressed',k)
+def dn(*k): return kbd('IsInputKeyDown',k)
 def wrap(cur,n,nav='NavY'): return s(cur,mod(f'(+ (+ {v(cur)} {v(nav)}) {n})',n))
 def nx(d): return sel(d,[0,-1,1,0])
 def ny(d): return sel(d,[1,0,0,-1])
@@ -561,6 +576,10 @@ TAB['Front']=sorted(_front); assert len(_front)>200 and not _front&{4096*a_+64*y
 _w0=[TAB['WName'][c_+(25 if c_>=23 else 19 if c_>=5 else 1)] for c_ in range(28)]; _w1=[TAB['WName'][c_+(31 if c_>=22 else 26 if c_>=16 else 8 if c_>=4 else 6)] for c_ in range(27)]; assert len(set(_w0+_w1))==55
 _shn=[_w0,_w1,TAB['HName'],TAB['RideN'],['House plate','Chopped cheese','Beast treats','Ginger brew','Cat snack']+ITEMS,MAGIC,ISH]
 TAB['ShRk']=[x_ for l_ in _shn for x_ in ([sorted(range(len(l_)),key=lambda q_:l_[q_].lower()).index(k_) for k_ in range(len(l_))]+[0]*(32-len(l_)))]; assert len(TAB['ShRk'])==224
+KJOB=['Move up','Move down','Move left','Move right','Pick','Go back','Menu','Extra','Run']
+_sh={'Space':'Spc','Enter':'Ent','Bksp':'Bks','Shift':'Sh','RShift':'RSh','Ctrl':'Ctl','RCtrl':'RCt','RAlt':'RAl','Caps':'Cap','Home':'Hom','PgUp':'PUp','PgDn':'PDn','Down':'Dn','Left':'Lft','Right':'Rgt'}
+TAB['KSh']=[_sh.get(n_,n_.replace('Num','N')) for _,n_ in KEYL]; assert max(map(len,TAB['KSh']))<4
+TAB['KNm']=[n_ for _,n_ in KEYL]
 json.dump(TAB,open('pocket/tables.json','w'))
 NEW=('Coins','Weapon','OwnW','Spells','Homes','Trophies','Found','HMP')
 room=lambda r,d=3:f"3 {(r%4)*16+7} {(r//4)*12+10} {d}"
@@ -621,6 +640,8 @@ D={}
 D['BP_PocketPawn']=f'''
 (event `self.ReceiveBeginPlay`
   {s('Phone','(or (== (`GameplayStatics.GetPlatformName`) "Android") (== (`GameplayStatics.GetPlatformName`) "IOS"))')}
+  {clr('KeyT')} {' '.join('(`self.AddKey` "%s")'%k_ for k_,_ in KEYL)}
+  (`self.LoadKeys`)
   (`self.SetArea` 0)
   ({AR}Array_Resize` {v('Dex')} {ALL})
   ; Go back to the slot used last; if that one is gone, take the first slot with a game in it
@@ -666,6 +687,7 @@ D['BP_PocketPawn']=f'''
     ; a tap on RUN keeps running until the next tap
     (if (and (> {ag('Btn',7)} 0) (<= {ag('BtnP',7)} 0)) {s('RunLock',f"(not {v('RunLock')})")})
     (if (and {v('RunLock')} (or (== {v('Mode')} 1) (== {v('Mode')} 20))) {s('Run','true')}))
+  (if (> {v('KWait')} 0) {s('NavX',0)} {s('NavY',0)} {s('Ok','false')} {s('Back','false')} {s('MenuKey','false')} {s('RideKey','false')} {s('Run','false')} {s('Held',-1)})
   ; Colour sliders keep moving while a key is held
   (if (and (and (== {v('Mode')} 4) (== {v('Sub')} 6)) (and (>= {v('Held')} 1) (<= {v('Held')} 2)))
     {s('RepT','(+ (`self.RepT`) DeltaSeconds)')}
@@ -709,6 +731,67 @@ D['BP_PocketPawn']=f'''
     (:`19` (`self.TickCards` DeltaSeconds))
     (:`20` (`self.TickVoyage` DeltaSeconds))
     (:`21` (`self.TickNest`))))
+(fn `AddKey`
+  (params (K :type "Key Structure"))
+  {add('KeyT','K')})
+; Which job every key does, and what the hints call the keys
+(fn `SetKeys`
+  ({AR}Array_Resize` {v('KeyA')} {len(KEYL)}) (for _i (range {len(KEYL)}) {aset('KeyA','_i',-1)})
+  {' '.join(aset('KeyA',KEYI[k_],a_) for k_,a_ in KALT.items())}
+  {clr('KeyH')}
+  (for _a (range 9) {aset('KeyA',ag('KB','_a'),'_a')} {add('KeyH',si_s('_a'))})
+  (if (and (and (== ({ST}Len` {ag('KeyH',0)}) 1) (== ({ST}Len` {ag('KeyH',1)}) 1)) (and (== ({ST}Len` {ag('KeyH',2)}) 1) (== ({ST}Len` {ag('KeyH',3)}) 1)))
+    {add('KeyH',cat(ag('KeyH',0),ag('KeyH',2),ag('KeyH',1),ag('KeyH',3)))}
+    (else {add('KeyH',ss('"Arrows"','"Move keys"','(and (and (== '+ag('KeyA',KEYI['Up'])+' 0) (== '+ag('KeyA',KEYI['Down'])+' 1)) (and (== '+ag('KeyA',KEYI['Left'])+' 2) (== '+ag('KeyA',KEYI['Right'])+' 3)))'))}))
+  {add('KeyH',cat(ag('KeyH',2),'"/"',ag('KeyH',3)))} {add('KeyH',cat(ag('KeyH',0),'"/"',ag('KeyH',1)))})
+(fn `FirstKeys`
+  ({AR}Array_Resize` {v('KB')} 9) (for _i (range 9) {aset('KB','_i','_i')}) (`self.SetKeys`))
+(fn `LoadKeys`
+  (locals (Good :type Boolean))
+  (`self.FirstKeys`)
+  (if (`GameplayStatics.DoesSaveGameExist` "WildsparkPocketKeys" 0)
+    (bind (_ks _okk) (cast {C('BP_PocketSave')} (`GameplayStatics.LoadGameFromSlot` "WildsparkPocketKeys" 0) :!pure true))
+    (if _okk
+      (if (== {ln(sv('MvMem','_ks'))} 9)
+        (for _i (range 9) {aset('KB','_i',f"({M}Clamp` {ag(sv('MvMem','_ks'),'_i')} 0 {len(KEYL)-1})")})
+        (`self.SetKeys`)
+        ; two jobs on one key cannot come from this game, so start over from the usual keys
+        (set `local.Good` true)
+        (for _i (range 9) (if (!= {ag('KeyA',ag('KB','_i'))} _i) (set `local.Good` false)))
+        (if (not (`local.Good`)) (`self.FirstKeys`))))))
+(fn `SaveKeys`
+  (bind (_kv _okv) (cast {C('BP_PocketSave')} (`GameplayStatics.CreateSaveGameObject` "{BPP}BP_PocketSave.BP_PocketSave_C") :!pure true))
+  (if _okv
+    (set `{BPP}BP_PocketSave.MvMem` _kv {v('KB')})
+    (bind _did (`GameplayStatics.SaveGameToSlot` _kv "WildsparkPocketKeys" 0))
+    (if (not _did) {s('Msg','"The keys could not be saved. Check your free disk space."')})))
+; Give job A the key K.  A key that already has a job trades places, so every job always has a key of its own
+(fn `BindKey`
+  (params (A :type Integer) (K :type Integer))
+  (locals (Was :type Integer))
+  (set `local.Was` {ag('KB','A')})
+  {s('Msg',cat(ag('KNm','K'),'" is set."'))}
+  (for _b (range 9) (if (and (!= _b A) (== {ag('KB','_b')} K)) {aset('KB','_b','(`local.Was`)')}
+    {s('Msg',cat(ag('KNm','K'),'" was taken, so "',sel('_b',KJOB,'String'),'" is now "',ag('KNm','(`local.Was`)'),'"."'))}))
+  {aset('KB','A','K')} (`self.SetKeys`) (`self.SaveKeys`) {snd('S_Perk',.6)})
+(fn `TickKeys`
+  {PC}
+  (if (> {v('KWait')} 0)
+    (if (> (- {v('Clock')} {v('KWT')}) 8.0) {s('KWait',0)} {s('Msg','"Nothing changed."')}
+      (elif (`PlayerController.WasInputKeyJustPressed` _pc "Escape") {s('KWait',0)} {s('Msg','"Nothing changed."')})
+      (elif (`PlayerController.WasInputKeyJustPressed` _pc "AnyKey")
+        {s('Msg','"That one cannot be used. Try another key."')}
+        (for _i (range {len(KEYL)})
+          (if (> {v('KWait')} 0) (if (`PlayerController.WasInputKeyJustPressed` _pc {ag('KeyT','_i')}) (`self.BindKey` (- {v('KWait')} 1) _i) {s('KWait',0)})))))
+    (else
+      {wrap('Cursor',11)}
+      (if (!= {v('NavY')} 0) {s('Msg','""')})
+      (if (or {v('Back')} {v('MenuKey')}) {s('Sub',0)} {s('Cursor',8)} {s('Msg','""')}
+        (elif {v('Ok')}
+          {snd('S_Hit',.4,1.2)}
+          (if (< {v('Cursor')} 9) {s('KWait',f"(+ 1 {v('Cursor')})")} {s('KWT',v('Clock'))} {s('Msg','""')}
+            (elif (== {v('Cursor')} 9) (`self.FirstKeys`) {s('Msg','"All keys are back to normal."')} (`self.SaveKeys`))
+            (else {s('Sub',0)} {s('Cursor',8)} {s('Msg','""')})))))))
 ; Notice whether a keyboard, a controller or a finger was used last, so every hint can show the right button
 (fn `TickPad`
   (params (Dt :type Float))
@@ -1124,7 +1207,7 @@ D['BP_PocketPawn']=f'''
   (params (AtX :type Float) (AtY :type Float))
   (switch `int` {v('Sub')}
     (:`0` (if {tpin(236,374,9,206)}
-      (bind _r ({M}Min` {si(8,9,v('Phone'))} {tpcell('AtY',15,18)}))
+      (bind _r ({M}Min` {si(8,10,v('Phone'))} {tpcell('AtY',16,17)}))
       (if (== _r 1) {s('Cursor',1)}
         ; the volume bar goes to where it was touched
         (if (> AtX 304.0) {s('Volume',f"(* 0.1 ({M}Conv_IntToDouble` ({M}Round` (* 10.0 ({M}FClamp` (/ (- AtX 312.0) 48.0) 0.0 1.0)))))")} {VOL} {snd('S_Hit',.4,1.2)})
@@ -1169,6 +1252,7 @@ D['BP_PocketPawn']=f'''
       (elif {tpin(190,376,84,140)} {s('NavX',si(1,-1,'(>= AtX 283.0)'))})
       (elif {tpin(190,376,140,166)} {s('Ok','true')})))
     (:`13` (if {tpin(8,172,26,162)} {tprow(f"({M}Min` 16 (+ ({M}Clamp` (- {v('Cursor')} 5) 0 6) {tpcell('AtY',26,12)}))",'true')}))
+    (:`14` (if {tpin(12,182,26,186)} {tprow(si(f"({M}Min` 8 {tpcell('AtY',26,14)})",f"({M}Clamp` (+ 9 {tpcell('AtY',156,14)}) 9 10)",'(< AtY 154.0)'))}))
     (:`10` (if {tpin(4,134,25,126)} {tprow(f"({M}Min` 8 {tpcell('AtY',25,11.2)})")}))
     (:`6`
       (if {tpin(48,336,39,129)}
@@ -2994,7 +3078,7 @@ D['BP_PocketPawn']=f'''
 (fn `TickMenu`
   (switch `int` {v('Sub')}
     (:`0`
-      {wrap('Cursor',si(9,10,v('Phone')))}
+      {wrap('Cursor',si(9,11,v('Phone')))}
       (if (and (== {v('Cursor')} 1) (!= {v('NavX')} 0))
         {s('Volume',f"({M}FClamp` (+ {v('Volume')} (* 0.1 {fl(v('NavX'))})) 0.0 1.0)")}
         {VOL})
@@ -3010,8 +3094,9 @@ D['BP_PocketPawn']=f'''
             (:`5` {s('Sub',8)} {s('Cursor',jrow(v('Jam')))} {s('Msg','""')})
             (:`6` {s('TouchM',si(si(0,1,f"(== {v('TouchM')} 1)"),mod('(+ '+v('TouchM')+' 1)',3),v('Phone')))})
             (:`7` {s('PadSet',mod('(+ '+v('PadSet')+' 1)',5))})
-            (:`8` (if {v('Phone')} {s('Mode',1)} (else {s('UpM',sel(v('UpM'),[1,3,0,4,2],'Integer'))})))
-            (:`9` {s('Mode',1)})))))
+            (:`8` (if {v('Phone')} {s('Mode',1)} (else {s('Sub',14)} {s('Cursor',0)} {s('KWait',0)} {s('Msg','""')})))
+            (:`9` {s('UpM',sel(v('UpM'),[1,3,0,4,2],'Integer'))})
+            (:`10` {s('Mode',1)})))))
     (:`1`
       (if (== {v('NoteO')} 1) (`self.TickFriend`) (elif (> {v('TeamO')} 0)
         (if (!= {v('NavY')} 0) {s('TeamO',f"(+ 1 {mod('(+ (+ (- '+v('TeamO')+' 1) '+v('NavY')+') 5)',5)})")} {s('Arm',0)})
@@ -3061,7 +3146,8 @@ D['BP_PocketPawn']=f'''
     (:`10` (`self.TickCalls`))
     (:`11` (`self.TickTroph`))
     (:`12` (`self.TickItems`))
-    (:`13` (`self.TickMagic`))))
+    (:`13` (`self.TickMagic`))
+    (:`14` (`self.TickKeys`))))
 ; Wristband calls: contacts 0-5 are always there, 6-8 are dojo masters you have beaten
 ; One Beastkin's page.  Up and down turn to the next one you have caught
 (fn `TickCard`
@@ -3586,7 +3672,7 @@ D['BP_PocketHUD']=f'''
   (locals (Col :type Integer) (Row :type Integer) (Ch :type Integer) (Nxt :type Integer) (Sz :type Float) (Say :type String))
   (set `local.Sz` {v('TextSize')})
   (set `local.Say` Str)
-  (if ({ST}Contains` Str "^") {ME} (set `local.Say` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` Str "^E" {sel(P("PadK"),['E', 'À', 'Ä', 'Á', 'E'],'String')}) "^X" {sel(P("PadK"),['X', 'Á', 'Å', 'À', 'X'],'String')}) "^R" {sel(P("PadK"),['R', 'Ã', 'Ç', 'Â', 'R'],'String')}) "^T" {sel(P("PadK"),['Tab', 'Ì', 'Ì', '+', 'TAB'],'String')}) "^S" {sel(P("PadK"),['Shift', 'RT', 'R2', 'ZR', 'RUN'],'String')}) "^M" {sel(P("PadK"),['WASD', 'Stick', 'Stick', 'Stick', 'Arrows'],'String')}) "^H" {sel(P("PadK"),['A/D', 'ÈÉ', 'ÈÉ', 'ÈÉ', 'ÈÉ'],'String')}) "^V" {sel(P("PadK"),['W/S', 'ÊË', 'ÊË', 'ÊË', 'ÊË'],'String')})))
+  (if ({ST}Contains` Str "^") {ME} (set `local.Say` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` ({ST}Replace` Str "^E" {ss(pa('KeyH',4),sel(P("PadK"),['E', 'À', 'Ä', 'Á', 'E'],'String'),f'(== {P("PadK")} 0)')}) "^X" {ss(pa('KeyH',5),sel(P("PadK"),['X', 'Á', 'Å', 'À', 'X'],'String'),f'(== {P("PadK")} 0)')}) "^R" {ss(pa('KeyH',7),sel(P("PadK"),['R', 'Ã', 'Ç', 'Â', 'R'],'String'),f'(== {P("PadK")} 0)')}) "^T" {ss(pa('KeyH',6),sel(P("PadK"),['Tab', 'Ì', 'Ì', '+', 'TAB'],'String'),f'(== {P("PadK")} 0)')}) "^S" {ss(pa('KeyH',8),sel(P("PadK"),['Shift', 'RT', 'R2', 'ZR', 'RUN'],'String'),f'(== {P("PadK")} 0)')}) "^M" {ss(pa('KeyH',9),sel(P("PadK"),['WASD', 'Stick', 'Stick', 'Stick', 'Arrows'],'String'),f'(== {P("PadK")} 0)')}) "^H" {ss(pa('KeyH',10),sel(P("PadK"),['A/D', 'ÈÉ', 'ÈÉ', 'ÈÉ', 'ÈÉ'],'String'),f'(== {P("PadK")} 0)')}) "^V" {ss(pa('KeyH',11),sel(P("PadK"),['W/S', 'ÊË', 'ÊË', 'ÊË', 'ÊË'],'String'),f'(== {P("PadK")} 0)')})))
   (for _i (range ({ST}Len` (`local.Say`)))
     (if (< _i Shown)
       (set `local.Ch` (- ({ST}GetCharacterAsNumber` (`local.Say`) _i) 32))
@@ -4303,7 +4389,7 @@ D['BP_PocketHUD']=f'''
   {s('TextSize',1.0)}
   {rect(64,75,255,13,col('08060a',.6))}
   {txt(q('created by DethDatGamer AKA Jarron Person'),69,78,WH)}
-  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.13.2'),327,78,CY)}
+  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.14.0'),327,78,CY)}
   {s('TextSize',1.0)}
   (bind _show (* 5 {mod(tr('(/ '+P('Clock')+' 2.5)'),40)}))
   (for _i (range 5) {mini('(+ _show _i)',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'88.0',fr=MARCH(4))})
@@ -4544,10 +4630,10 @@ D['BP_PocketHUD']=f'''
       {box(10,170,220,40)} {txt(q('TROPHIES'),20,178,CY)} {txt(cat(st(P('Won7')),'" / 15"'),20,192,GO)}
       (for _i (range 15) {trophy('_i','(+ 88.0 (* 17.0 '+fl(mod('_i',8))+'))','(+ 173.0 (* 17.0 '+fl(div('_i',8))+'))',f"({M}SelectColor` {W_} {col('2c2a30')} (> {pa('Trophies','_i')} 0))")})
       {box(236,6,138,204)}
-      (for _i (range {si(9,10,P('Phone'))}) (`self.Text` {sel(si(9,'_i',f"(and {P('Phone')} (== _i 8))"),['Holo cast','Volume','Save','Title screen','UI colors','Music','Touch','Buttons','Upscaler','Close'],'String')} 262.0 (+ 20.0 (* 18.0 {fl('_i')})) ({M}SelectColor` {GO} {WH} (== _i {P('Cursor')})) 99 999))
-      {ptr(247,f"(+ 20.0 (* 18.0 {fl(P('Cursor'))}))")} {txt(sel(P('TouchM'),['auto','on','off'],'String'),318,128,CY)} (if (not {P('Phone')}) {txt(sel(P('UpM'),['auto','pixel','off','AMD FSR','NVIDIA'],'String'),318,164,CY)})
-      {txt(sel(P('PadSet'),['auto','keyboard','Xbox','PS','Switch'],'String'),318,146,CY)}
-      {bar(312,39,48,P('Volume'),CY)})
+      (for _i (range {si(9,11,P('Phone'))}) (`self.Text` {sel(si(10,'_i',f"(and {P('Phone')} (== _i 8))"),['Holo cast','Volume','Save','Title screen','UI colors','Music','Touch','Buttons','Key binds','Upscaler','Close'],'String')} 262.0 (+ 20.0 (* 17.0 {fl('_i')})) ({M}SelectColor` {GO} {WH} (== _i {P('Cursor')})) 99 999))
+      {ptr(247,f"(+ 20.0 (* 17.0 {fl(P('Cursor'))}))")} {txt(sel(P('TouchM'),['auto','on','off'],'String'),318,122,CY)} (if (not {P('Phone')}) {txt(sel(P('UpM'),['auto','pixel','off','AMD FSR','NVIDIA'],'String'),318,173,CY)})
+      {txt(sel(P('PadSet'),['auto','keyboard','Xbox','PS','Switch'],'String'),318,139,CY)}
+      {bar(312,38,48,P('Volume'),CY)})
     (:`1` (if (== {P('NoteO')} 1) (`self.DrawFriend`) (else (`self.DrawParty`)
       (if (> {P('TeamO')} 0)
         (bind _tx (+ 60.0 (* 184.0 {fl(div(P('Cursor'),5))}))) (bind _ty ({M}FMin` 127.0 (+ 46.0 (* 36.0 {fl(mod(P('Cursor'),5))}))))
@@ -4584,7 +4670,29 @@ D['BP_PocketHUD']=f'''
     (:`10` (`self.DrawHolo`))
     (:`11` (`self.DrawTroph`))
     (:`12` (`self.DrawItems`))
-    (:`13` (`self.DrawMagic`))))
+    (:`13` (`self.DrawMagic`))
+    (:`14` (`self.DrawKeys`))))
+; Choose your own keyboard keys
+(fn `DrawKeys`
+  {ME}
+  {box(8,4,368,208)} {txt(q('KEY BINDS'),20,12,CY)}
+  (bind _cu {P('Cursor')}) (bind _kw {P('KWait')})
+  (for _i (range 11)
+    (bind _ky (+ {sf(32.0,28.0,'(>= _i 9)')} (* 14.0 {fl('_i')})))
+    (bind _kc ({M}SelectColor` {GO} {WH} (== _i _cu)))
+    (`self.Text` {sel('_i',KJOB+['Usual keys','Close'],'String')} 34.0 _ky _kc 99 999)
+    (if (< _i 9)
+      (bind _kn {ss('"?"',pa('KNm',pa('KB',"({M}Min` _i 8)".replace('{M}',M))),'(== _kw (+ _i 1))')})
+      {rect(122,'(- _ky 2.0)',50,12,f"({M}SelectColor` {CY} {ROW} (== _kw (+ _i 1)))")}
+      (`self.Text` _kn (- 148.0 (* 3.0 {fl(f'({ST}Len` _kn)')})) _ky ({M}SelectColor` {INK} _kc (== _kw (+ _i 1))) 99 999)))
+  {ptr(21,f"(+ {sf(32.0,28.0,'(>= _cu 9)')} (* 14.0 {fl('_cu')}))")}
+  {rect(186,28,178,122,ROW)}
+  (if (> _kw 0)
+    {txt(q('PRESS A KEY'),196,36,CY)} {txt(cat('"It will be used for: "',sel('(- _kw 1)',KJOB,'String'),'"."'),196,52,WH,26)} {txt(q('Esc keeps the old key.'),196,86,SOFT,26)}
+    (else
+      {txt(sel('_cu',['Walk up, or move up in a menu.','Walk down, or move down in a menu.','Walk left, or change a setting.','Walk right, or change a setting.','Talk, choose, throw and say yes.','Go back, say no, or slide a stone.','Opens the menu, and leaves a puzzle.','Get on your ride, open a field note, sort a store and more.','Hold it to run.','Put every key back the way it was.','Back to the menu.'],'String'),196,36,WH,26)}
+      {txt(q('Arrows, Enter and Bksp also work, unless you give them another job.'),196,92,SOFT,26)}))
+  {txt(ss(ss('"^E change   ^X back"','""','(<= _kw 0)'),P('Msg'),f"(== {P('Msg')} \"\")"),20,198,SOFT,58)})
 (fn `DrawMusic`
   {ME}
   {box(8,4,178,208)} {txt(q('MUSIC PLAYER'),20,12,CY)}
@@ -5552,7 +5660,7 @@ def nest(t):
             if k:
                 a=b+k.end(); e=end(t,a); t=t[:b-1]+'\n'+t[a:e]+')'+t[e:]; break
         else: return t
-PV=dict(MvMem='Array of Integer',MvOff='Integer',**{k_:'Array of Integer' for k_ in NEST[:4]},NNick='Array of String',**{k_:'Integer' for k_ in ('EggW','EggS','EggC','EggH','EggP','KinR')},BPrev='Boolean',Phone='Boolean',**{k_:'Integer' for k_ in ('PSel','BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
+PV=dict(KeyT='Array of Key Structure',KB='Array of Integer',KeyA='Array of Integer',KeyH='Array of String',KWait='Integer',KWT='Float',MvMem='Array of Integer',MvOff='Integer',**{k_:'Array of Integer' for k_ in NEST[:4]},NNick='Array of String',**{k_:'Integer' for k_ in ('EggW','EggS','EggC','EggH','EggP','KinR')},BPrev='Boolean',Phone='Boolean',**{k_:'Integer' for k_ in ('PSel','BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
  Ok='Boolean',Back='Boolean',MenuKey='Boolean',Run='Boolean',Moving='Boolean',HasSave='Boolean',Confirming='Boolean',FoeGone='Boolean',OwnGone='Boolean',Won='Boolean',Forced='Boolean',
  SplT='Float',SplN='Integer',Clock='Float',MoveT='Float',FxT='Float',RegionT='Float',ShownFoe='Float',ShownOwn='Float',TgtFoe='Float',TgtOwn='Float',QT='Float',FadeT='Float',Roll='Float',AimT='Float',AimX='Float',AimY='Float',Aimed='Float',Volume='Float',
  Sol='String',Line='String',Under='String',Music='AudioComponent Object Reference',**{a:'Array of Integer' for a in ('PSpecies','PLevel','PXP','PHP','Dex','QFoe','QOwn','QSp','QLv','QFx')},QText='Array of String',Names='Array of String',MoveN='Array of String',**{a:'Array of Integer' for a in ('Elem','HPB','HPG','Spd','Atk','Rate','Evo','EvoLv','MSet','Home','ZoneA','ZoneN','MoveP','MoveA','MoveD')})

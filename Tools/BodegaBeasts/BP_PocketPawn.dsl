@@ -1,5 +1,7 @@
 (event `self.ReceiveBeginPlay`
   (set `self.Phone` (or (== (`GameplayStatics.GetPlatformName`) "Android") (== (`GameplayStatics.GetPlatformName`) "IOS")))
+  (`KismetArrayLibrary.Array_Clear` (`self.KeyT`)) (`self.AddKey` "W") (`self.AddKey` "S") (`self.AddKey` "A") (`self.AddKey` "D") (`self.AddKey` "E") (`self.AddKey` "X") (`self.AddKey` "Tab") (`self.AddKey` "R") (`self.AddKey` "LeftShift") (`self.AddKey` "Up") (`self.AddKey` "Down") (`self.AddKey` "Left") (`self.AddKey` "Right") (`self.AddKey` "Enter") (`self.AddKey` "SpaceBar") (`self.AddKey` "Z") (`self.AddKey` "BackSpace") (`self.AddKey` "M") (`self.AddKey` "P") (`self.AddKey` "RightShift") (`self.AddKey` "B") (`self.AddKey` "C") (`self.AddKey` "F") (`self.AddKey` "G") (`self.AddKey` "H") (`self.AddKey` "I") (`self.AddKey` "J") (`self.AddKey` "K") (`self.AddKey` "L") (`self.AddKey` "N") (`self.AddKey` "O") (`self.AddKey` "Q") (`self.AddKey` "T") (`self.AddKey` "U") (`self.AddKey` "V") (`self.AddKey` "Y") (`self.AddKey` "Zero") (`self.AddKey` "One") (`self.AddKey` "Two") (`self.AddKey` "Three") (`self.AddKey` "Four") (`self.AddKey` "Five") (`self.AddKey` "Six") (`self.AddKey` "Seven") (`self.AddKey` "Eight") (`self.AddKey` "Nine") (`self.AddKey` "NumPadZero") (`self.AddKey` "NumPadOne") (`self.AddKey` "NumPadTwo") (`self.AddKey` "NumPadThree") (`self.AddKey` "NumPadFour") (`self.AddKey` "NumPadFive") (`self.AddKey` "NumPadSix") (`self.AddKey` "NumPadSeven") (`self.AddKey` "NumPadEight") (`self.AddKey` "NumPadNine") (`self.AddKey` "Add") (`self.AddKey` "Subtract") (`self.AddKey` "Multiply") (`self.AddKey` "Divide") (`self.AddKey` "Decimal") (`self.AddKey` "LeftControl") (`self.AddKey` "RightControl") (`self.AddKey` "LeftAlt") (`self.AddKey` "RightAlt") (`self.AddKey` "CapsLock") (`self.AddKey` "Insert") (`self.AddKey` "Delete") (`self.AddKey` "Home") (`self.AddKey` "End") (`self.AddKey` "PageUp") (`self.AddKey` "PageDown") (`self.AddKey` "Comma") (`self.AddKey` "Period") (`self.AddKey` "Slash") (`self.AddKey` "Semicolon") (`self.AddKey` "Apostrophe") (`self.AddKey` "LeftBracket") (`self.AddKey` "RightBracket") (`self.AddKey` "Hyphen") (`self.AddKey` "Equals") (`self.AddKey` "Tilde")
+  (`self.LoadKeys`)
   (`self.SetArea` 0)
   (`KismetArrayLibrary.Array_Resize` (`self.Dex`) 257)
 
@@ -25,14 +27,14 @@
 
   (`self.TickTouch` DeltaSeconds)
   (`self.TickPad` DeltaSeconds)
-  (set `self.NavY` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` "S" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "Down" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Down" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Down" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` "W" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "Up" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Up" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Up" :`self` _pc)))))
-  (set `self.NavX` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` "D" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "Right" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Right" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Right" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` "A" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "Left" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Left" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Left" :`self` _pc)))))
-  (set `self.Ok` (or (or (or (or (`PlayerController.WasInputKeyJustPressed` "E" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "Enter" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "SpaceBar" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Z" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_FaceButton_Bottom" :`self` _pc)))
-  (set `self.Back` (or (or (or (`PlayerController.WasInputKeyJustPressed` "X" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "BackSpace" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_FaceButton_Right" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Android_Back" :`self` _pc)))
-  (set `self.MenuKey` (or (or (or (`PlayerController.WasInputKeyJustPressed` "Tab" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "M" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "P" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_Special_Right" :`self` _pc)))
-  (set `self.Run` (or (or (or (`PlayerController.IsInputKeyDown` "LeftShift" :`self` _pc) (`PlayerController.IsInputKeyDown` "RightShift" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_RightTrigger" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_FaceButton_Left" :`self` _pc)))
-  (set `self.Held` (`KismetMathLibrary.SelectInt` 0 (`KismetMathLibrary.SelectInt` 1 (`KismetMathLibrary.SelectInt` 2 (`KismetMathLibrary.SelectInt` 3 -1 (or (or (or (`PlayerController.IsInputKeyDown` "W" :`self` _pc) (`PlayerController.IsInputKeyDown` "Up" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Up" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Up" :`self` _pc))) (or (or (or (`PlayerController.IsInputKeyDown` "D" :`self` _pc) (`PlayerController.IsInputKeyDown` "Right" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Right" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Right" :`self` _pc))) (or (or (or (`PlayerController.IsInputKeyDown` "A" :`self` _pc) (`PlayerController.IsInputKeyDown` "Left" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Left" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Left" :`self` _pc))) (or (or (or (`PlayerController.IsInputKeyDown` "S" :`self` _pc) (`PlayerController.IsInputKeyDown` "Down" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Down" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Down" :`self` _pc))))
-  (set `self.RideKey` (or (`PlayerController.WasInputKeyJustPressed` "R" :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "Gamepad_FaceButton_Top" :`self` _pc)))
+  (set `self.NavY` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 1)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 10) 1) (`PlayerController.WasInputKeyJustPressed` "Down" :`self` _pc))) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Down" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Down" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 0)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 9) 0) (`PlayerController.WasInputKeyJustPressed` "Up" :`self` _pc))) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Up" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Up" :`self` _pc)))))
+  (set `self.NavX` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 3)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 12) 3) (`PlayerController.WasInputKeyJustPressed` "Right" :`self` _pc))) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Right" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Right" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 2)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 11) 2) (`PlayerController.WasInputKeyJustPressed` "Left" :`self` _pc))) (`PlayerController.WasInputKeyJustPressed` "Gamepad_DPad_Left" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Gamepad_LeftStick_Left" :`self` _pc)))))
+  (set `self.Ok` (or (or (or (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 4)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 13) 4) (`PlayerController.WasInputKeyJustPressed` "Enter" :`self` _pc))) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 14) 4) (`PlayerController.WasInputKeyJustPressed` "SpaceBar" :`self` _pc))) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 15) 4) (`PlayerController.WasInputKeyJustPressed` "Z" :`self` _pc))) (`PlayerController.WasInputKeyJustPressed` "Gamepad_FaceButton_Bottom" :`self` _pc)))
+  (set `self.Back` (or (or (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 5)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 16) 5) (`PlayerController.WasInputKeyJustPressed` "BackSpace" :`self` _pc))) (`PlayerController.WasInputKeyJustPressed` "Gamepad_FaceButton_Right" :`self` _pc)) (`PlayerController.WasInputKeyJustPressed` "Android_Back" :`self` _pc)))
+  (set `self.MenuKey` (or (or (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 6)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 17) 6) (`PlayerController.WasInputKeyJustPressed` "M" :`self` _pc))) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 18) 6) (`PlayerController.WasInputKeyJustPressed` "P" :`self` _pc))) (`PlayerController.WasInputKeyJustPressed` "Gamepad_Special_Right" :`self` _pc)))
+  (set `self.Run` (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 8)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 19) 8) (`PlayerController.IsInputKeyDown` "RightShift" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_RightTrigger" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_FaceButton_Left" :`self` _pc)))
+  (set `self.Held` (`KismetMathLibrary.SelectInt` 0 (`KismetMathLibrary.SelectInt` 1 (`KismetMathLibrary.SelectInt` 2 (`KismetMathLibrary.SelectInt` 3 -1 (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 0)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 9) 0) (`PlayerController.IsInputKeyDown` "Up" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Up" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Up" :`self` _pc))) (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 3)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 12) 3) (`PlayerController.IsInputKeyDown` "Right" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Right" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Right" :`self` _pc))) (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 2)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 11) 2) (`PlayerController.IsInputKeyDown` "Left" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Left" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Left" :`self` _pc))) (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 1)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 10) 1) (`PlayerController.IsInputKeyDown` "Down" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Down" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Down" :`self` _pc))))
+  (set `self.RideKey` (or (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 7)) :`self` _pc) (`PlayerController.WasInputKeyJustPressed` "Gamepad_FaceButton_Top" :`self` _pc)))
   (if (`self.TOn`)
     (if (< (`self.Held`) 0) (set `self.Held` (`self.TDir`)))
     (if (and (>= (`self.TDir`) 0) (`self.TStep`)) (set `self.NavX` (select `int` (`KismetMathLibrary.Max` 0 (`self.TDir`)) :`0` 0 :`1` -1 :`2` 1 :`3` 0 :!type "Integer")) (set `self.NavY` (select `int` (`KismetMathLibrary.Max` 0 (`self.TDir`)) :`0` 1 :`1` 0 :`2` 0 :`3` -1 :!type "Integer")))
@@ -45,6 +47,7 @@
 
     (if (and (> (`KismetArrayLibrary.Array_Get` (`self.Btn`) 7) 0) (<= (`KismetArrayLibrary.Array_Get` (`self.BtnP`) 7) 0)) (set `self.RunLock` (not (`self.RunLock`))))
     (if (and (`self.RunLock`) (or (== (`self.Mode`) 1) (== (`self.Mode`) 20))) (set `self.Run` true)))
+  (if (> (`self.KWait`) 0) (set `self.NavX` 0) (set `self.NavY` 0) (set `self.Ok` false) (set `self.Back` false) (set `self.MenuKey` false) (set `self.RideKey` false) (set `self.Run` false) (set `self.Held` -1))
 
   (if (and (and (== (`self.Mode`) 4) (== (`self.Sub`) 6)) (and (>= (`self.Held`) 1) (<= (`self.Held`) 2)))
     (set `self.RepT` (+ (`self.RepT`) DeltaSeconds))
@@ -88,6 +91,67 @@
     (:`19` (`self.TickCards` DeltaSeconds))
     (:`20` (`self.TickVoyage` DeltaSeconds))
     (:`21` (`self.TickNest`))))
+(fn `AddKey`
+  (params (K :type "Key Structure"))
+  (`KismetArrayLibrary.Array_Add` (`self.KeyT`) K))
+
+(fn `SetKeys`
+  (`KismetArrayLibrary.Array_Resize` (`self.KeyA`) 82) (for _i (range 82) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) _i -1 true))
+  (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 9 0 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 10 1 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 11 2 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 12 3 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 13 4 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 14 4 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 15 4 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 16 5 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 17 6 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 18 6 true) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) 19 8 true)
+  (`KismetArrayLibrary.Array_Clear` (`self.KeyH`))
+  (for _a (range 9) (`KismetArrayLibrary.Array_Set` (`self.KeyA`) (`KismetArrayLibrary.Array_Get` (`self.KB`) _a) _a true) (`KismetArrayLibrary.Array_Add` (`self.KeyH`) (`KismetMathLibrary.SelectString` (`KismetArrayLibrary.Array_Get` (`self.KNm`) (`KismetArrayLibrary.Array_Get` (`self.KB`) _a)) (`KismetArrayLibrary.Array_Get` (`self.KSh`) (`KismetArrayLibrary.Array_Get` (`self.KB`) _a)) (== _a 8))))
+  (if (and (and (== (`KismetStringLibrary.Len` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 0)) 1) (== (`KismetStringLibrary.Len` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 1)) 1)) (and (== (`KismetStringLibrary.Len` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 2)) 1) (== (`KismetStringLibrary.Len` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 3)) 1)))
+    (`KismetArrayLibrary.Array_Add` (`self.KeyH`) (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 0) (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 2) (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 1) (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 3)))))
+    (else (`KismetArrayLibrary.Array_Add` (`self.KeyH`) (`KismetMathLibrary.SelectString` "Arrows" "Move keys" (and (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 9) 0) (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 10) 1)) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 11) 2) (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 12) 3)))))))
+  (`KismetArrayLibrary.Array_Add` (`self.KeyH`) (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 2) (`KismetStringLibrary.Concat_StrStr` "/" (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 3)))) (`KismetArrayLibrary.Array_Add` (`self.KeyH`) (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 0) (`KismetStringLibrary.Concat_StrStr` "/" (`KismetArrayLibrary.Array_Get` (`self.KeyH`) 1)))))
+(fn `FirstKeys`
+  (`KismetArrayLibrary.Array_Resize` (`self.KB`) 9) (for _i (range 9) (`KismetArrayLibrary.Array_Set` (`self.KB`) _i _i true)) (`self.SetKeys`))
+(fn `LoadKeys`
+  (locals (Good :type Boolean))
+  (`self.FirstKeys`)
+  (if (`GameplayStatics.DoesSaveGameExist` "WildsparkPocketKeys" 0)
+    (bind (_ks _okk) (cast `/Game/WildsparkPocket/Blueprints/BP_PocketSave.BP_PocketSave_C` (`GameplayStatics.LoadGameFromSlot` "WildsparkPocketKeys" 0) :!pure true))
+    (if _okk
+      (if (== (`KismetArrayLibrary.Array_Length` (`/Game/WildsparkPocket/Blueprints/BP_PocketSave.MvMem` _ks)) 9)
+        (for _i (range 9) (`KismetArrayLibrary.Array_Set` (`self.KB`) _i (`KismetMathLibrary.Clamp` (`KismetArrayLibrary.Array_Get` (`/Game/WildsparkPocket/Blueprints/BP_PocketSave.MvMem` _ks) _i) 0 81) true))
+        (`self.SetKeys`)
+
+        (set `local.Good` true)
+        (for _i (range 9) (if (!= (`KismetArrayLibrary.Array_Get` (`self.KeyA`) (`KismetArrayLibrary.Array_Get` (`self.KB`) _i)) _i) (set `local.Good` false)))
+        (if (not (`local.Good`)) (`self.FirstKeys`))))))
+(fn `SaveKeys`
+  (bind (_kv _okv) (cast `/Game/WildsparkPocket/Blueprints/BP_PocketSave.BP_PocketSave_C` (`GameplayStatics.CreateSaveGameObject` "/Game/WildsparkPocket/Blueprints/BP_PocketSave.BP_PocketSave_C") :!pure true))
+  (if _okv
+    (set `/Game/WildsparkPocket/Blueprints/BP_PocketSave.MvMem` _kv (`self.KB`))
+    (bind _did (`GameplayStatics.SaveGameToSlot` _kv "WildsparkPocketKeys" 0))
+    (if (not _did) (set `self.Msg` "The keys could not be saved. Check your free disk space."))))
+
+(fn `BindKey`
+  (params (A :type Integer) (K :type Integer))
+  (locals (Was :type Integer))
+  (set `local.Was` (`KismetArrayLibrary.Array_Get` (`self.KB`) A))
+  (set `self.Msg` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KNm`) K) " is set."))
+  (for _b (range 9) (if (and (!= _b A) (== (`KismetArrayLibrary.Array_Get` (`self.KB`) _b) K)) (`KismetArrayLibrary.Array_Set` (`self.KB`) _b (`local.Was`) true)
+    (set `self.Msg` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KNm`) K) (`KismetStringLibrary.Concat_StrStr` " was taken, so " (`KismetStringLibrary.Concat_StrStr` (select `int` _b :`0` "Move up" :`1` "Move down" :`2` "Move left" :`3` "Move right" :`4` "Pick" :`5` "Go back" :`6` "Menu" :`7` "Extra" :`8` "Run" :!type "String") (`KismetStringLibrary.Concat_StrStr` " is now " (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` (`self.KNm`) (`local.Was`)) "."))))))))
+  (`KismetArrayLibrary.Array_Set` (`self.KB`) A K true) (`self.SetKeys`) (`self.SaveKeys`) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Perk.FX_Perk" 0.6 1.0))
+(fn `TickKeys`
+  (bind _pc (`GameplayStatics.GetPlayerController` 0))
+  (if (> (`self.KWait`) 0)
+    (if (> (- (`self.Clock`) (`self.KWT`)) 8.0) (set `self.KWait` 0) (set `self.Msg` "Nothing changed.")
+      (elif (`PlayerController.WasInputKeyJustPressed` "Escape" :`self` _pc) (set `self.KWait` 0) (set `self.Msg` "Nothing changed.")
+(elif (`PlayerController.WasInputKeyJustPressed` "AnyKey" :`self` _pc)
+        (set `self.Msg` "That one cannot be used. Try another key.")
+        (for _i (range 82)
+          (if (> (`self.KWait`) 0) (if (`PlayerController.WasInputKeyJustPressed` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) _i) :`self` _pc) (`self.BindKey` (- (`self.KWait`) 1) _i) (set `self.KWait` 0)))))))
+    (else
+      (set `self.Cursor` (`KismetMathLibrary.Percent_IntInt` (+ (+ (`self.Cursor`) (`self.NavY`)) 11) 11))
+      (if (!= (`self.NavY`) 0) (set `self.Msg` ""))
+      (if (or (`self.Back`) (`self.MenuKey`)) (set `self.Sub` 0) (set `self.Cursor` 8) (set `self.Msg` "")
+        (elif (`self.Ok`)
+          (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.4 1.2)
+          (if (< (`self.Cursor`) 9) (set `self.KWait` (+ 1 (`self.Cursor`))) (set `self.KWT` (`self.Clock`)) (set `self.Msg` "")
+            (elif (== (`self.Cursor`) 9) (`self.FirstKeys`) (set `self.Msg` "All keys are back to normal.") (`self.SaveKeys`)
+(else (set `self.Sub` 0) (set `self.Cursor` 8) (set `self.Msg` "")))))))))
 
 (fn `TickPad`
   (params (Dt :type Float))
@@ -517,7 +581,7 @@
   (params (AtX :type Float) (AtY :type Float))
   (switch `int` (`self.Sub`)
     (:`0` (if (and (and (>= AtX 236.0) (< AtX 374.0)) (and (>= AtY 9.0) (< AtY 206.0)))
-      (bind _r (`KismetMathLibrary.Min` (`KismetMathLibrary.SelectInt` 8 9 (`self.Phone`)) (`KismetMathLibrary.FFloor` (/ (- AtY 15.0) 18.0))))
+      (bind _r (`KismetMathLibrary.Min` (`KismetMathLibrary.SelectInt` 8 10 (`self.Phone`)) (`KismetMathLibrary.FFloor` (/ (- AtY 16.0) 17.0))))
       (if (== _r 1) (set `self.Cursor` 1)
 
         (if (> AtX 304.0) (set `self.Volume` (* 0.1 (`KismetMathLibrary.Conv_IntToDouble` (`KismetMathLibrary.Round` (* 10.0 (`KismetMathLibrary.FClamp` (/ (- AtX 312.0) 48.0) 0.0 1.0)))))) (`GameplayStatics.SetSoundMixClassOverride` "/Game/Wildspark/Audio/SMX_Wildspark.SMX_Wildspark" "/Game/Wildspark/Audio/SC_Wildspark.SC_Wildspark" (`self.Volume`) 1.0 0.0 true) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.4 1.2))
@@ -562,6 +626,7 @@
       (elif (and (and (>= AtX 190.0) (< AtX 376.0)) (and (>= AtY 84.0) (< AtY 140.0))) (set `self.NavX` (`KismetMathLibrary.SelectInt` 1 -1 (>= AtX 283.0)))
 (elif (and (and (>= AtX 190.0) (< AtX 376.0)) (and (>= AtY 140.0) (< AtY 166.0))) (set `self.Ok` true)))))
     (:`13` (if (and (and (>= AtX 8.0) (< AtX 172.0)) (and (>= AtY 26.0) (< AtY 162.0))) (`self.TapRow` (`KismetMathLibrary.Min` 16 (+ (`KismetMathLibrary.Clamp` (- (`self.Cursor`) 5) 0 6) (`KismetMathLibrary.FFloor` (/ (- AtY 26.0) 12.0)))) true)))
+    (:`14` (if (and (and (>= AtX 12.0) (< AtX 182.0)) (and (>= AtY 26.0) (< AtY 186.0))) (`self.TapRow` (`KismetMathLibrary.SelectInt` (`KismetMathLibrary.Min` 8 (`KismetMathLibrary.FFloor` (/ (- AtY 26.0) 14.0))) (`KismetMathLibrary.Clamp` (+ 9 (`KismetMathLibrary.FFloor` (/ (- AtY 156.0) 14.0))) 9 10) (< AtY 154.0)) false)))
     (:`10` (if (and (and (>= AtX 4.0) (< AtX 134.0)) (and (>= AtY 25.0) (< AtY 126.0))) (`self.TapRow` (`KismetMathLibrary.Min` 8 (`KismetMathLibrary.FFloor` (/ (- AtY 25.0) 11.2))) false)))
     (:`6`
       (if (and (and (>= AtX 48.0) (< AtX 336.0)) (and (>= AtY 39.0) (< AtY 129.0)))
@@ -1191,7 +1256,7 @@
   (locals (Gox :type Float) (Goy :type Float) (Tx :type Float) (Ty :type Float) (Sp :type Float) (Nearest :type Float) (Di :type Float))
   (bind _pc (`GameplayStatics.GetPlayerController` 0))
   (set `self.VoT` (+ (`self.VoT`) Dt))
-  (set `local.Gox` (`KismetMathLibrary.Conv_IntToDouble` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` "D" :`self` _pc) (`PlayerController.IsInputKeyDown` "Right" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Right" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Right" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` "A" :`self` _pc) (`PlayerController.IsInputKeyDown` "Left" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Left" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Left" :`self` _pc)))))) (set `local.Goy` (`KismetMathLibrary.Conv_IntToDouble` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` "S" :`self` _pc) (`PlayerController.IsInputKeyDown` "Down" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Down" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Down" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` "W" :`self` _pc) (`PlayerController.IsInputKeyDown` "Up" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Up" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Up" :`self` _pc))))))
+  (set `local.Gox` (`KismetMathLibrary.Conv_IntToDouble` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 3)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 12) 3) (`PlayerController.IsInputKeyDown` "Right" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Right" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Right" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 2)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 11) 2) (`PlayerController.IsInputKeyDown` "Left" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Left" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Left" :`self` _pc)))))) (set `local.Goy` (`KismetMathLibrary.Conv_IntToDouble` (- (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 1)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 10) 1) (`PlayerController.IsInputKeyDown` "Down" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Down" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Down" :`self` _pc))) (`KismetMathLibrary.SelectInt` 1 0 (or (or (or (`PlayerController.IsInputKeyDown` (`KismetArrayLibrary.Array_Get` (`self.KeyT`) (`KismetArrayLibrary.Array_Get` (`self.KB`) 0)) :`self` _pc) (and (== (`KismetArrayLibrary.Array_Get` (`self.KeyA`) 9) 0) (`PlayerController.IsInputKeyDown` "Up" :`self` _pc))) (`PlayerController.IsInputKeyDown` "Gamepad_DPad_Up" :`self` _pc)) (`PlayerController.IsInputKeyDown` "Gamepad_LeftStick_Up" :`self` _pc))))))
   (if (and (`self.TOn`) (>= (`self.TDir`) 0)) (set `local.Gox` (`KismetMathLibrary.Conv_IntToDouble` (select `int` (`self.TDir`) :`0` 0 :`1` -1 :`2` 1 :`3` 0 :!type "Integer"))) (set `local.Goy` (`KismetMathLibrary.Conv_IntToDouble` (select `int` (`self.TDir`) :`0` 1 :`1` 0 :`2` 0 :`3` -1 :!type "Integer"))))
   (set `local.Sp` (`KismetMathLibrary.SelectFloat` (`KismetMathLibrary.SelectFloat` 170.0 110.0 (`self.Run`)) (`KismetMathLibrary.SelectFloat` 105.0 68.0 (`self.Run`)) (== (`self.VoK`) 2)))
   (if (and (!= (`local.Gox`) 0.0) (!= (`local.Goy`) 0.0)) (set `local.Sp` (* 0.72 (`local.Sp`))))
@@ -2918,7 +2983,7 @@
 (fn `TickMenu`
   (switch `int` (`self.Sub`)
     (:`0`
-      (set `self.Cursor` (`KismetMathLibrary.Percent_IntInt` (+ (+ (`self.Cursor`) (`self.NavY`)) (`KismetMathLibrary.SelectInt` 9 10 (`self.Phone`))) (`KismetMathLibrary.SelectInt` 9 10 (`self.Phone`))))
+      (set `self.Cursor` (`KismetMathLibrary.Percent_IntInt` (+ (+ (`self.Cursor`) (`self.NavY`)) (`KismetMathLibrary.SelectInt` 9 11 (`self.Phone`))) (`KismetMathLibrary.SelectInt` 9 11 (`self.Phone`))))
       (if (and (== (`self.Cursor`) 1) (!= (`self.NavX`) 0))
         (set `self.Volume` (`KismetMathLibrary.FClamp` (+ (`self.Volume`) (* 0.1 (`KismetMathLibrary.Conv_IntToDouble` (`self.NavX`)))) 0.0 1.0))
         (`GameplayStatics.SetSoundMixClassOverride` "/Game/Wildspark/Audio/SMX_Wildspark.SMX_Wildspark" "/Game/Wildspark/Audio/SC_Wildspark.SC_Wildspark" (`self.Volume`) 1.0 0.0 true))
@@ -2938,8 +3003,9 @@
             (:`5` (set `self.Sub` 8) (set `self.Cursor` (select `int` (`KismetMathLibrary.Clamp` (`self.Jam`) 0 22) :`0` 0 :`1` 1 :`2` 2 :`3` 3 :`4` 4 :`5` 5 :`6` 6 :`7` 0 :`8` 0 :`9` 0 :`10` 0 :`11` 17 :`12` 29 :`13` 7 :`14` 8 :`15` 9 :`16` 10 :`17` 11 :`18` 12 :`19` 13 :`20` 14 :`21` 15 :`22` 16 :!type "Integer")) (set `self.Msg` ""))
             (:`6` (set `self.TouchM` (`KismetMathLibrary.SelectInt` (`KismetMathLibrary.SelectInt` 0 1 (== (`self.TouchM`) 1)) (`KismetMathLibrary.Percent_IntInt` (+ (`self.TouchM`) 1) 3) (`self.Phone`))))
             (:`7` (set `self.PadSet` (`KismetMathLibrary.Percent_IntInt` (+ (`self.PadSet`) 1) 5)))
-            (:`8` (if (`self.Phone`) (set `self.Mode` 1) (else (set `self.UpM` (select `int` (`self.UpM`) :`0` 1 :`1` 3 :`2` 0 :`3` 4 :`4` 2 :!type "Integer")))))
-            (:`9` (set `self.Mode` 1))))))
+            (:`8` (if (`self.Phone`) (set `self.Mode` 1) (else (set `self.Sub` 14) (set `self.Cursor` 0) (set `self.KWait` 0) (set `self.Msg` ""))))
+            (:`9` (set `self.UpM` (select `int` (`self.UpM`) :`0` 1 :`1` 3 :`2` 0 :`3` 4 :`4` 2 :!type "Integer")))
+            (:`10` (set `self.Mode` 1))))))
     (:`1`
       (if (== (`self.NoteO`) 1) (`self.TickFriend`) (elif (> (`self.TeamO`) 0)
         (if (!= (`self.NavY`) 0) (set `self.TeamO` (+ 1 (`KismetMathLibrary.Percent_IntInt` (+ (+ (- (`self.TeamO`) 1) (`self.NavY`)) 5) 5))) (set `self.Arm` 0))
@@ -2989,7 +3055,8 @@
     (:`10` (`self.TickCalls`))
     (:`11` (`self.TickTroph`))
     (:`12` (`self.TickItems`))
-    (:`13` (`self.TickMagic`))))
+    (:`13` (`self.TickMagic`))
+    (:`14` (`self.TickKeys`))))
 
 
 (fn `TickCard`

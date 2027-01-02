@@ -56,6 +56,9 @@ check('The pagoda stairs are behind their gates',bad)
 bad=[] if any(q[3]==648 for q in R['spots']) else ['no spot has id 648']
 check('The daycare has its own desk',bad)
 
+out=subprocess.run([sys.executable,'make_dex.py','--check'],capture_output=True,text=True)
+check('The public dex matches the game and has no broken links',[] if out.returncode==0 else (out.stdout+out.stderr).splitlines()[-5:])
+
 def ini(path,key):
     m=re.search(rf'^{key}=(.*)$',open(os.path.join(root,path),encoding='utf-8').read(),re.M); return m and m[1].strip()
 a,b=ini('Config/DefaultGame.ini','ProjectVersion'),ini('Config/DefaultEngine.ini','VersionDisplayName')

@@ -12,6 +12,8 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 
 ![Preview](Docs/preview.gif)
 
+**[Meet all 257 Beastkins and see how they evolve](Docs/DEX.md)** (spoilers)
+
 **Videos:** [Trailer (56 seconds)](Docs/videos/trailer.mp4) · [Catching a Beastkin](Docs/videos/catching.mp4) · [Road trip](Docs/videos/road-trip.mp4) · [Sailing](Docs/videos/sailing.mp4)
 
 ## Pictures
@@ -27,7 +29,7 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 
 ## What you can do
 
-- **Catch and raise 257 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new.
+- **Catch and raise 257 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new. See them all in the [Beastkin dex](Docs/DEX.md).
 - **Hatch eggs at the Cozy Nest Daycare** in Lanternport. Leave two Beastkins of one family there, or any Beastkin with a copycat Mimeo, and walk until an egg arrives.
 - **Watch short cutscenes** when two Beastkins fuse and when an egg hatches. Press E to skip to the big moment.
 - **Explore a connected world:** a valley, a harbor city, ten towns, wild roads, 15 caves and 20 ancient ruins with sliding-tile puzzles.
@@ -67,6 +69,8 @@ Get the game from the **Releases** page.
 | Switch ride | R | Y | Triangle | X |
 
 The game notices whether you are using a keyboard, a controller or touch, and its hints change to match. If it guesses wrong, choose the layout in **Tab > Buttons**. Phones show on-screen buttons, which hide while a controller is in use; tap **RUN** once to keep running and again to walk. Controller support has only been tested with simulated input so far.
+
+To choose your own keyboard keys, open **Tab > Key binds** on a computer. **Usual keys** there puts them back.
 
 On a phone you can also tap menu choices, moves and puzzle pieces directly. Lists where a slip could cost you, such as shops and the world map, need a second tap to confirm.
 

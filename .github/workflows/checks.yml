@@ -29,6 +29,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             Config
+            Docs/dex
             Tools
       - name: Check the scripts, data and settings
         run: python3 Tools/BodegaBeasts/ci_check.py

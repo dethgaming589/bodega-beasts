@@ -26,6 +26,7 @@ The game runs on two Blueprints. Their full source is here as readable text:
 | `pocket_paint.py`, `pocket_splash.py`, `pocket_thumb.py`, `pocket_padfont.py` | Story paintings, opening splash, thumbnail and button icons |
 | `pocket_music.cpp` | Music and most sound effects |
 | `pocket_load.py` | Loads finished art and logic into the open Unreal project |
+| `make_dex.py` | The public [Beastkin dex](../Docs/DEX.md), from the game's own tables |
 | `tests/` | Scripts that play the game with simulated key presses |
 
 `Wildspark3D/` has the same kind of source for the earlier 3D game.
