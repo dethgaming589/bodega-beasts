@@ -14,18 +14,22 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 
 **[Meet all 257 Beastkins and see how they evolve](Docs/DEX.md)** (spoilers)
 
-**Videos:** [Trailer (56 seconds)](Docs/videos/trailer.mp4) · [Catching a Beastkin](Docs/videos/catching.mp4) · [Road trip](Docs/videos/road-trip.mp4) · [Sailing](Docs/videos/sailing.mp4)
+**Videos:** [Trailer (77 seconds)](Docs/videos/trailer.mp4) · [Catching a Beastkin and watching one evolve](Docs/videos/catching.mp4) · [Fusing and hatching](Docs/videos/cutscenes.mp4) · [A Hokage San battle](Docs/videos/battle.mp4) · [Road trip](Docs/videos/road-trip.mp4) · [Sailing](Docs/videos/sailing.mp4)
 
 ## Pictures
 
 | | |
 |---|---|
 | ![Title screen](Docs/title.png) | ![Marrow opens the story on the morning radio](Docs/story.png) |
-| ![Choosing a first partner](Docs/partner.png) | ![Walking around Lanternport](Docs/city.png) |
-| ![An autumn battle](Docs/autumn.png) | ![Fighting beside your team in a dojo](Docs/dojo_battle.png) |
+| ![Choosing a first partner](Docs/partner.png) | ![Riding a bike around Lanternport](Docs/city.png) |
+| ![An autumn battle](Docs/autumn.png) | ![Fighting Zuri of the Hokage San](Docs/dojo_battle.png) |
 | ![A boulder puzzle in a dojo](Docs/puzzle.png) | ![The magic shop](Docs/magic_shop.png) |
 | ![Driving to the next town](Docs/driving.png) | ![Flying](Docs/flying.png) |
 | ![Sailing](Docs/sailing.png) | ![Choosing a ride](Docs/rides.png) |
+| ![Firing a spark to catch a Beastkin](Docs/catching.png) | ![Tapkit starting to evolve](Docs/evolving.png) |
+| ![Two Beastkins fusing into one](Docs/fusing.png) | ![An egg hatching](Docs/hatching.png) |
+| ![The Cozy Nest Daycare](Docs/daycare.png) | ![A locked gate in the Hokage San pagoda](Docs/pagoda.png) |
+| ![Choosing your own keys](Docs/keys.png) | |
 
 ## What you can do
 
