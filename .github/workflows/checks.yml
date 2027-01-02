@@ -1,0 +1,55 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: Scripts and data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # the game's art and sound are not needed here
+          filter: blob:none
+          sparse-checkout: |
+            Config
+            Tools
+      - name: Check the scripts, data and settings
+        run: python3 Tools/BodegaBeasts/ci_check.py
+      - name: Check the shell scripts
+        run: |
+          bash -n install.sh
+          sh -n Tools/BodegaBeasts/linux/BodegaBeasts.sh
+
+  installer:
+    name: Install the latest release
+    # downloads the whole game, so only after a release or when started by hand
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: Docs
+      - name: Install, look at the files, then uninstall
+        run: |
+          bash install.sh
+          game="$HOME/.local/share/BodegaBeasts"
+          head -1 "$game/README.txt"
+          test -x "$game/BodegaBeasts.sh"
+          test -f "$game/MyProject4/Binaries/Linux/BodegaBeasts-Linux-Shipping"
+          bash install.sh --uninstall
+          test ! -e "$game"
