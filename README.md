@@ -29,6 +29,7 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 
 - **Catch and raise 257 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new.
 - **Hatch eggs at the Cozy Nest Daycare** in Lanternport. Leave two Beastkins of one family there, or any Beastkin with a copycat Mimeo, and walk until an egg arrives.
+- **Watch short cutscenes** when two Beastkins fuse and when an egg hatches. Press E to skip to the big moment.
 - **Explore a connected world:** a valley, a harbor city, ten towns, wild roads, 15 caves and 20 ancient ruins with sliding-tile puzzles.
 - **Win ten dojos,** each with a boulder puzzle before its leader, then climb the pagoda and face the Hokage San. Each floor's gate opens once you beat its challenger.
 - **Fight beside your team** in dojos, the pagoda and boss battles, with 58 weapons, a book of spells and ten magic keepsakes. Every element has its own attack effects and sounds, and the attack menu can start on the attack you used last.

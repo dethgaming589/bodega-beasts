@@ -98,6 +98,16 @@ MGD=['A rolling chord of thunder. Open Magic in a battle to cast it.','Stone mag
  '10 more magic, for good.','Your spells hit harder.','You get hurt less in battle.','You catch wild Beastkins more often.','More Deth Dollars from every win.','Your Beastkins learn faster.','Wild Beastkins jump out half as often.','A win heals your team a little.','You walk and run faster.','Each win gives back more magic.']
 VIZN=['Bars','Wave','Mirror','Blocks','Dots','Ring','Tape deck','Skyline','Off']
 EGGN=lambda x: si(240,120,f'(>= {x} 224)')
+FR=lambda k,x,y,sz,c=None: spr('T_PocketFront',x,y,sz,sz,f"(/ {fl(mod(k,16))} 16.0)",f"(/ {fl(div(k,16))} 17.0)",1/16,1/17,c or W_)
+BT=lambda k,own,fr,x,y,sz: spr('T_PocketBattlers',x,y,sz,sz,f"(/ {fl(f'(+ (+ {3*own} (* 6 {mod(k,5)})) {fr})')} 30.0)",f"(/ {fl(div(k,5))} 52.0)",1/30,1/52)
+# a picture that fills any screen: mirrored at the sides, its first and last rows drawn out above and below
+CUTB=lambda i: ' '.join(spr('T_PocketCut',x,y,384,h,(i%2)/2+(0 if d>0 else .5),((i//2)*216+v)/480,.5*d,vh/480)
+    for y,h,v,vh in ((-150,151,.5,1),(215,160,214.5,1),(0,216,0,216)) for x,d in ((-383.5,-1),(383.5,-1),(0,1)))
+# the burst of light is drawn larger around its middle instead
+CUTS=lambda: spr('T_PocketCut',192-192*2.2,88-88*2.2,384*2.2,216*2.2,.5,216/480,.5,216/480)
+LT=lambda a,b: c01(f"(/ (- (`local.T`) {float(a)}) {float(b-a)})")
+GLW=lambda k: f"({M}MakeColor` {k} {k} {k} 1.0)"
+EGG=lambda c,x,y,w: spr('T_PocketDaycare',x,y,w,w*1.125,f"(/ (+ 48.0 (* 32.0 {fl(c)})) 256.0)",4/64,32/256,36/64)
 def relic(k): return f"(> {ag('Relic',k)} 0)"
 HAPP=['Order, name or release the Beastkins with you.','Choose the weapon you carry.','See what is in your bag and share it with your team.','Your spells, charms and keepsakes, and what they do.','Trade places with Beastkins in storage.','Call a ride or paint it.','Change clothes, hair and extras.','Read your story so far.','Everything you know about Beastkins.','Travel between towns.']
 NEST=('NSpecies','NLevel','NXP','NHP','NNick')
@@ -2336,16 +2346,26 @@ D['BP_PocketPawn']=f'''
   (if (> {ln('GOld')} 0) {s('GBack','After')} {s('GT',0.0)} {s('Mode',14)} {snd('FX_Magic',.8,.8)}))
 (fn `TickGrow`
   (params (Dt :type Float))
-  (bind _was (< {v('GT')} 3.0))
+  (locals (Was :type Float))
+  (set `local.Was` {v('GT')}) (bind _mx {ag('GMix',0)})
+  (bind _rv {sf(6.6,sf(3.0,8.0,'(== _mx -1)'),'(<= _mx -9)')})
   {s('GT','(+ (`self.GT`) Dt)')}
-  (if (and _was (>= {v('GT')} 3.0)) {snd('FX_Win',.7)})
-  (if (and {v('Ok')} (> {v('GT')} 3.6))
-    {' '.join(f"({AR}Array_Remove` {v(a)} 0)" for a in ('GOld','GNew','GMix'))}
-    (if (> {ln('GOld')} 0) {s('GT',0.0)} {snd('FX_Magic',.8,.8)}
-      (else {s('Mode',v('GBack'))} (`self.CountKinds`) (`self.SaveGame`)))))
-; ------------------------------------------------------------ message queue
-; ------------------------------------------------------------ the story
-; Starts the next scene as soon as its condition is met
+  (if (and (< (`local.Was`) _rv) (>= {v('GT')} _rv)) {snd('FX_Win',.7)} {snd('FX_Level',.5)})
+  (if (<= _mx -9)
+    (if (or (and (< (`local.Was`) 1.0) (>= {v('GT')} 1.0)) (and (< (`local.Was`) 2.6) (>= {v('GT')} 2.6))) {snd('FX_Tick',.6,.7)})
+    (if (and (< (`local.Was`) 3.7) (>= {v('GT')} 3.7)) {snd('FX_Smack',.5,1.5)})
+    (if (and (< (`local.Was`) 4.8) (>= {v('GT')} 4.8)) {snd('FX_Power',.6,1.2)})
+    (elif (!= _mx -1)
+      (if (and (< (`local.Was`) 2.8) (>= {v('GT')} 2.8)) {snd('FX_Magic',.7,1.1)})
+      (if (and (< (`local.Was`) 3.8) (>= {v('GT')} 3.8)) {snd('FX_ElRhythm',.5)})
+      (if (and (< (`local.Was`) 5.2) (>= {v('GT')} 5.2)) {snd('FX_Power',.7)})))
+  (if {v('Ok')}
+    (if (and (and (!= _mx -1) (> {v('GT')} 0.5)) (< {v('GT')} (- _rv 0.4))) {s('GT','(- _rv 0.35)')}
+      (elif (> {v('GT')} (+ _rv 0.6))
+        {' '.join(f"({AR}Array_Remove` {v(a)} 0)" for a in ('GOld','GNew','GMix'))}
+        (if (> {ln('GOld')} 0) {s('GT',0.0)} {snd('FX_Magic',.8,.8)}
+          (else {s('Mode',v('GBack'))} (`self.CountKinds`) (`self.SaveGame`)))))))
+
 (fn `CheckStory`
   (locals (Met :type Boolean) (Arg :type Integer) (Num :type Integer))
   (if (and (> {v('Opening')} 0) (> {v('Story')} 0))
@@ -2920,7 +2940,7 @@ D['BP_PocketPawn']=f'''
         (set `local.L` (+ (`local.L`) 1))
         (set `local.Up` true)
         {aset('PHP','_i',f"(+ {ag('PHP','_i')} {ag('HPG',ag('PSpecies','_i'))})")})
-      {aset('PXP','_i','(`local.X`)')}
+      {aset('PXP','_i',si(0,'(`local.X`)','(>= (`local.L`) 100)'))}
       {aset('PLevel','_i','(`local.L`)')}
       (if (`local.Up`)
         {push(cat(nn('_i'),'" grows to level "',st('(`local.L`)'),'"!"'),7)}
@@ -3371,7 +3391,8 @@ def box(x,y,w,h): return f'(`self.Panel` {f(x)} {f(y)} {f(w)} {f(h)})'
 def ptr(x,y): return ' '.join(rect(f'(+ {f(x)} {a})',f'(+ {f(y)} {b})',2,h,GO) for a,b,h in ((2.0,0.0,8),(4.0,1.0,6),(6.0,2.0,4)))
 def bar(x,y,w,fr,c=None): 
     c=c or f'({M}SelectColor` {col("6ee07a")} ({M}SelectColor` {col("ffd65a")} {col("ff5a6a")} (> {fr} 0.22)) (> {fr} 0.5))'
-    return rect(x-1 if not isinstance(x,str) else f'(- {x} 1.0)',f'(- {f(y)} 1.0)',w+2,6,INK)+' '+rect(x,y,f'(* {float(w)} {fr})',4,c)
+    return rect(x-1 if not isinstance(x,str) else f'(- {x} 1.0)',f'(- {f(y)} 1.0)',w+2,6,INK)+' '+rect(x,y,f'(* {float(w)} ({M}FClamp` {fr} 0.0 1.0))',4,c)
+GRO=lambda xp,lv: f"({M}SelectFloat` 1.0 ({M}FClamp` (/ {fl(xp)} {fl(need(lv))}) 0.0 1.0) (>= {lv} 100))"
 def rtxt(t,x,y,c=WH): return txt(t,f'(- {f(x)} (* 6.0 {fl("("+ST+"Len` "+t+")")}))',y,c)
 def meter(x,y,w,fr,c=None):
     c=c or f'({M}SelectColor` {col("6ee07a")} ({M}SelectColor` {col("ffd65a")} {col("ff5a6a")} (> {fr} 0.22)) (> {fr} 0.5))'
@@ -3506,7 +3527,7 @@ D['BP_PocketHUD']=f'''
       (:`11` (`self.DrawSplash`))
       (:`12` (`self.DrawScene`))
       (:`13` (`self.DrawClock`) (`self.DrawViz` 322.0 32.0))
-      (:`14` (`self.DrawGrow`))
+      (:`14` (if (> ({AR}Array_Length` {P('GMix')}) 0) (if (<= {pa('GMix',0)} -9) (`self.DrawHatch`) (elif (!= {pa('GMix',0)} -1) (`self.DrawFuse`)) (else (`self.DrawGrow`)))))
       (:`15` (`self.DrawMusic`))
       (:`16` (`self.DrawName`))
       (:`17` (`self.DrawPick`))
@@ -4282,7 +4303,7 @@ D['BP_PocketHUD']=f'''
   {s('TextSize',1.0)}
   {rect(64,75,255,13,col('08060a',.6))}
   {txt(q('created by DethDatGamer AKA Jarron Person'),69,78,WH)}
-  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.13.1'),327,78,CY)}
+  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.13.2'),327,78,CY)}
   {s('TextSize',1.0)}
   (bind _show (* 5 {mod(tr('(/ '+P('Clock')+' 2.5)'),40)}))
   (for _i (range 5) {mini('(+ _show _i)',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'88.0',fr=MARCH(4))})
@@ -4326,7 +4347,7 @@ D['BP_PocketHUD']=f'''
       {bar('(+ _x 39.0)','(+ _y 15.0)',84,'_hf')}
       {rtxt(cat(st(pa('PHP','_i')),'"/"',st('_hpm')),'(+ _x 172.0)','(+ _y 14.0)')}
       {txt(sel(pa('Elem',pa('PSpecies','_i')),EL,'String'),'(+ _x 38.0)','(+ _y 23.0)',ecol(pa('Elem',pa('PSpecies','_i'))))}
-      {rect('(+ _x 92.0)','(+ _y 27.0)',80,2,INK)} {rect('(+ _x 92.0)','(+ _y 27.0)',f"(* 80.0 (/ {fl(pa('PXP','_i'))} {fl(need(pa('PLevel','_i')))}))",2,CY)})))
+      {rect('(+ _x 92.0)','(+ _y 27.0)',80,2,INK)} {rect('(+ _x 92.0)','(+ _y 27.0)',f"(* 80.0 {GRO(pa('PXP','_i'),pa('PLevel','_i'))})",2,CY)})))
 ; Lamps, echo pads and code locks
 (fn `DrawTrial`
   {ME}
@@ -4431,7 +4452,7 @@ D['BP_PocketHUD']=f'''
   {s('TextSize',2.0)} {txt('(`local.Nm`)',120,13,GO)} {s('TextSize',1.0)}
   {txt(name('_sp'),120,34)} {txt(sel('_el',EL,'String'),210,34,ecol('_el'))} {rtxt(cat('"Level "',st('_lv')),366,34)}
   {txt(q('Health'),120,48,SOFT)} {bar(166,50,130,f"(/ {fl('(`local.Hp`)')} {fl('_hm')})")} {rtxt(cat(st('(`local.Hp`)'),'" / "',st('_hm')),366,48)}
-  {txt(q('Growth'),120,60,SOFT)} {bar(166,62,130,f"({M}FClamp` (/ {fl('(`local.Xp`)')} {fl(need('_lv'))}) 0.0 1.0)",CY)} {rtxt(cat(st('(`local.Xp`)'),'" / "',st(need('_lv'))),366,60)}
+  {txt(q('Growth'),120,60,SOFT)} {bar(166,62,130,GRO('(`local.Xp`)','_lv'),CY)} {rtxt(ss('"MAX"',cat(st('(`local.Xp`)'),'" / "',st(need('_lv'))),'(>= _lv 100)'),366,60)}
   {txt(q('Attack'),120,72,SOFT)} {bar(166,74,190,f"({M}FClamp` (/ {fl(pa('Atk','_sp'))} 190.0) 0.05 1.0)",col('ff8a5a'))}
   {txt(q('Speed'),120,84,SOFT)} {bar(166,86,190,f"({M}FClamp` (/ {fl(pa('Spd','_sp'))} 14.0) 0.05 1.0)",CY)}
   {txt(sel('_el',VSN,'String'),120,97,WH,40)}
@@ -4584,6 +4605,123 @@ D['BP_PocketHUD']=f'''
     (else (for _i (range 3) {txt(f"({ST}GetSubstring` {P('Link')} (* 26 _i) 26)",206,"(+ 142.0 (* 11.0 "+fl('_i')+"))",SOFT)})))
   {txt(P('Msg'),206,178,GO,26)})
 ; Growing: light gathers, the outline flickers between old and new, then the new form steps out
+(fn `DrawFuse`
+  (locals (Old :type Integer) (New :type Integer) (Mix :type Integer) (T :type Float) (A :type Float) (K :type Float))
+  {ME}
+  (set `local.Old` {pa('GOld',0)}) (set `local.New` {pa('GNew',0)}) (set `local.Mix` {pa('GMix',0)}) (set `local.T` {P('GT')})
+  {rect(-400,-300,1200,900,col('08060a'))}
+  (bind _e1 {ecol(pa('Elem','(`local.Old`)'))}) (bind _e2 {ecol(pa('Elem',si('(`local.Mix`)','(`local.New`)','(>= (`local.Mix`) 0)')))})
+  (if (< (`local.T`) 5.2)
+    ; the two walk in from the sides, step on the heart stones, rise and turn to you
+    {CUTB(0)}
+    (set `local.A` {LT(0,2.2)}) (set `local.K` {LT(2.8,4.4)})
+    (bind _up (+ (* 16.0 (`local.K`)) (* (* 3.0 (`local.K`)) {sin('(* 3.0 (`local.T`))')})))
+    (for _i (range 4)
+      (bind _w (- 76.0 (* 16.0 {fl('_i')})))
+      {rect('(- 110.0 (* 0.5 _w))',-150,'_w',290,LC(col('000000',0),'_e1','(* 0.22 (`local.K`))'))}
+      {rect('(- 274.0 (* 0.5 _w))',-150,'_w',290,LC(col('000000',0),'_e2','(* 0.22 (`local.K`))'))})
+    (for _i (range 18)
+      (bind _q ({M}FMod` (+ (* 0.55 (`local.T`)) (* 0.173 {fl('_i')})) 1.0))
+      {rect(f"(+ (+ {sf(76.0,240.0,'(== '+mod('_i',2)+' 0)')} (* 7.4 {fl(div('_i',2))})) (* 3.0 {sin('(* 9.0 _q)')}))",'(- 138.0 (* 118.0 _q))',3,3,f"({M}LinearColorLerp` {col('000000',0)} ({M}SelectColor` _e1 _e2 (== {mod('_i',2)} 0)) (* (`local.K`) (- 1.0 _q)))")})
+    ; one shared beat runs between them
+    (bind _b {LT(3.4,5.0)})
+    (for _i (range 21)
+      (bind _s (/ {fl('_i')} 20.0))
+      (if (and (> _b 0.0) (<= ({M}Abs` (- _s 0.5)) (* 0.5 _b)))
+        {rect('(+ 146.0 (* 90.0 _s))',f"(+ 84.0 (* (* 13.0 {sin('(* 3.1416 _s)')}) {sin('(- (* 15.0 _s) (* 9.0 (`local.T`)))')}))",4,4,LC('_e1','_e2','_s'))}))
+    (bind _wf (select `int` {mod(tr('(* 7.0 (`local.T`))'),4)} :`0` 0 :`1` 1 :`2` 0 :`3` 2 :!type "Integer"))
+    (if (< (`local.T`) 2.8)
+      {BT('(`local.Old`)',1,si('_wf',0,'(< (`local.A`) 1.0)'),'(+ -90.0 (* 160.0 (`local.A`)))',66,80)}
+      (if (>= (`local.Mix`) 0) {BT('(`local.Mix`)',0,si('_wf',0,'(< (`local.A`) 1.0)'),'(- 394.0 (* 160.0 (`local.A`)))',66,80)}
+        (else (`self.HunterBig` (- 394.0 (* 160.0 (`local.A`))) 62.0 0 1.0)))
+      (else
+        {FR('(`local.Old`)',70,'(- 66.0 _up)',80,GLW('(+ 1.0 (* 0.6 (`local.K`)))'))}
+        (if (>= (`local.Mix`) 0) {FR('(`local.Mix`)',234,'(- 66.0 _up)',80,GLW('(+ 1.0 (* 0.6 (`local.K`)))'))}
+          (else (`self.HunterBig` 234.0 (- 62.0 _up) 0 1.0)))))
+    (else
+      ; they spin together in the light, faster and closer, until there is only one
+      (set `local.K` {LT(5.2,8.0)})
+      (bind _z {sf('(- 1.0 (* 0.66 (`local.K`)))',f"(+ 0.34 (* 0.10 {sin('(* 0.8 (- (`local.T`) 8.0))')}))",'(< (`local.T`) 8.0)')})
+      {spr('T_PocketCut',192-192*2.2,84-84*2.2,384*2.2,216*2.2,'(- 0.75 (* 0.25 _z))',"(- 0.175 (* 0.175 _z))",'(* 0.5 _z)','(* 0.45 _z)')}
+      (if (< (`local.T`) 8.0)
+        (bind _an (+ 3.1416 (+ (* 3.0 (`local.K`)) (* 20.0 (* (`local.K`) (`local.K`))))))
+        (bind _r (* 84.0 (- 1.0 (* (`local.K`) (`local.K`)))))
+        (bind _lt (+ 1.6 (* 13.0 (* (`local.K`) (* (`local.K`) (`local.K`))))))
+        (bind _cx (* _r ({M}Cos` _an))) (bind _cy (* (* 0.36 _r) {sin('_an')}))
+        (for _i (range 14)
+          (bind _ta (- _an (* 0.11 {fl('_i')})))
+          {rect(f"(+ 190.0 (* _r ({M}Cos` _ta)))",f"(+ 88.0 (* (* 0.36 _r) {sin('_ta')}))",5,5,LC('_e1',col('ffffff'),'(* 0.06 '+fl('_i')+')'))}
+          {rect(f"(- 190.0 (* _r ({M}Cos` _ta)))",f"(- 88.0 (* (* 0.36 _r) {sin('_ta')}))",5,5,LC('_e2',col('ffffff'),'(* 0.06 '+fl('_i')+')'))})
+        {FR('(`local.Old`)','(+ 152.0 _cx)','(+ 44.0 _cy)',80,GLW('_lt'))}
+        (if (>= (`local.Mix`) 0) {FR('(`local.Mix`)','(- 152.0 _cx)','(- 44.0 _cy)',80,GLW('_lt'))}
+          (else (`self.HunterBig` (- 152.0 _cx) (- 40.0 _cy) 0 1.0)))
+        (else
+          (bind _ec {ecol(pa('Elem','(`local.New`)'))})
+          (bind _o (- (`local.T`) 8.0))
+          (for _i (range 36)
+            (bind _ra (+ (* 0.1745 {fl('_i')}) (* 0.5 _o))) (bind _rr (+ 30.0 ({M}FMod` (+ (* 120.0 _o) (* 47.0 {fl('_i')})) 190.0)))
+            {rect(f"(+ 190.0 (* _rr ({M}Cos` _ra)))",f"(+ 84.0 (* (* 0.7 _rr) {sin('_ra')}))",4,4,f"({M}SelectColor` _ec {col('ffffff')} (!= {mod('_i',3)} 0))")})
+          (bind _pop (+ 120.0 (* (* 46.0 {mx(0.0,'(- 1.0 (* 2.0 _o))')}) {sin('(* 9.0 _o)')})))
+          {FR('(`local.New`)','(- 192.0 (* 0.5 _pop))',f"(- (- 144.0 _pop) (* 3.0 (+ 1.0 {sin('(* 2.4 _o)')})))",'_pop',GLW(f"(+ 1.0 (* 14.0 {mx(0.0,'(- 1.0 (* 1.5 _o))')}))"))}))))
+  {rect(-400,-300,1200,900,f"({M}MakeColor` 1.0 1.0 1.0 {c01(f'(- 1.0 (* 2.6 ({M}Abs` (- (`local.T`) 8.0))))')})")}
+  {rect(-400,-300,1200,900,f"({M}MakeColor` 1.0 1.0 1.0 {c01(f'(- 0.8 (* 4.0 ({M}Abs` (- (`local.T`) 5.2))))')})")}
+  {box(30,152,324,56)}
+  (bind _two {ss(name(f'({M}Max` 0 (`local.Mix`))'),'"You"','(>= (`local.Mix`) 0)')})
+  (if (< (`local.T`) 8.0)
+    {txt(ss(cat(ss(cat(name('(`local.Old`)'),'" and "','_two'),cat('"You and "',name('(`local.Old`)')),'(>= (`local.Mix`) 0)'),'" step onto the heart stones."'),ss('"Their hearts find the same beat..."','"Closer... brighter... two become one!"','(< (`local.T`) 5.2)'),'(< (`local.T`) 2.8)'),42,162,WH,50)}
+    {txt(q('^E skip'),42,191,SOFT)}
+    (else
+      {txt(cat(name('(`local.Old`)'),'" became "',name('(`local.New`)'),'"!"'),42,162,GO,50)}
+      (if (>= {pa('Spec','(`local.New`)')} 0) {txt(cat('"Special move: "',pa('MoveN',f"({M}Max` 0 {pa('Spec','(`local.New`)')})"),'"!"'),42,176,CY)})
+      {txt(q('^E continue'),42,191,SOFT)})))
+(fn `DrawHatch`
+  (locals (New :type Integer) (T :type Float) (Sh :type Float))
+  {ME}
+  (set `local.New` {pa('GNew',0)}) (set `local.T` {P('GT')})
+  {rect(-400,-300,1200,900,col('08060a'))}
+  ; the egg rocks in bursts, and harder each time
+  (set `local.Sh` (* {sin('(* 26.0 (`local.T`))')} {mx(0.0,sin('(* 3.4 (`local.T`))'))}))
+  (if (< (`local.T`) 2.6)
+    {CUTB(2)}
+    {EGG(0,'(+ 172.0 (* 1.6 (`local.Sh`)))',93,40)}
+    {spr('T_PocketCut',128,124,128,40,0,432/480,128/768,40/480)}
+    (`self.HunterBig` 246.0 62.0 0 1.0)
+    (elif (< (`local.T`) 4.8)
+      {spr('T_PocketCut',-192,-124,768,432,0,216/480,.5,216/480)}
+      {EGG(si(0,1,'(< (`local.T`) 3.7)'),'(+ 152.0 (* 3.5 (`local.Sh`)))',60,80)}
+      {spr('T_PocketCut',64,124,256,80,0,432/480,128/768,40/480)}
+      (for _i (range 8)
+        (bind _q (* 2.2 (- (`local.T`) 3.7)))
+        (if (and (> _q 0.0) (< _q 1.0)) {rect(f"(+ 190.0 (* (+ 30.0 (* 44.0 _q)) ({M}Cos` (* 0.785 {fl('_i')}))))",f"(+ 104.0 (* (+ 30.0 (* 34.0 _q)) {sin('(* 0.785 '+fl('_i')+')')}))",4,4,col('fff4c0'))}))
+    )
+    (elif (< (`local.T`) 6.6)
+      {CUTS()}
+      (bind _k {LT(4.8,6.6)})
+      (for _i (range 30)
+        (bind _ra (+ (* 0.2094 {fl('_i')}) (* 0.7 (`local.T`)))) (bind _rr (- 190.0 ({M}FMod` (+ (* 90.0 (`local.T`)) (* 41.0 {fl('_i')})) 150.0)))
+        {rect(f"(+ 190.0 (* _rr ({M}Cos` _ra)))",f"(+ 86.0 (* (* 0.7 _rr) {sin('_ra')}))",3,3,col('ffffff'))})
+      (bind _sz (+ 96.0 (* 10.0 _k)))
+      (`self.Sprite` "{R}Sprites/T_PocketDaycare.T_PocketDaycare" (+ (- 192.0 (* 0.5 _sz)) (* (+ 2.0 (* 5.0 _k)) {sin('(* 34.0 (`local.T`))')})) (- 146.0 (* 1.125 _sz)) _sz (* 1.125 _sz) {112/256} {4/64} {32/256} {36/64} {GLW('(+ 1.0 (* 6.0 (* _k (* _k _k))))')}))
+    (else
+      {CUTS()}
+      (bind _o (- (`local.T`) 6.6))
+      (for _i (range 36)
+        (bind _ra (+ (* 0.1745 {fl('_i')}) (* 0.4 _o))) (bind _rr (+ 34.0 ({M}FMod` (+ (* 110.0 _o) (* 47.0 {fl('_i')})) 190.0)))
+        {rect(f"(+ 190.0 (* _rr ({M}Cos` _ra)))",f"(+ 86.0 (* (* 0.7 _rr) {sin('_ra')}))",4,4,f"(select `int` {mod('_i',3)} :`0` {col('ffffff')} :`1` {col('ff8ab8')} :`2` {col('5cc8b8')} :!type \"LinearColor Structure\")")})
+      ; the baby pops up, and the two halves of the shell fall away
+      {FR('(`local.New`)',132,f"(- 24.0 (* (* 20.0 {mx(0.0,'(- 1.0 (* 0.45 _o))')}) ({M}Abs` {sin('(* 5.0 _o)')})))",120)}
+      (if (< _o 1.6)
+        {spr('T_PocketDaycare','(+ 144.0 (* 70.0 _o))','(+ (- 32.0 (* 150.0 _o)) (* 170.0 (* _o _o)))',96,54,112/256,4/64,32/256,18/64)}
+        {spr('T_PocketDaycare','(- 144.0 (* 14.0 _o))','(+ 92.0 (* 60.0 (* _o _o)))',96,54,112/256,22/64,32/256,18/64)})))
+  {rect(-400,-300,1200,900,f"({M}MakeColor` 1.0 1.0 1.0 {c01(f'(- 1.0 (* 2.6 ({M}Abs` (- (`local.T`) 6.6))))')})")}
+  {box(30,152,324,56)}
+  (if (< (`local.T`) 6.6)
+    {txt(ss('"Your egg is warm. Something is moving inside..."',ss('"Tap... tap... CRACK!"','"Here it comes!"','(< (`local.T`) 4.8)'),'(< (`local.T`) 2.6)'),42,162,WH,50)}
+    {txt(q('^E skip'),42,191,SOFT)}
+    (else
+      {txt(cat(name('(`local.New`)'),'" hatched from the egg!"'),42,162,GO,50)}
+      (if (== {pa('GMix',0)} -10) {txt(q('Your team is full, so it waits in the meadow.'),42,176,CY)})
+      {txt(q('^E continue'),42,191,SOFT)})))
 (fn `DrawGrow`
   (locals (Sp :type Integer) (Old :type Integer) (New :type Integer) (Mix :type Integer) (T :type Float) (K :type Float))
   {ME}
@@ -4598,12 +4736,12 @@ D['BP_PocketHUD']=f'''
     ; A partner, or the hunter's own light, slides in and joins
     (if (and (< (`local.T`) 1.2) (and (!= (`local.Mix`) -1) (> (`local.Mix`) -9)))
       (bind _dx (* 86.0 (- 1.0 (/ (`local.T`) 1.2))))
-      (if (>= (`local.Mix`) 0) {spr('T_PocketBattlers','(+ 152.0 _dx)',44,80,80,f"(/ {fl(mod('(`local.Mix`)',5))} 5.0)",f"(/ {fl(div('(`local.Mix`)',5))} 52.0)",1/30,1/52)}
+      (if (>= (`local.Mix`) 0) {spr('T_PocketFront','(+ 152.0 _dx)',44,80,80,f"(/ {fl(mod('(`local.Mix`)',16))} 16.0)",f"(/ {fl(div('(`local.Mix`)',16))} 17.0)",1/16,1/17)}
         (else (`self.HunterBig` (+ 152.0 _dx) 44.0 0 1.0))))
     (bind _lit {sf(f"(+ 1.0 (* 14.0 {mx(0.0,'(- 1.0 (* 1.4 (- (`local.T`) 3.0)))')}))",'(+ 1.0 (* 14.0 (* (`local.K`) (`local.K`))))','(>= (`local.T`) 3.0)')})
     (if (and (<= (`local.Mix`) -9) (< (`local.T`) 3.0))
       {spr('T_PocketDaycare',f"(+ 156.0 (* (* 1.3 (`local.T`)) {sin('(* 22.0 (`local.T`))')}))",40,72,81,f"(/ (+ 48.0 (* 32.0 {fl(f'({M}Clamp` '+tr('(`local.T`)')+' 0 2)')})) 256.0)",4/64,32/256,36/64)}
-      (else {spr('T_PocketBattlers',sf(132.0,'(- 152.0 (* 0.0 (`local.K`)))','(>= (`local.T`) 3.0)'),sf(24.0,44.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),f"(/ {fl(mod('(`local.Sp`)',5))} 5.0)",f"(/ {fl(div('(`local.Sp`)',5))} 52.0)",1/30,1/52,f"({M}MakeColor` _lit _lit _lit 1.0)")}))
+      (else {spr('T_PocketFront',sf(132.0,'(- 152.0 (* 0.0 (`local.K`)))','(>= (`local.T`) 3.0)'),sf(24.0,44.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),f"(/ {fl(mod('(`local.Sp`)',16))} 16.0)",f"(/ {fl(div('(`local.Sp`)',16))} 17.0)",1/16,1/17,f"({M}MakeColor` _lit _lit _lit 1.0)")}))
     {box(30,152,324,56)}
     (if (< (`local.T`) 3.0) {txt(ss('"Your egg is moving! Something wants to come out..."',cat('"What is this? "',name('(`local.Old`)'),ss('" and "','" is growing!"','(>= (`local.Mix`) 0)'),ss(cat(name(f"({M}Max` 0 (`local.Mix`))"),'" are becoming one!"'),'""','(>= (`local.Mix`) 0)')),'(<= (`local.Mix`) -9)'),42,166,WH,50)}
       (else {txt(ss(cat(name('(`local.New`)'),'" hatched from the egg!"'),cat(name('(`local.Old`)'),'" became "',name('(`local.New`)'),'"!"'),'(<= (`local.Mix`) -9)'),42,162,GO,50)}
