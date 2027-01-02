@@ -761,6 +761,7 @@ D['BP_PocketPawn']=f'''
   (if (< {ag('TGrab','Finger')} 0)
     (if (and (< ({M}Abs` (- _u 24.0)) 21.0) (< ({M}Abs` (- _w 22.0)) 21.0)) (if (or (or (== {v('Mode')} 1) (== {v('Mode')} 9)) (and (== {v('Mode')} 4) (== {v('Sub')} 3))) {aset('TGrab','Finger',8)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) 21.0) (< ({M}Abs` (- _w 22.0)) 21.0)) {aset('TGrab','Finger',6)})
+    (elif (and (and {v('Phone')} (and (== {v('Mode')} 2) (and (>= {v('Phase')} 1) (<= {v('Phase')} 2)))) (and (< ({M}Abs` (- _u (* 0.5 {v('TW')}))) 21.0) (< ({M}Abs` (- _w 22.0)) 21.0))) {aset('TGrab','Finger',8)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) (+ 2.5 (* 0.5 {v('TBig')}))) (< ({M}Abs` (- _w (- {v('TH')} (+ {v('TMid')} (+ 2.5 (* 0.5 {v('TBig')})))))) (+ 2.5 (* 0.5 {v('TBig')})))) {aset('TGrab','Finger',4)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) (+ 2.5 (* 0.5 {v('TBig')}))) (< ({M}Abs` (- _w (- {v('TH')} (- {v('TMid')} (+ 2.5 (* 0.5 {v('TBig')})))))) (+ 2.5 (* 0.5 {v('TBig')})))) {aset('TGrab','Finger',5)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} {sf(f"(+ 27.0 {v('TBig')})",f"(+ 4.0 (* 0.5 {v('TBig')}))",v('Phone'))}))) 22.0) (< ({M}Abs` (- _w (- {v('TH')} (+ {v('TMid')} {sf(f"(+ 2.5 (* 0.5 {v('TBig')}))",f"(+ 27.5 {v('TBig')})",v('Phone'))})))) 22.0)) (if (or (== {v('Mode')} 1) (== {v('Mode')} 20)) {aset('TGrab','Finger',7)}))
@@ -1185,7 +1186,7 @@ D['BP_PocketPawn']=f'''
   (params (AtX :type Float) (AtY :type Float))
   (switch `int` {v('Phase')}
     (:`0` {s('TapN',-1)})
-    (:`1` (if {tpin(200,378,174,206)} {tprow(f"(+ (* 3 {tpcell('AtY',174,16)}) ({M}Min` 2 {tpcell('AtX',200,58)}))")}))
+    (:`1` (if {tpin(4,152,40,64)} {s('MvOff',f"(- 1 {v('MvOff')})")} {snd('S_Hit',.4,1.5)} (elif {tpin(200,378,174,206)} {tprow(f"(+ (* 3 {tpcell('AtY',174,16)}) ({M}Min` 2 {tpcell('AtX',200,58)}))")})))
     (:`2` (if {tpin(4,152,40,64)} {s('MvOff',f"(- 1 {v('MvOff')})")} {snd('S_Hit',.4,1.5)} (elif {tpin(12,282,175,208)} {tprow(f"(+ (* 3 {tpcell('AtY',175,11)}) {tpcell('AtX',12,90)})")})))
     (:`3` {s('TapN',-1)})
     (:`4` (if {tpin(10,374,24,204)}
@@ -2558,6 +2559,7 @@ D['BP_PocketPawn']=f'''
           (`self.NextEvent`)
           (else (`self.EndPhase`)))))
     (:`1`
+      (if {v('RideKey')} {s('MvOff',f"(- 1 {v('MvOff')})")} {s('Ok','false')} {snd('S_Hit',.4,1.5)})
       (if {v('MenuKey')} {s('Note',v('FoeS'))} {s('NoteO',1)} {s('Phase',9)} {snd('S_Hit',.4,1.3)})
       (if (or (!= {v('NavX')} 0) (!= {v('NavY')} 0)) {s('Msg','""')})
       {s('Cursor',f"(+ (* 3 {div(v('Cursor'),3)}) {mod('(+ (+ '+mod(v('Cursor'),3)+' '+v('NavX')+') 3)',3)})")}
@@ -4280,7 +4282,7 @@ D['BP_PocketHUD']=f'''
   {s('TextSize',1.0)}
   {rect(64,75,255,13,col('08060a',.6))}
   {txt(q('created by DethDatGamer AKA Jarron Person'),69,78,WH)}
-  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.13.0'),327,78,CY)}
+  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.13.1'),327,78,CY)}
   {s('TextSize',1.0)}
   (bind _show (* 5 {mod(tr('(/ '+P('Clock')+' 2.5)'),40)}))
   (for _i (range 5) {mini('(+ _show _i)',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'88.0',fr=MARCH(4))})
@@ -4404,7 +4406,8 @@ D['BP_PocketHUD']=f'''
   (`self.PadButton` (- (- {v('VW')} (+ 4.0 (* 0.5 {P('TBig')}))) (* 0.5 {P('TBig')})) (- (- {v('VH')} (- {P('TMid')} (+ 2.5 (* 0.5 {P('TBig')})))) (* 0.5 {P('TBig')})) {P('TBig')} "X" 6.0 (> {pa('Btn',5)} 0))
   (`self.PadButton` (- (- {v('VW')} (+ 4.0 (* 0.5 {P('TBig')}))) (* 0.5 36.0)) (- 22.0 (* 0.5 36.0)) 36.0 "TAB" 18.0 (> {pa('Btn',6)} 0))
   (if (or (== {P('Mode')} 1) (== {P('Mode')} 20)) (`self.PadButton` (- (- {v('VW')} {sf(f"(+ 27.0 {P('TBig')})",f"(+ 4.0 (* 0.5 {P('TBig')}))",P('Phone'))}) 19.0) (- (- {v('VH')} (+ {P('TMid')} {sf(f"(+ 2.5 (* 0.5 {P('TBig')}))",f"(+ 27.5 {P('TBig')})",P('Phone'))})) 19.0) 38.0 "RUN" 18.0 {P('RunLock')}))
-  (if (or (or (== {P('Mode')} 1) (== {P('Mode')} 9)) (and (== {P('Mode')} 4) (== {P('Sub')} 3))) (`self.PadButton` (- 24.0 (* 0.5 36.0)) (- 22.0 (* 0.5 36.0)) 36.0 "R" 6.0 (> {pa('Btn',8)} 0))))
+  (if (or (or (== {P('Mode')} 1) (== {P('Mode')} 9)) (and (== {P('Mode')} 4) (== {P('Sub')} 3))) (`self.PadButton` (- 24.0 (* 0.5 36.0)) (- 22.0 (* 0.5 36.0)) 36.0 "R" 6.0 (> {pa('Btn',8)} 0)))
+  (if (and {P('Phone')} (and (== {P('Mode')} 2) (and (>= {P('Phase')} 1) (<= {P('Phase')} 2)))) (`self.PadButton` (- (* 0.5 {v('VW')}) 18.0) 4.0 36.0 "R" 6.0 (> {pa('Btn',8)} 0))))
 (fn `PadButton`
   (params (X :type Float) (Y :type Float) (D :type Float) (Label :type String) (Wide :type Float) (Down :type Boolean))
   {rect('(+ X 2.0)','Y','(- D 4.0)','D',col('08060a',.26))} {rect('X','(+ Y 2.0)',2,'(- D 4.0)',col('08060a',.26))} {rect('(- (+ X D) 2.0)','(+ Y 2.0)',2,'(- D 4.0)',col('08060a',.26))}
@@ -5328,6 +5331,8 @@ D['BP_PocketHUD']=f'''
     {txt(q('HP'),242,153,SOFT)} {meter(260,154,62,'_of')}
     {rtxt(cat(st(f"({M}Round` {P('ShownOwn')})"),'"/"',st('_om')),368,153)})
   {box(6,170,372,42)}
+  (if (and (>= {P('Phase')} 1) (<= {P('Phase')} 2))
+      {box(6,44,142,18)} {txt(ss('"^R Last attack: on"','"^R Last attack: off"',f"(== {P('MvOff')} 0)"),15,49,f"({M}SelectColor` {CY} {SOFT} (== {P('MvOff')} 0))")})
   (switch `int` {P('Phase')}
     (:`0` {txt(P('Line'),18,midy(P('Line'),57),WH,57,tr(f"(* 45.0 {P('QT')})"))})
     (:`1`
@@ -5335,7 +5340,6 @@ D['BP_PocketHUD']=f'''
         (else {txt(ss('"What will you and"','"What will"',HUMP),18,177)} {txt(cat(P('OwnN'),'" do?"'),18,188)} {txt(q('^T: field notes'),18,199,SOFT)}))
       {menu(P('Cursor'))})
     (:`2`
-      {box(6,44,142,18)} {txt(ss('"^R Last attack: on"','"^R Last attack: off"',f"(== {P('MvOff')} 0)"),15,49,f"({M}SelectColor` {CY} {SOFT} (== {P('MvOff')} 0))")}
       (bind _kn {nk(P('OwnL'))})
       (for _i (range 9) (`self.Text` {ss(move(P('OwnS'),'_i'),cat('"Lv "',st(sel('_i',SKL))),'(< _i _kn)')} (+ 24.0 (* 90.0 {fl(mod('_i',3))})) (+ 177.0 (* 11.0 {fl(div('_i',3))})) ({M}SelectColor` {GO} ({M}SelectColor` {WH} {DIM} (< _i _kn)) (== _i {P('Cursor')})) 99 999))
       {ptr(f"(+ 12.0 (* 90.0 {fl(mod(P('Cursor'),3))}))",f"(+ 177.0 (* 11.0 {fl(div(P('Cursor'),3))}))")}
