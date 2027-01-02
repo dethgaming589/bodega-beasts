@@ -462,8 +462,12 @@
   (params (AtX :type Float) (AtY :type Float))
   (switch `int` (`self.Mode`)
     (:`0`
-      (if (> (`self.SlotStep`) 0) (if (and (and (>= AtX 62.0) (< AtX 322.0)) (and (>= AtY 110.0) (< AtY 194.0))) (`self.TapRow` (`KismetMathLibrary.FFloor` (/ (- AtY 110.0) 28.0)) (> (`self.SlotStep`) 1)))
-        (elif (and (and (>= AtX 122.0) (< AtX 262.0)) (and (>= AtY 131.0) (< AtY 176.0))) (if (< (`KismetMathLibrary.FFloor` (/ (- AtY 131.0) 15.0)) (`KismetMathLibrary.SelectInt` 3 2 (`self.HasSave`))) (`self.TapRow` (`KismetMathLibrary.FFloor` (/ (- AtY 131.0) 15.0)) false)))))
+      (if (> (`self.SlotStep`) 0) (if (and (and (>= AtX 62.0) (< AtX 322.0)) (and (>= AtY 110.0) (< AtY 194.0)))
+          (if (and (and (== (`self.SlotStep`) 3) (`self.Confirming`)) (== (`KismetMathLibrary.FFloor` (/ (- AtY 110.0) 28.0)) (`self.Cursor`)))
+            (bind _ta (`KismetMathLibrary.SelectInt` 0 1 (< AtX 196.0)))
+            (if (== _ta (`self.Arm`)) (set `self.Ok` true) (else (set `self.Arm` _ta) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.3 1.4)))
+            (else (`self.TapRow` (`KismetMathLibrary.FFloor` (/ (- AtY 110.0) 28.0)) (> (`self.SlotStep`) 1)))))
+        (elif (and (and (>= AtX 122.0) (< AtX 262.0)) (and (>= AtY 127.0) (< AtY 187.0))) (if (< (`KismetMathLibrary.FFloor` (/ (- AtY 127.0) 15.0)) (`KismetMathLibrary.SelectInt` 4 2 (`self.HasSave`))) (`self.TapRow` (`KismetMathLibrary.FFloor` (/ (- AtY 127.0) 15.0)) false)))))
     (:`1` (set `self.TapN` -1))
     (:`2` (`self.TapFight` AtX AtY))
     (:`3` (set `self.TapN` -1))
@@ -749,32 +753,53 @@
   (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Scratch.FX_Scratch" 0.4 1.3)
   (`self.PlayMusic` 1)
   (`self.DriveTo`))
+
+(fn `UsedRow`
+  (if (<= (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (`self.Cursor`)) 0) (for _i (range 3) (if (> (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (- 2 _i)) 0) (set `self.Cursor` (- 2 _i))))))
+
+(fn `RemoveSlot`
+  (params (Which :type Integer))
+  (bind _gone (`GameplayStatics.DeleteGameInSlot` (select `int` Which :`0` "WildsparkPocket" :`1` "WildsparkPocket2" :`2` "WildsparkPocket3" :!type "String") 0))
+  (set `self.Confirming` false) (set `self.Arm` 0) (`self.ReadSlots`)
+  (if _gone (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Scratch.FX_Scratch" 0.5 0.7) (set `self.Msg` (`KismetStringLibrary.Concat_StrStr` "Slot " (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Conv_IntToString` (+ Which 1)) " is empty now."))) (`self.UsedRow`)
+    (if (not (`self.HasSave`)) (set `self.SlotStep` 0) (set `self.Cursor` 0))
+    (else (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Nope.FX_Nope" 0.6 1.0) (set `self.Msg` "That game could not be removed."))))
 (fn `TickTitle`
   (if (> (`self.SlotStep`) 0) (`self.TickSlots`)
   (else
-  (bind _n (`KismetMathLibrary.SelectInt` 3 2 (`self.HasSave`)))
+  (bind _n (`KismetMathLibrary.SelectInt` 4 2 (`self.HasSave`)))
   (if (!= (`self.NavY`) 0) (set `self.Cursor` (`KismetMathLibrary.Percent_IntInt` (+ (+ (`self.Cursor`) (`self.NavY`)) _n) _n)))
   (if (`self.Ok`)
     (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.6 1.0)
-    (switch `int` (+ (`self.Cursor`) (`KismetMathLibrary.SelectInt` 0 1 (`self.HasSave`)))
+    (switch `int` (`KismetMathLibrary.SelectInt` (`self.Cursor`) (+ 1 (* 2 (`self.Cursor`))) (`self.HasSave`))
 
       (:`0` (`self.ReadSlots`)
-        (if (> (+ (`KismetArrayLibrary.Array_Get` (`self.SlotU`) 0) (+ (`KismetArrayLibrary.Array_Get` (`self.SlotU`) 1) (`KismetArrayLibrary.Array_Get` (`self.SlotU`) 2))) 1) (set `self.SlotStep` 1) (set `self.Msg` "") (set `self.Cursor` (`self.SaveN`))
-          (else (`self.EnterGame`))))
+        (if (> (+ (`KismetArrayLibrary.Array_Get` (`self.SlotU`) 0) (+ (`KismetArrayLibrary.Array_Get` (`self.SlotU`) 1) (`KismetArrayLibrary.Array_Get` (`self.SlotU`) 2))) 1) (set `self.SlotStep` 1) (set `self.Msg` "") (set `self.Cursor` (`self.SaveN`)) (`self.UsedRow`)
+          (elif (> (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (`self.SaveN`)) 0) (`self.EnterGame`)
+(else (set `self.Cursor` (`self.SaveN`)) (`self.UsedRow`) (if (> (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (`self.Cursor`)) 0) (`self.OpenSlot` (`self.Cursor`)))))))
       (:`1` (`self.ReadSlots`) (set `self.SlotStep` 2) (set `self.Confirming` false) (set `self.Msg` "") (set `self.Cursor` 0)
         (for _i (range 3) (if (<= (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (- 2 _i)) 0) (set `self.Cursor` (- 2 _i)))))
-      (:`2` (`KismetSystemLibrary.QuitGame` (`GameplayStatics.GetPlayerController` 0) "Quit" false)))))))
+      (:`2` (`self.ReadSlots`) (set `self.SlotStep` 3) (set `self.Confirming` false) (set `self.Arm` 0) (set `self.Msg` "") (set `self.Cursor` (`self.SaveN`)) (`self.UsedRow`))
+      (:`3` (`KismetSystemLibrary.QuitGame` (`GameplayStatics.GetPlayerController` 0) "Quit" false)))))))
 
 (fn `TickSlots`
+  (if (and (== (`self.SlotStep`) 3) (`self.Confirming`))
+    (if (or (!= (`self.NavX`) 0) (!= (`self.NavY`) 0)) (set `self.Arm` (- 1 (`self.Arm`))) (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.3 1.4))
+    (if (`self.Ok`) (if (== (`self.Arm`) 1) (`self.RemoveSlot` (`self.Cursor`)) (else (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.6 1.0) (set `self.Confirming` false)))
+      (elif (or (`self.Back`) (`self.MenuKey`)) (set `self.Confirming` false) (set `self.Arm` 0)))
+  (else
   (if (!= (`self.NavY`) 0) (set `self.Confirming` false) (set `self.Msg` "") (set `self.Cursor` (`KismetMathLibrary.Percent_IntInt` (+ (+ (`self.Cursor`) (`self.NavY`)) 3) 3)))
   (if (`self.Ok`)
     (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Tick.FX_Tick" 0.6 1.0)
     (if (== (`self.SlotStep`) 1)
       (if (> (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (`self.Cursor`)) 0) (`self.OpenSlot` (`self.Cursor`))
         (else (set `self.Msg` "No game here yet.") (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Nope.FX_Nope" 0.6 1.0)))
-      (elif (and (> (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (`self.Cursor`)) 0) (not (`self.Confirming`))) (set `self.Confirming` true)
-(else (set `self.SaveN` (`self.Cursor`)) (set `self.SlotStep` 0) (`self.KeepSlot`) (`self.NewGame`))))
-    (elif (or (`self.Back`) (`self.MenuKey`)) (set `self.SlotStep` 0) (set `self.Confirming` false) (set `self.Msg` "") (set `self.Cursor` (`KismetMathLibrary.SelectInt` (`KismetMathLibrary.SelectInt` 0 1 (== (`self.SlotStep`) 1)) 0 (`self.HasSave`))))))
+      (elif (== (`self.SlotStep`) 3)
+        (if (> (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (`self.Cursor`)) 0) (set `self.Confirming` true) (set `self.Arm` 0) (set `self.Msg` "")
+          (else (set `self.Msg` "No game here.") (`GameplayStatics.PlaySound2D` "/Game/WildsparkPocket/Audio/FX_Nope.FX_Nope" 0.6 1.0)))
+(elif (and (> (`KismetArrayLibrary.Array_Get` (`self.SlotU`) (`self.Cursor`)) 0) (not (`self.Confirming`))) (set `self.Confirming` true)
+(else (set `self.SaveN` (`self.Cursor`)) (set `self.SlotStep` 0) (`self.KeepSlot`) (`self.NewGame`)))))
+    (elif (or (`self.Back`) (`self.MenuKey`)) (set `self.Cursor` (`KismetMathLibrary.SelectInt` (`KismetMathLibrary.SelectInt` (`KismetMathLibrary.SelectInt` 0 2 (== (`self.SlotStep`) 1)) 1 (!= (`self.SlotStep`) 2)) 0 (`self.HasSave`))) (set `self.SlotStep` 0) (set `self.Confirming` false) (set `self.Msg` ""))))))
 
 (fn `ReadSlots`
   (`KismetArrayLibrary.Array_Resize` (`self.SlotU`) 3) (`KismetArrayLibrary.Array_Resize` (`self.SlotP`) 3) (`KismetArrayLibrary.Array_Resize` (`self.SlotT`) 3) (`KismetArrayLibrary.Array_Resize` (`self.SlotX`) 3)

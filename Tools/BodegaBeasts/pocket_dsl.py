@@ -1056,8 +1056,12 @@ D['BP_PocketPawn']=f'''
   (params (AtX :type Float) (AtY :type Float))
   (switch `int` {v('Mode')}
     (:`0`
-      (if (> {v('SlotStep')} 0) (if {tpin(62,322,110,194)} {tprow(tpcell('AtY',110,28),"(> (`self.SlotStep`) 1)")})
-        (elif {tpin(122,262,131,176)} (if (< {tpcell('AtY',131,15)} {si(3,2,v('HasSave'))}) {tprow(tpcell('AtY',131,15))}))))
+      (if (> {v('SlotStep')} 0) (if {tpin(62,322,110,194)}
+          (if (and (and (== {v('SlotStep')} 3) {v('Confirming')}) (== {tpcell('AtY',110,28)} {v('Cursor')}))
+            (bind _ta {si(0,1,'(< AtX 196.0)')})
+            (if (== _ta {v('Arm')}) {s('Ok','true')} (else {s('Arm','_ta')} {snd('S_Hit',.3,1.4)}))
+            (else {tprow(tpcell('AtY',110,28),"(> (`self.SlotStep`) 1)")})))
+        (elif {tpin(122,262,127,187)} (if (< {tpcell('AtY',127,15)} {si(4,2,v('HasSave'))}) {tprow(tpcell('AtY',127,15))}))))
     (:`1` {s('TapN',-1)})
     (:`2` (`self.TapFight` AtX AtY))
     (:`3` {s('TapN',-1)})
@@ -1340,33 +1344,54 @@ D['BP_PocketPawn']=f'''
   {snd('S_Throw',.4,1.3)}
   (`self.PlayMusic` 1)
   (`self.DriveTo`))
+; Puts the cursor on a slot that has a game, if the one it is on is empty
+(fn `UsedRow`
+  (if (<= {ag('SlotU',v('Cursor'))} 0) (for _i (range 3) (if (> {ag('SlotU','(- 2 _i)')} 0) {s('Cursor','(- 2 _i)')}))))
+; Deletes the game in a slot for good
+(fn `RemoveSlot`
+  (params (Which :type Integer))
+  (bind _gone (`GameplayStatics.DeleteGameInSlot` {slotf('Which')} 0))
+  {s('Confirming','false')} {s('Arm',0)} (`self.ReadSlots`)
+  (if _gone {snd('S_Throw',.5,.7)} {s('Msg',cat('"Slot "',st('(+ Which 1)'),'" is empty now."'))} (`self.UsedRow`)
+    (if (not {v('HasSave')}) {s('SlotStep',0)} {s('Cursor',0)})
+    (else {snd('S_Empty',.6)} {s('Msg','"That game could not be removed."')})))
 (fn `TickTitle`
   (if (> {v('SlotStep')} 0) (`self.TickSlots`)
   (else
-  (bind _n {si(3,2,v('HasSave'))})
+  (bind _n {si(4,2,v('HasSave'))})
   (if (!= {v('NavY')} 0) {wrap('Cursor','_n')})
   (if {v('Ok')}
     {snd('S_Hit')}
-    (switch `int` (+ {v('Cursor')} {si(0,1,v('HasSave'))})
+    (switch `int` {si(v('Cursor'),'(+ 1 (* 2 '+v('Cursor')+'))',v('HasSave'))}
       ; With a single game there is nothing to choose
       (:`0` (`self.ReadSlots`)
-        (if (> (+ {ag('SlotU',0)} (+ {ag('SlotU',1)} {ag('SlotU',2)})) 1) {s('SlotStep',1)} {s('Msg','""')} {s('Cursor',v('SaveN'))}
-          (else (`self.EnterGame`))))
+        (if (> (+ {ag('SlotU',0)} (+ {ag('SlotU',1)} {ag('SlotU',2)})) 1) {s('SlotStep',1)} {s('Msg','""')} {s('Cursor',v('SaveN'))} (`self.UsedRow`)
+          (elif (> {ag('SlotU',v('SaveN'))} 0) (`self.EnterGame`))
+          (else {s('Cursor',v('SaveN'))} (`self.UsedRow`) (if (> {ag('SlotU',v('Cursor'))} 0) (`self.OpenSlot` {v('Cursor')})))))
       (:`1` (`self.ReadSlots`) {s('SlotStep',2)} {s('Confirming','false')} {s('Msg','""')} {s('Cursor',0)}
         (for _i (range 3) (if (<= {ag('SlotU','(- 2 _i)')} 0) {s('Cursor','(- 2 _i)')})))
-      (:`2` (`KismetSystemLibrary.QuitGame` (`GameplayStatics.GetPlayerController` 0) "Quit" false)))))))
+      (:`2` (`self.ReadSlots`) {s('SlotStep',3)} {s('Confirming','false')} {s('Arm',0)} {s('Msg','""')} {s('Cursor',v('SaveN'))} (`self.UsedRow`))
+      (:`3` (`KismetSystemLibrary.QuitGame` (`GameplayStatics.GetPlayerController` 0) "Quit" false)))))))
 ; Pick a slot: step 1 opens a game, step 2 starts a new one
 (fn `TickSlots`
+  (if (and (== {v('SlotStep')} 3) {v('Confirming')})
+    (if (or (!= {v('NavX')} 0) (!= {v('NavY')} 0)) {s('Arm',f"(- 1 {v('Arm')})")} {snd('S_Hit',.3,1.4)})
+    (if {v('Ok')} (if (== {v('Arm')} 1) (`self.RemoveSlot` {v('Cursor')}) (else {snd('S_Hit')} {s('Confirming','false')}))
+      (elif (or {v('Back')} {v('MenuKey')}) {s('Confirming','false')} {s('Arm',0)}))
+  (else
   (if (!= {v('NavY')} 0) {s('Confirming','false')} {s('Msg','""')} {wrap('Cursor',3)})
   (if {v('Ok')}
     {snd('S_Hit')}
     (if (== {v('SlotStep')} 1)
       (if (> {ag('SlotU',v('Cursor'))} 0) (`self.OpenSlot` {v('Cursor')})
         (else {s('Msg','"No game here yet."')} {snd('S_Empty',.6)}))
+      (elif (== {v('SlotStep')} 3)
+        (if (> {ag('SlotU',v('Cursor'))} 0) {s('Confirming','true')} {s('Arm',0)} {s('Msg','""')}
+          (else {s('Msg','"No game here."')} {snd('S_Empty',.6)})))
       (elif (and (> {ag('SlotU',v('Cursor'))} 0) (not {v('Confirming')})) {s('Confirming','true')})
       (else {s('SaveN',v('Cursor'))} {s('SlotStep',0)} (`self.KeepSlot`) (`self.NewGame`)))
-    (elif (or {v('Back')} {v('MenuKey')}) {s('SlotStep',0)} {s('Confirming','false')} {s('Msg','""')} {s('Cursor',si(si(0,1,f"(== {v('SlotStep')} 1)"),0,v('HasSave')))})))
-; Look into each slot for the title screen: 0 empty, 1 a game, and a line about it
+    (elif (or {v('Back')} {v('MenuKey')}) {s('Cursor',si(si(si(0,2,f"(== {v('SlotStep')} 1)"),1,f"(!= {v('SlotStep')} 2)"),0,v('HasSave')))} {s('SlotStep',0)} {s('Confirming','false')} {s('Msg','""')})))))
+
 (fn `ReadSlots`
   ({AR}Array_Resize` {v('SlotU')} 3) ({AR}Array_Resize` {v('SlotP')} 3) ({AR}Array_Resize` {v('SlotT')} 3) ({AR}Array_Resize` {v('SlotX')} 3)
   {s('HasSave','false')}
@@ -4167,20 +4192,23 @@ D['BP_PocketHUD']=f'''
   (for _i (range 5) {mini('(+ _show _i)',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'88.0',fr=MARCH(4))})
   (if (> {P('SlotStep')} 0)
     {box(62,92,260,118)}
-    {txt(ss('"CONTINUE WHICH GAME?"','"NEW GAME: PICK A SLOT"',f"(== {P('SlotStep')} 1)"),74,99,CY)}
+    {txt(ss('"CONTINUE WHICH GAME?"',ss('"REMOVE WHICH GAME?"','"NEW GAME: PICK A SLOT"',f"(== {P('SlotStep')} 3)"),f"(== {P('SlotStep')} 1)"),74,99,CY)}
     (for _i (range 3)
       (bind _sy (+ 110.0 (* 28.0 {fl('_i')}))) (bind _on (== _i {P('Cursor')})) (bind _us (> {pa('SlotU','_i')} 0))
       {rect(68,'_sy',248,26,ROW)} (if _on {rect(68,'_sy',248,26,SEL)}) (if (and _us (== _i {P('SaveN')})) {rect(68,'_sy',3,26,GO)})
       (if _us {mini(pa('SlotP','_i'),0,74,'(- _sy 3.0)')})
-      {txt(cat(st('(+ _i 1)'),'"  "',ss('"Press ^E to erase this game"',pa('SlotT','_i'),f"(and _on {P('Confirming')})")),110,'(+ _sy 5.0)',f"({M}SelectColor` {GO} {WH} _on)")}
-      {txt(pa('SlotX','_i'),128,'(+ _sy 15.0)',SOFT)})
+      {txt(cat(st('(+ _i 1)'),'"  "',ss(ss(cat('"Remove "',pa('SlotT','_i'),'" for good?"'),'"Press ^E to erase this game"',f"(== {P('SlotStep')} 3)"),pa('SlotT','_i'),f"(and _on {P('Confirming')})")),110,'(+ _sy 5.0)',f"({M}SelectColor` {GO} {WH} _on)")}
+      (if (and (and _on {P('Confirming')}) (== {P('SlotStep')} 3))
+        {txt(q('Keep it'),140,'(+ _sy 15.0)',f"({M}SelectColor` {GO} {WH} (== {P('Arm')} 0))")} {txt(q('Remove'),216,'(+ _sy 15.0)',f"({M}SelectColor` ({M}MakeColor` 1.0 0.16 0.2 1.0) {WH} (== {P('Arm')} 1))")}
+        {ptr(sf(128.0,204.0,f"(== {P('Arm')} 0)"),'(+ _sy 15.0)')}
+        (else {txt(pa('SlotX','_i'),128,'(+ _sy 15.0)',SOFT)})))
     {txt(ss('"^E choose   ^X back"',P('Msg'),f"(== {P('Msg')} \"\")"),74,196,SOFT)}
   (else
-  {box(122,126,140,58)}
-  (bind _row {si(0,1,P('HasSave'))})
-  (for _j (range {si(3,2,P('HasSave'))})
-    (`self.Text` {sel('(+ _j _row)',['Continue','New game','Quit'],'String')} 148.0 (+ 134.0 (* 15.0 {fl('_j')})) ({M}SelectColor` {GO} {WH} (== _j {P('Cursor')})) 18 999))
-  {ptr(133,f"(+ 134.0 (* 15.0 {fl(P('Cursor'))}))")}
+  (`self.Panel` 122.0 122.0 140.0 {sf(70.0,40.0,P('HasSave'))})
+  
+  (for _j (range {si(4,2,P('HasSave'))})
+    (`self.Text` {sel(si('_j','(+ 1 (* 2 _j))',P('HasSave')),['Continue','New game','Remove saves','Quit'],'String')} 148.0 (+ 130.0 (* 15.0 {fl('_j')})) ({M}SelectColor` {GO} {WH} (== _j {P('Cursor')})) 18 999))
+  {ptr(133,f"(+ 130.0 (* 15.0 {fl(P('Cursor'))}))")}
   {txt(q('^M move   ^S run   ^E select   ^X back   ^T menu'),36,198,SOFT)})))
 (fn `DrawParty`
   {ME}

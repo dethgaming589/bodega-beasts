@@ -70,7 +70,7 @@ On a phone you can also tap menu choices, moves and puzzle pieces directly. List
 
 Every town has an item shop. The world map marks them, and tells you where to find the one in the town you pick.
 
-There are three save slots. **New game** asks which one to use, and **Continue** lets you pick when you have more than one.
+There are three save slots. **New game** asks which one to use, and **Continue** lets you pick when you have more than one. **Remove saves** deletes one for good.
 
 ## Remove the game
 
