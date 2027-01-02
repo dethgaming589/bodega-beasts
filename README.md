@@ -27,10 +27,11 @@ Nine years ago your father walked out of Springhollow. He left you a jacket, a l
 
 ## What you can do
 
-- **Catch and raise 256 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new.
+- **Catch and raise 257 Beastkins** across ten elements. Wear one down, then catch it with a spark or your weapon. They grow, evolve, and some pairs combine into something new.
+- **Hatch eggs at the Cozy Nest Daycare** in Lanternport. Leave two Beastkins of one family there, or any Beastkin with a copycat Mimeo, and walk until an egg arrives.
 - **Explore a connected world:** a valley, a harbor city, ten towns, wild roads, 15 caves and 20 ancient ruins with sliding-tile puzzles.
-- **Win ten dojos,** each with a boulder puzzle before its leader, then climb the pagoda and face the Hokage San.
-- **Fight beside your team** in dojos, the pagoda and boss battles, with 58 weapons, a book of spells and ten magic keepsakes. Every element has its own attack effects and sounds.
+- **Win ten dojos,** each with a boulder puzzle before its leader, then climb the pagoda and face the Hokage San. Each floor's gate opens once you beat its challenger.
+- **Fight beside your team** in dojos, the pagoda and boss battles, with 58 weapons, a book of spells and ten magic keepsakes. Every element has its own attack effects and sounds, and the attack menu can start on the attack you used last.
 - **Follow a full story:** a prologue, 12 chapters and an epilogue, with two villain gangs, a hometown rival and a missing father.
 - **Make it yours:** hairstyles, 90s outfits with dresses, skirts and heels, nicknames, menu colors, a home to buy in every town, and a bike, moped, car, boat and plane to paint. Twenty-four songs and eight music visualizers to choose from, and an upscaler in the pause menu that smooths the pixel art (computers only).
 - **Sail and fly yourself:** steer your boat across the valley's waters or your plane over the map, or sit back and watch the trip.

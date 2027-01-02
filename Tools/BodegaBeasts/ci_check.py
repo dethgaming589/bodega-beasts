@@ -39,6 +39,23 @@ doors={(a,t[0]-2,y) for a,t,y in R['doors'] if t}|{(o[1],o[2],o[3]) for o in R['
 bad=[str(e) for e in E if tuple(e[:3]) not in doors]
 check('Painted homes have a door (one shut house is expected)',bad if len(bad)>1 else [])
 
+D=json.load(open('pocket/dex.json')); n=len(D['Names']); bad=[f'{k} has {len(v)} entries' for k,v in D.items() if k in ('Elem','Rate') and len(v)!=n]
+m=re.search(r'raise (\d+) Beastkins',open(os.path.join(root,'README.md'),encoding='utf-8').read())
+if not m or int(m[1])!=n: bad.append(f'README.md says {m and m[1]}, the game has {n}')
+check(f'The README and the game agree on {n} Beastkins',bad)
+
+# Hokage San: the stairs (spots 20 and 21) stand in the middle of the back wall, on tiles you cannot walk over
+H=json.load(open('pocket/heights.json')); S={}
+for k,i in zip(H['D']['SKey'],H['D']['SId']):
+    if i in (20,21): S.setdefault(i,set()).add((k%64,k%4096//64))
+bad=[f'stairs {i} are at {sorted(S.get(i,()))}' for i,x in ((20,39),(21,55)) if S.get(i)!={(x,27),(x+1,27)}]
+bad+=[f'tile {x},{y} is open' for v in S.values() for x,y in v if H['s3'][y*64+x]!='@']
+check('The pagoda stairs are behind their gates',bad)
+
+# ids from 650 up belong to people in the houses; the daycare desk once shared one and stopped working
+bad=[] if any(q[3]==648 for q in R['spots']) else ['no spot has id 648']
+check('The daycare has its own desk',bad)
+
 def ini(path,key):
     m=re.search(rf'^{key}=(.*)$',open(os.path.join(root,path),encoding='utf-8').read(),re.M); return m and m[1].strip()
 a,b=ini('Config/DefaultGame.ini','ProjectVersion'),ini('Config/DefaultEngine.ini','VersionDisplayName')

@@ -11,7 +11,7 @@ struct V{F x,y,z; V operator+(V b)const{return{x+b.x,y+b.y,z+b.z};} V operator-(
 F dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;} V cross(V a,V b){return{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};} V nrm(V a){F l=sqrt(dot(a,a));return a*(1/max(l,1e-9f));}
 V rgb(int h){auto f=[](int c){return pow(c/255.f,2.2f);};return{f(h>>16&255),f(h>>8&255),f(h&255)};}
 struct T{V a,b,c,k;F sp;}; typedef vector<V> R;
-float ROT=0; bool SLOT=true; // wheel turn, 0..1 of the way to the next spoke; slots make a solid hub show it
+bool GLASS=true; float ROT=0; bool SLOT=true; // wheel turn, 0..1 of the way to the next spoke; slots make a solid hub show it
 struct Mesh{vector<T> t; V k{1,1,1}; F sp=.15f;
  void col(int h,F s=.15f){k=rgb(h);sp=s;}
  void tri(V a,V b,V c){t.push_back({a,b,c,k,sp});} void quad(V a,V b,V c,V d){tri(a,b,c);tri(a,c,d);}
@@ -68,7 +68,9 @@ void boat(Mesh&m){ m.col(pc_(0xd86038),.45f);m.loft({hull(-.92f,.36f,.04f,.40f,.
  m.col(0xfff4dc,.4f);m.loft({hull(-.94f,.385f,.33f,.43f,1),hull(-.30f,.445f,.33f,.43f,1),hull(.35f,.40f,.37f,.47f,1),hull(.80f,.22f,.42f,.53f,1),hull(1.14f,.035f,.50f,.59f,1)});
  m.col(0xb87840,.2f);m.block(-.84f,.12f,.42f,.445f,-.34f,.34f,.008f);m.col(0x8a5230,.2f);for(F z:{-.17f,0.f,.17f})m.block(-.84f,.12f,.444f,.450f,z-.008f,z+.008f,.002f);
  m.col(0x28889c,.3f);m.block(-.62f,-.36f,.44f,.60f,-.28f,.28f,.04f);m.block(-.66f,-.58f,.56f,.80f,-.28f,.28f,.03f);
- m.col(0xfff4dc,.4f);m.block(.16f,.34f,.44f,.62f,-.30f,.30f,.04f);m.col(0x8cd8f0,.9f);m.quad({.34f,.60f,-.32f},{.34f,.60f,.32f},{.16f,.92f,.27f},{.16f,.92f,-.27f});m.col(0xb8bcc8,.6f);m.tube({.16f,.92f,-.27f},{.16f,.92f,.27f},.022f);
+ m.col(0xfff4dc,.4f);m.block(.16f,.34f,.44f,.62f,-.30f,.30f,.04f);if(GLASS){m.col(0x8cd8f0,.9f);m.quad({.34f,.60f,-.32f},{.34f,.60f,.32f},{.16f,.92f,.27f},{.16f,.92f,-.27f});}m.col(0xb8bcc8,.6f);if(!GLASS)for(int s=-1;s<=1;s+=2)m.tube({.34f,.60f,s*.32f},{.16f,.92f,s*.27f},.022f);m.tube({.16f,.92f,-.27f},{.16f,.92f,.27f},.022f);
+ {V c{-.02f,.76f,0},ax=nrm({-.94f,.35f,0}),u=nrm(V{.35f,.94f,0});m.col(0xb8bcc8,.5f);m.tube({.20f,.56f,0},c,.03f);m.col(0x2c2a34,.3f); // the steering wheel, on a column out of the dash
+  for(int i=0;i<12;i++){F a=2*PI*i/12,b=2*PI*(i+1)/12;auto q=[&](F t){return c+u*(.13f*cos(t))+V{0,0,.17f*sin(t)};};m.tube(q(a),q(b),.03f,.03f,6);}for(int i=0;i<3;i++){F a=2*PI*i/3+PI;m.tube(c,c+u*(.13f*cos(a))+V{0,0,.17f*sin(a)},.018f,.018f,5);}m.col(0xf04848,.5f);m.ball(c+ax*.01f,{.045f,.045f,.045f},7,4);}
  m.col(0x3a3844,.4f);m.block(-1.14f,-.90f,.40f,.74f,-.12f,.12f,.05f);m.col(0xf04848,.4f);m.block(-1.15f,-.89f,.60f,.65f,-.125f,.125f,.01f);m.col(0x3a3844,.4f);m.tube({-1.03f,.42f,0},{-1.03f,.0f,0},.05f);
  m.col(0xf8c048,.4f);m.tube({-.80f,.44f,-.3f},{-.80f,1.12f,-.3f},.018f);m.quad({-.80f,.90f,-.3f},{-.80f,1.12f,-.3f},{-1.10f,1.08f,-.3f},{-1.08f,.90f,-.3f});
  for(int i=0;i<10;i++){F a=2*PI*i/10,b=2*PI*(i+1)/10;m.col(i%3?0xfff4dc:0xf04848,.2f);m.tube({.55f+.13f*cos(a),.56f+.02f*cos(a),.13f*sin(a)},{.55f+.13f*cos(b),.56f+.02f*cos(b),.13f*sin(b)},.035f,.035f,5);}}
@@ -109,7 +111,10 @@ void render(const Mesh&m,Img&I,int ox,int oy,int cw,int ch,F yaw,F pit,F scale,F
 }
 void save(string n,Img&I){string c="ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s "+to_string(I.w)+"x"+to_string(I.h)+" -i - "+n;FILE*f=popen(c.c_str(),"w");vector<unsigned char>b(I.w*I.h*4);for(size_t i=0;i<b.size();i++)b[i]=min(255.f,max(0.f,(i%4==3?I.p[i]:pow(max(0.f,I.p[i]),1/2.2f))*255+.5f));fwrite(b.data(),1,b.size(),f);pclose(f);}
 int main(){const int C=240;Img I(C*12,C*10);int pv[6][2]={{0,0},{0xe83c4c,0x7a1c2c},{0x3878e8,0x1c3c80},{0x38b060,0x1c5c38},{0xff62b0,0x98286c},{0x3c3a4c,0x201e2c}};F yw[4]={-PI/2,PI+.24f,-.24f,PI/2};void(*mk[5])(Mesh&)={bike,moped,[](Mesh&m){car(m,pc_(0x9a50e0),pd_(0x4a2a86),0xf4ecff,0);},boat,plane};F sc[5]={98,98,99,98,97},ba[5]={218,221,219,236,232};
- for(int q=0;q<6;q++)for(int k=0;k<5;k++){PA=pv[q][0];PB=pv[q][1];SLOT=true;Mesh m;mk[k](m);for(int d=0;d<4;d++)render(m,I,(d+q%3*4)*C,(k+q/3*5)*C,C,C,(k<3&&(d==1||d==2)?(d==1?PI:0.f):yw[d]),k==4?.62f:.42f,sc[k],ba[k],k<3);}save("pocket/T_PocketRides.png",I);
+ // where the hands go, in the game's 48-unit cells: ride, facing, then x y of the +z and -z grip
+ {FILE*g=fopen("pocket/grips.txt","w");V gp[5]={{.2975f,1.057f,.275f},{.365f,1.017f,.275f},{},{-.04f,.745f,.165f},{}};for(int k:{0,1,3}){Mesh m;mk[k](m);for(int d=0;d<4;d++){F yaw=(k<3&&(d==1||d==2)?(d==1?PI:0.f):yw[d]),pit=.42f,cy=cos(yaw),sy=sin(yaw),cp=cos(pit),sp=sin(pit);
+   auto view=[&](V p){V q{p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy};return V{q.x,q.y*cp-q.z*sp,q.y*sp+q.z*cp};};F lo=1e9;for(auto&t:m.t)for(V p:{t.a,t.b,t.c})lo=min(lo,view(p).y);fprintf(g,"%d %d",k,d);for(int s=1;s>-2;s-=2){V q=view({gp[k].x,gp[k].y,gp[k].z*s});fprintf(g," %.2f %.2f",(C*.5f+q.x*sc[k])/5,(ba[k]-(q.y-lo)*sc[k])/5);}fprintf(g,"\n");}}fclose(g);}
+ for(int q=0;q<6;q++)for(int k=0;k<5;k++){PA=pv[q][0];PB=pv[q][1];SLOT=true;for(int d=0;d<4;d++){GLASS=d>0;Mesh m;mk[k](m);GLASS=true;render(m,I,(d+q%3*4)*C,(k+q/3*5)*C,C,C,(k<3&&(d==1||d==2)?(d==1?PI:0.f):yw[d]),k==4?.62f:.42f,sc[k],ba[k],k<3);}}save("pocket/T_PocketRides.png",I);
  // three more wheel positions for everything that rolls: cell = ((turn*6+paint)*3+ride)*4+facing, sixteen to a row
  {Img Z(C*16,C*14);SLOT=true;for(int f=0;f<3;f++)for(int q=0;q<6;q++)for(int k=0;k<3;k++){PA=pv[q][0];PB=pv[q][1];ROT=(f+1)*.25f;Mesh m;mk[k](m);for(int d=0;d<4;d++){int n=((f*6+q)*3+k)*4+d;render(m,Z,n%16*C,n/16*C,C,C,d==1?PI:d==2?0.f:yw[d],.42f,sc[k],ba[k],true);}}ROT=0;save("pocket/T_PocketSpin.png",Z);}
  PA=0;

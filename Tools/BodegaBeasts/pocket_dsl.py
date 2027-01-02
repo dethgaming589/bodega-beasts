@@ -53,7 +53,9 @@ CTX='self'
 def tab(n,i): return ag(n,i) if CTX=='self' else pa(n,i)
 def name(x): return tab('Names',x)
 def mhp(sp,l): return f"(+ (+ 14 {tab('HPB',sp)}) (* {l} {tab('HPG',sp)}))"
-GATE=12; ALL=256
+GATE=12; ALL=257
+def lastmv():
+    m=ag('MvMem',ag('PSpecies',0)); return si(m,0,f"(and (== {v('MvOff')} 0) (< {m} {nk(ag('PLevel',0))}))")
 def meal(i,lv): return sel(i,[0,f'(+ 60 (* 40 {lv}))',80,60,5,40,90,120])
 AREA0='(== (`self.Area`) 0)'; WALK='.gpavscef>'
 def mi(sp,m): return tab('SkillT',f"(+ (* {sp} 9) {m})")
@@ -95,9 +97,11 @@ MGN=['Thunder Chord','Meteor Step','Prism Rain','Starfall','Bramble Bloom','Mend
 MGD=['A rolling chord of thunder. Open Magic in a battle to cast it.','Stone magic. A falling rock with your name on it.','Shard magic. Sharp light in seven colors.','Moon magic. Every star in reach, all at once.','Thorn magic. Flowers first, then thorns.','Warm light that heals you and your Beastkin in battle.','Open Spark in a battle and pick Combine. Two partners become one.',
  '10 more magic, for good.','Your spells hit harder.','You get hurt less in battle.','You catch wild Beastkins more often.','More Deth Dollars from every win.','Your Beastkins learn faster.','Wild Beastkins jump out half as often.','A win heals your team a little.','You walk and run faster.','Each win gives back more magic.']
 VIZN=['Bars','Wave','Mirror','Blocks','Dots','Ring','Tape deck','Skyline','Off']
+EGGN=lambda x: si(240,120,f'(>= {x} 224)')
 def relic(k): return f"(> {ag('Relic',k)} 0)"
 HAPP=['Order, name or release the Beastkins with you.','Choose the weapon you carry.','See what is in your bag and share it with your team.','Your spells, charms and keepsakes, and what they do.','Trade places with Beastkins in storage.','Call a ride or paint it.','Change clothes, hair and extras.','Read your story so far.','Everything you know about Beastkins.','Travel between towns.']
-FIELDS=('Relic','BJam','ShSort','UpM','VizM','FlDone','CWin','WrenP','WrenT','WrenD','PadSet','TouchM','Trial','RideC','PNick','SNick','PlayerN','Opening','Charm','Bag','Jam','Link','Story','TimeMin','DayN','Treats','Calm','Theme','Area','Coins','Weapon','OwnW','Spells','Homes','Trophies','Found','Rides','Ruins','Beat','HMP',*('SSpecies','SLevel','SXP','SHP'),'Look','PSpecies','PLevel','PXP','PHP','Dex','PX','PY','Dir','Volume')
+NEST=('NSpecies','NLevel','NXP','NHP','NNick')
+FIELDS=(*NEST,'MvMem','MvOff','EggW','EggS','EggC','EggH','Relic','BJam','ShSort','UpM','VizM','FlDone','CWin','WrenP','WrenT','WrenD','PadSet','TouchM','Trial','RideC','PNick','SNick','PlayerN','Opening','Charm','Bag','Jam','Link','Story','TimeMin','DayN','Treats','Calm','Theme','Area','Coins','Weapon','OwnW','Spells','Homes','Trophies','Found','Rides','Ruins','Beat','HMP',*('SSpecies','SLevel','SXP','SHP'),'Look','PSpecies','PLevel','PXP','PHP','Dex','PX','PY','Dir','Volume')
 SLOTF=['WildsparkPocket','WildsparkPocket2','WildsparkPocket3']
 def slotf(i): return sel(i,SLOTF,'String')
 def tpcell(a,o,w): return f'({M}FFloor` (/ (- {a} {float(o)}) {float(w)}))'
@@ -511,15 +515,15 @@ TAB.update(FlD=FLD,FlK=FLK,FlN=FLN,CNp=CNP,CName=[c_[0] for c_ in CPL],CLine=[c_
 REGF=len(TAB['RegN']); TAB['RegN']=TAB['RegN']+[f"{DOJN[FLD[i_]]} Dojo, {FLN[i_]}F" for i_ in range(40)]
 def _cards():
     import random as R
-    E_=_dx['Evo']; El=_dx['Elem']; cp=TAB['CPow']; pre={e:i for i,e in enumerate(E_) if e>0}; stg=lambda i:0 if i not in pre else 1+stg(pre[i]); S=[stg(i) for i in range(256)]
+    E_=_dx['Evo']; El=_dx['Elem']; cp=TAB['CPow']; pre={e:i for i,e in enumerate(E_) if e>0}; stg=lambda i:0 if i not in pre else 1+stg(pre[i]); S=[stg(i) for i in range(ALL)]
     lone=lambda i:S[i]==0 and E_[i]<=0
-    hp=[min(130,10*round((30+8*cp[i] if lone(i) else 34+4*cp[i] if S[i]==0 else 50+5*cp[i] if S[i]==1 else 68+6*cp[i])/10)) for i in range(256)]
-    d1=[10 if S[i]==0 and cp[i]<7 else 20 if S[i]<2 else 30 for i in range(256)]; c1=[1 if d1[i]<30 else 2 for i in range(256)]
-    c2=[(3 if cp[i]>=7 else 2) if S[i]==0 else 3 if S[i]==1 else 4 for i in range(256)]; d2=[{2:20,3:40}[c2[i]]+(10 if cp[i]%3==2 else 0) if S[i]<2 else 60+(10 if cp[i]>=8 else 0)+(10 if cp[i]>=9 else 0) for i in range(256)]
-    kn=[_dx['Names'][i] for i in range(256)]+['']*44+[e+' Spark' for e in EL[:10]]+['']*90+['Corner Wrap','Mixtape','Turnstile','Tow Truck','Street Map','Bass Boost']
+    hp=[min(130,10*round((30+8*cp[i] if lone(i) else 34+4*cp[i] if S[i]==0 else 50+5*cp[i] if S[i]==1 else 68+6*cp[i])/10)) for i in range(ALL)]
+    d1=[10 if S[i]==0 and cp[i]<7 else 20 if S[i]<2 else 30 for i in range(ALL)]; c1=[1 if d1[i]<30 else 2 for i in range(ALL)]
+    c2=[(3 if cp[i]>=7 else 2) if S[i]==0 else 3 if S[i]==1 else 4 for i in range(ALL)]; d2=[{2:20,3:40}[c2[i]]+(10 if cp[i]%3==2 else 0) if S[i]<2 else 60+(10 if cp[i]>=8 else 0)+(10 if cp[i]>=9 else 0) for i in range(ALL)]
+    kn=[_dx['Names'][i] for i in range(ALL)]+['']*43+[e+' Spark' for e in EL[:10]]+['']*90+['Corner Wrap','Mixtape','Turnstile','Tow Truck','Street Map','Bass Boost']
     tx=['']*300+['Energy for attacks. Attach one each turn.']*10+['']*90+['Heal 30 damage from one of your Beastkins.','Draw 3 cards.','Trade your active Beastkin with one on the bench.','Remove a Spark from the active rival.','Find a basic Beastkin in your deck.','Your attacks do 20 more this turn.']
-    ke=El[:256]+[0]*44+list(range(10))+[0]*96; ks=S+[3]*144+[4]*6
-    basics=sorted((i for i in range(256) if S[i]==0),key=lambda i:-cp[i])
+    ke=El[:ALL]+[0]*43+list(range(10))+[0]*96; ks=S+[3]*143+[4]*6
+    basics=sorted((i for i in range(ALL) if S[i]==0),key=lambda i:-cp[i])
     bor=[]
     for e in range(10): q=sorted((i for i in range(244) if S[i]==0 and El[i]==e and E_[i]>0),key=lambda i:(cp[i],i)) or [i for i in basics if El[i]==e]; bor+=[q[k%len(q)] for k in range(3)]
     od=[]
@@ -533,12 +537,12 @@ def _cards():
         if t>=8: big=[i for i in basics if El[i] in(e,o) and cp[i]>=8 and E_[i]<=0][:2]; dk[-len(big):]=big if big else dk[-0:]
         dk=dk[:20]+[300+e]*9+[300+o]*(5 if t<5 else 6); tr_=[400,401,405,402,403,404]; k=0
         while len(dk)<40: dk.append(tr_[k%(3 if t<3 else 6)]); k+=1
-        assert len(dk)==40 and sum(c<256 and S[c]==0 for c in dk)>=7,(w,dk); od+=dk
-    return dict(CKn=kn,CKt=tx,CKe=ke,CKs=ks,CPre=[pre.get(i,-1) for i in range(256)],CHp=hp,CDm=[x for i in range(256) for x in (d1[i],d2[i])],CCo=[x for i in range(256) for x in (c1[i],c2[i])],CNe=[x for i in range(256) for x in (1,2 if c2[i]>=3 else 1)],CRe=[1 if hp[i]<80 else 2 for i in range(256)],
+        assert len(dk)==40 and sum(c<ALL and S[c]==0 for c in dk)>=7,(w,dk); od+=dk
+    return dict(CKn=kn,CKt=tx,CKe=ke,CKs=ks,CPre=[pre.get(i,-1) for i in range(ALL)],CHp=hp,CDm=[x for i in range(ALL) for x in (d1[i],d2[i])],CCo=[x for i in range(ALL) for x in (c1[i],c2[i])],CNe=[x for i in range(ALL) for x in (1,2 if c2[i]>=3 else 1)],CRe=[1 if hp[i]<80 else 2 for i in range(ALL)],
         CBa=basics,CBo=bor,COd=od,CFx=['Flip: heads adds 20','Takes 20 less next turn','Removes a Spark','Flip: heads, it sleeps','Heals itself 20','Heals all your team 10','Burns one of its Sparks','Flip: heads, dodges next','Flip: heads, it freezes','Draws a card'])
 TAB.update(_cards()); assert all(len(TAB[k_])==406 for k_ in ('CKn','CKt','CKe','CKs')) and len(TAB['COd'])==800
 # the floor right in front of every counter, where customers may not stop
-_shops={6,7,8,9,30,31,34,39,620}; _front=set()
+_shops={6,7,8,9,30,31,34,39,620,648}; _front=set()
 for k_,i_ in zip(TAB['SKey'],TAB['SId']):
     if i_ in _shops:
         for d_ in (64,128):
@@ -693,7 +697,8 @@ D['BP_PocketPawn']=f'''
     (:`17` (`self.TickPick`))
     (:`18` (`self.TickTrip` DeltaSeconds))
     (:`19` (`self.TickCards` DeltaSeconds))
-    (:`20` (`self.TickVoyage` DeltaSeconds))))
+    (:`20` (`self.TickVoyage` DeltaSeconds))
+    (:`21` (`self.TickNest`))))
 ; Notice whether a keyboard, a controller or a finger was used last, so every hint can show the right button
 (fn `TickPad`
   (params (Dt :type Float))
@@ -1054,6 +1059,7 @@ D['BP_PocketPawn']=f'''
 ; A tap on the picture, in its own 384 x 216 units, handed to the screen that is open
 (fn `TapPic`
   (params (AtX :type Float) (AtY :type Float))
+  (if (== {v('Mode')} 21) (if {tpin(8,190,26,152)} {tprow(tpcell('AtY',26,42),'true')} (elif {tpin(196,380,26,150)} (if (< {tpcell('AtY',26,12.4)} {ln('PSpecies')}) {tprow(f"(+ 3 {tpcell('AtY',26,12.4)})",'true')}))))
   (switch `int` {v('Mode')}
     (:`0`
       (if (> {v('SlotStep')} 0) (if {tpin(62,322,110,194)}
@@ -1180,7 +1186,7 @@ D['BP_PocketPawn']=f'''
   (switch `int` {v('Phase')}
     (:`0` {s('TapN',-1)})
     (:`1` (if {tpin(200,378,174,206)} {tprow(f"(+ (* 3 {tpcell('AtY',174,16)}) ({M}Min` 2 {tpcell('AtX',200,58)}))")}))
-    (:`2` (if {tpin(12,282,175,208)} {tprow(f"(+ (* 3 {tpcell('AtY',175,11)}) {tpcell('AtX',12,90)})")}))
+    (:`2` (if {tpin(4,152,40,64)} {s('MvOff',f"(- 1 {v('MvOff')})")} {snd('S_Hit',.4,1.5)} (elif {tpin(12,282,175,208)} {tprow(f"(+ (* 3 {tpcell('AtY',175,11)}) {tpcell('AtX',12,90)})")})))
     (:`3` {s('TapN',-1)})
     (:`4` (if {tpin(10,374,24,204)}
       (bind _bn (+ (* 5 {tpcell('AtX',10,184)}) {tpcell('AtY',24,36)}))
@@ -1446,9 +1452,10 @@ D['BP_PocketPawn']=f'''
   {s('Ride',0)} {s('RunLock','false')} {s('Afloat','false')}
   ({AR}Array_Resize` {v('Look')} 9) (`self.Preset` 0)
   {s('DayN',0)} {s('Story',0)} {s('Opening',1)} {s('PlayerN','""')} {s('Extra',0)} {s('WrenP',0)} {s('WrenT',0)} {s('WrenD',0)}
-  {' '.join(clr(a) for a in TEAM+REST)}
+  {' '.join(clr(a) for a in TEAM+REST+NEST)} {' '.join(s(a,0) for a in ('EggW','EggS','EggC','EggH'))}
   {add('PSpecies',0)} {add('PLevel',5)} {add('PXP',0)} {add('PHP',mhp(0,5))} {add('PNick','""')}
   ({AR}Array_Resize` {v('Dex')} {ALL})
+  {clr('MvMem')} ({AR}Array_Resize` {v('MvMem')} {ALL}) {s('MvOff',0)}
   (for _i (range {ALL}) {aset('Dex','_i',0)})
   {aset('Dex',0,1)}
   (`self.ResetGear`)
@@ -1499,7 +1506,7 @@ D['BP_PocketPawn']=f'''
     (if _okl
       (if (> {ln(sv('PSpecies','_ld'))} 0)
         {' '.join(s(f,sv(f,'_ld')) for f in FIELDS)}
-        ({AR}Array_Resize` {v('Dex')} {ALL})
+        ({AR}Array_Resize` {v('Dex')} {ALL}) ({AR}Array_Resize` {v('MvMem')} {ALL})
         ({AR}Array_Resize` {v('PNick')} {ln('PHP')}) ({AR}Array_Resize` {v('SNick')} {ln('SHP')})
         (if (< {ln('Look')} 9) ({AR}Array_Resize` {v('Look')} 9) (`self.Preset` 0) {s('NeedLook','true')})
         (if (== {ln('Trophies')} 7)
@@ -1580,7 +1587,7 @@ D['BP_PocketPawn']=f'''
     {s('MoveT',f"(+ {v('MoveT')} (* Dt {sf(10.0,sf('(* '+sf(1.25,1.0,relic(8))+' '+sf(9.5,5.2,v('Run'))+')','(+ 9.0 (* 3.0 '+fl(v('Ride'))+'))','(== '+v('Ride')+' 0)'),v('Afloat'))}))")}
     (if (>= {v('MoveT')} 1.0)
       {s('Moving','false')}
-      (`self.Arrive`)))
+      (`self.Arrive`) (if (== {v('Mode')} 1) (`self.NestStep`))))
   {s('GoalT','(- (`self.GoalT`) Dt)')} {s('WanC','(- (`self.WanC`) Dt)')}
   (if (<= {v('WanC')} 0.0) {s('WanC',f'({M}RandomFloatInRange` 0.35 0.8)')} (`self.Wander`))
   ; An ambusher strolls back to their post
@@ -1649,6 +1656,7 @@ D['BP_PocketPawn']=f'''
   (if {INHALL} (`self.PushBoulder` _tx _ty))
   (if {al("(== _tx 63)",'(== '+v('Under')+' ">")',f"(>= {v('Area')} 5)",f"(< {v('Area')} 15)",f"(<= {ag('Trophies',f'({M}Clamp` (- '+v('Area')+' 5) 0 9)')} 0)")}
     {snd('S_Empty',.6)} {say('A guard waves you back. The road on is only for hunters who have beaten the dojo in this town.',cat('"Win the trophy of the "',sel(f"({M}Clamp` (- {v('Area')} 5) 0 9)",DOJN,'String'),'" Dojo, and come back!"'))}
+  (elif {al('(== '+v('Area')+' 3)','(== _ty 27)','(>= _tx 32)','(== '+v('Under')+' "@")','(== '+v('Dir')+' 3)')} (`self.Spot` {si(20,21,'(< _tx 48)')}))
   (elif (or (>= ({ST}FindSubstring` "{WALK}" {v('Under')} false false 0) 0) (or (and (== {v('Under')} "w") (> {ag('Rides',3)} 0)) (and (== {v('Under')} "x") (>= {v('Kinds')} {GATE}))))
     {s('Afloat',f'(== {v(chr(85)+chr(110)+chr(100)+chr(101)+chr(114))} "w")')}
     {s('BX',v('AX'))} {s('BY',v('AY'))} {s('AX',v('PX'))} {s('AY',v('PY'))}
@@ -1686,6 +1694,7 @@ D['BP_PocketPawn']=f'''
     (if (and (< {v('Roll')} 0.08) (and (< {v('Area')} 3) (< (`local.Zone`) 5))) (set `local.Kind` ({M}Min` 3 (`local.Zone`)))
       (elif (and (< {v('Roll')} {sf(.55,.18,'(>= (`local.Lv`) 28)')}) (>= (`local.Lv`) 26)) (set `local.Kind` (+ (`local.Kind`) 2)))
       (elif (and (< {v('Roll')} {sf(.85,.42,'(>= (`local.Lv`) 22)')}) (>= (`local.Lv`) 14)) (set `local.Kind` (+ (`local.Kind`) 1))))
+    (if (and (> {ag('Dex',256)} 0) (< ({M}RandomFloat`) 0.012)) (set `local.Kind` 256))
     (`self.StartBattle` (`local.Kind`) (`local.Lv`) {si(8,'(`local.Zone`)',"(and (>= (`self.Area`) 15) (< (`self.Area`) 21))")})))))
 ; Everything you own that moves, with its paint job
 (fn `TickRides`
@@ -1696,7 +1705,7 @@ D['BP_PocketPawn']=f'''
       (else {s('Msg','"Buy it first, then pick a color."')} {snd('S_Empty',.5)})))
   (if {v('Ok')}
     (if (== {v('Cursor')} 0) {s('Ride',0)} {s('Mode',1)} (`self.SaveGame`) {snd('S_Throw',.6,1.3)}
-      (elif (<= {ag('Rides','_k')} 0) {s('Msg',ss('"The bicycle is 400 Deth Dollars at any RIDES garage. No trophies needed."','"Sold at any RIDES garage once you have three trophies."','(== _k 0)'))} {snd('S_Empty',.6)})
+      (elif (<= {ag('Rides','_k')} 0) {s('Msg',ss(ss('"The bicycle is 400 Deth Dollars at any RIDES garage. No trophies needed."','"The moped is 900 Deth Dollars at any RIDES garage. No trophies needed."','(== _k 0)'),'"Sold at any RIDES garage once you have three trophies."','(< _k 2)'))} {snd('S_Empty',.6)})
       (elif (== {v('Cursor')} 5) (`self.OpenMap`) (if (== {v('Mode')} 9) (`self.StartVoyage` 2 {v('MapFrom')})))
       (elif (== {v('Cursor')} 4) {s('Msg','"Walk into any water to sail. For the open sea, press ^E at the end of a town dock."')})
       (elif (or {v('Afloat')} (not {OUTSIDE})) {s('Msg','"There is no room to ride in here."')} {snd('S_Empty',.6)})
@@ -1985,7 +1994,7 @@ D['BP_PocketPawn']=f'''
     (elif (== (`local.What`) "1")
     (if (>= {v('Kinds')} {ALL})
       {say('Every single kind! The valley has never felt so lively. You did what I only dreamed of.',who=1)}
-      (else {say(cat('"Your field notes have "',st(v('Kinds')),'" of 256 creatures. "',ss('"The summit gate should open for you now!"','"Twelve are enough to open the summit gate."',f"(>= {v('Kinds')} {GATE})")),'There are ten elements now, and each one beats two others. Your field notes say who beats whom.',who=1)})))
+      (else {say(cat('"Your field notes have "',st(v('Kinds')),'" of 257 creatures. "',ss('"The summit gate should open for you now!"','"Twelve are enough to open the summit gate."',f"(>= {v('Kinds')} {GATE})")),'There are ten elements now, and each one beats two others. Your field notes say who beats whom.',who=1)})))
     (elif (== (`local.What`) "2") {say('Shh! All sorts of creatures hide in the reeds around this pond.','Fire your spark when the ring crosses the middle of the creature. A tired one is much easier to win over.',who=2)})
     (elif (== (`local.What`) "3")
       (if (>= {v('Kinds')} {GATE})
@@ -2001,7 +2010,7 @@ D['BP_PocketPawn']=f'''
       {snd('S_Perk',.6)}
       {say('The cool water sparkles. Your team feels wonderful again!')})
     (elif (== (`local.What`) "7") {say('SOUTH ROAD: Lanternport, city by the harbor. Wild levels 6 to 9.')})
-    (elif (== (`local.What`) "q") {say('Welcome to LANTERNPORT! Dot\'s Bodega east, the hoop court and gardens ahead, the harbor south. Springhollow is back north.')})
+    (elif (== (`local.What`) "q") {say('Welcome to LANTERNPORT! Dot\'s Bodega east, the hoop court and gardens ahead, the harbor south. Springhollow is back north.','The Cozy Nest Daycare is on the top street, under the green and white awning.')})
     (elif (== (`local.What`) "t") {say('HARBOR WALK: Loop Records and Dock Market. Boats may leave by the south edge for the open sea.')})
     (elif (== (`local.What`) "u") {say('HOOP COURT: Open to everyone. Creatures play for free.')})
     (elif (== (`local.What`) "k") {say('Yo, I\'m Tempo! Hear that beat? I made it on two tape decks and a kitchen drum.','Vinylet comes out of the weeds when the bass is right. Thorn moves mess it up, so watch your matchup!',who=5)})
@@ -2028,6 +2037,7 @@ D['BP_PocketPawn']=f'''
     (elif (>= Id 900) {say(cat(ag('CName','(- Id 900)'),'": "',ag('CLine','(- Id 900)')),ss('"Up for another game of Stoop Clash? (^E to play, ^X to leave)"','"Ever played Stoop Clash? Attach Sparks, evolve and attack. Knock out four to win. (^E to play, ^X to leave)"',f"(> {ag('CWin','(- Id 900)')} 0)"),who=ag('CNp','(- Id 900)'))} {s('Pending','(- Id 400)')})
     (elif (>= Id 650) {say(ag('GSTxt','(- Id 650)'))})
     (elif (== Id 620) {s('Shop',6)} {s('Mode',8)} {s('Cursor',0)} {s('Msg','"Welcome in! Wraps, plates, teas and treats. What do you need?"')} {snd('S_Hit',.4,1.2)})
+    (elif (== Id 648) (`self.OpenNest`))
     (elif (== Id 640) (if {DN} {say('The bell hums. This floor is finished, and it stays that way.')} (else (`self.ResetBoulders`) {snd('S_Catch',.6,1.4)} {say(ss('"DING! The pieces slide back to where they started."','"DING! The boulders roll back to where they started."',f"(== {ag('FlK',IDX)} 1)"))})))
     (elif (== Id 645)
       (if (> {ag('Rides',3)} 0) {s('Ride',0)} {s('Afloat','false')} (`self.StartVoyage` 1 {si(v('Area'),'(- '+v('Area')+' 2)','(< '+v('Area')+' 3)')})
@@ -2077,8 +2087,8 @@ D['BP_PocketPawn']=f'''
       (if (and (>= {v('TimeMin')} 360.0) (< {v('TimeMin')} 1080.0)) {s('TimeMin',1230.0)} (`self.SaveGame`) {say(ss('"You take a long nap, and everyone wakes up rested. But the game could not be saved. Check your free disk space."','"You take a long nap in your own bed. It is night when everyone wakes up rested, and your adventure is saved."',v('SaveBad')))}
         (else (if (>= {v('TimeMin')} 1080.0) {s('DayN',f"(+ {v('DayN')} 1)")}) {s('TimeMin',420.0)} (`self.SaveGame`) {say(ss('"You sleep until morning, and everyone is rested. But the game could not be saved. Check your free disk space."','"You sleep until morning in your own bed. Everyone wakes up rested, and your adventure is saved."',v('SaveBad')))})))
     (:`19` {say(cat('"Your trophy shelf shows "',st(v('Won7')),'" of 15 trophies."'))})
-    (:`20` (if (> {ag('Trophies',10)} 0) (`self.Go` {room(11)}) (else {say('Zuri blocks the stairs. Win here before you climb.')})))
-    (:`21` (if (> {ag('Trophies',11)} 0) (`self.Go` {room(12)}) (else {say('Malik blocks the stairs. Win here before you climb.')})))
+    (:`20` (if (> {ag('Trophies',10)} 0) (`self.Go` {room(11)}) (else {snd('S_Empty',.6)} {say('The gate to the stairs is locked. Beat Zuri and it opens.')})))
+    (:`21` (if (> {ag('Trophies',11)} 0) (`self.Go` {room(12)}) (else {snd('S_Empty',.6)} {say('The gate to the stairs is locked. Beat Malik and it opens.')})))
     (:`22` {say('LOTUS HEIGHTS: The great pagoda of the Hokage San. Win the ten dojos around the world to enter. RIDES, healing, homes and guns are close by.')})
     (:`23` {say('Nia, Tide Dojo. Level 17, and the water is rising.','Stay on your feet if you can. (^E to fight, ^X to leave)',who=18)} {s('Pending',4)})
     (:`24` {say('Rashad here, keeper of the Amber Dojo. Level 20!','My claws have been in amber for a thousand years. They woke up hungry. (^E to fight, ^X to leave)',who=19)} {s('Pending',5)})
@@ -2180,6 +2190,71 @@ D['BP_PocketPawn']=f'''
     (for _k (range (`local.N`)) (if (< {ag('ShKey','_k')} _kj) (set `local.At` (+ (`local.At`) 1))))
     {aset('ShOrd','(`local.At`)','_j')} (if (and Keep (== _j (`local.Was`))) (set `local.Nm` (`local.At`))))
   {s('Cursor','(`local.Nm`)')} {s('ShFor',v('Shop'))})
+(fn `Kin`
+  (params (Sp :type Integer))
+  ; the youngest form of a family: firsts and holo growths, the ancients, combo growths, then families of three
+  {s('KinR',si(256,si('(- Sp 251)',si(ag('CmbA',f'({M}Clamp` (- Sp 244) 0 6)'),si('Sp',si(f"(+ 5 (* 3 {div('(- Sp 5)',3)}))",'Sp','(>= Sp 5)'),'(>= Sp 224)'),'(>= Sp 244)'),'(>= Sp 251)'),'(>= Sp 256)'))})
+; Which egg the two in the nests would leave: species + 1, or 0
+(fn `EggCheck`
+  (locals (A :type Integer) (B :type Integer))
+  {s('EggP',0)}
+  (if (== {ln('NSpecies')} 2)
+    (`self.Kin` {ag('NSpecies',0)}) (set `local.A` {v('KinR')}) (`self.Kin` {ag('NSpecies',1)}) (set `local.B` {v('KinR')})
+    (if (== (`local.A`) 256) {s('EggP','(+ (`local.B`) 1)')} (elif (or (== (`local.B`) 256) (== (`local.A`) (`local.B`))) {s('EggP','(+ (`local.A`) 1)')}))))
+; Every step counts, for the egg in your bag and for the two in the nests
+(fn `NestStep`
+  (if (> {v('EggC')} 0) {s('EggH','(- (`self.EggH`) 1)')} (if (<= {v('EggH')} 0) (`self.Hatch`)))
+  (if (and (== {v('Mode')} 1) (and (== {v('EggS')} 0) (== {ln('NSpecies')} 2)))
+    (`self.EggCheck`)
+    (if (> {v('EggP')} 0)
+      {s('EggW','(+ (`self.EggW`) 1)')}
+      (if (>= {v('EggW')} {EGGN(v('EggP'))})
+        {s('EggS',v('EggP'))} {s('EggW',0)} {say('The Cozy Nest Daycare calls: "There is an egg in the nest, dear! Come and get it."'.replace('"',"'"))} {snd('S_Perk',.7,1.3)}))))
+(fn `Hatch`
+  (locals (Sp :type Integer) (Far :type Integer))
+  (set `local.Sp` (- {v('EggC')} 1)) {s('EggC',0)} {s('EggH',0)}
+  (set `local.Far` {si(-9,-10,"(< "+ln('PSpecies')+" 10)")})
+  (if (== (`local.Far`) -9)
+    {add('PSpecies','(`local.Sp`)')} {add('PLevel',5)} {add('PNick','""')} {add('PXP',0)} {add('PHP',mhp('(`local.Sp`)',5))}
+    (else {add('SSpecies','(`local.Sp`)')} {add('SLevel',5)} {add('SNick','""')} {add('SXP',0)} {add('SHP',mhp('(`local.Sp`)',5))}))
+  (`self.Grew` (`local.Sp`) (`local.Sp`) (`local.Far`)) (`self.ShowGrowth` 1) (`self.CountKinds`))
+(fn `OpenNest`
+  (if (and (== {ag('Dex',256)} 0) (> {ln('PSpecies')} 0))
+    (if (< {ln('PSpecies')} 10)
+      {add('PSpecies',256)} {add('PLevel',8)} {add('PNick','""')} {add('PXP',0)} {add('PHP',mhp(256,8))}
+      (else {add('SSpecies',256)} {add('SLevel',8)} {add('SNick','""')} {add('SXP',0)} {add('SHP',mhp(256,8))}))
+    {aset('Dex',256,1)} (`self.CountKinds`)
+    {say('Nana Bea: Welcome to the Cozy Nest! Leave two Beastkins of the same family with me, go for a walk, and you may find an egg.','Nana Bea: This little one is a Mimeo. It copies whoever shares its nest, so it can pair with anybody. Take it, dear!','Mimeo joined you!')}
+    {snd('FX_Level',.8)} (`self.SaveGame`)
+    (else {s('Mode',21)} {s('Cursor',0)} {s('Msg','""')} (`self.EggCheck`) {snd('S_Hit',.4,1.2)})))
+(fn `TickNest`
+  (locals (At :type Integer))
+  (if (!= {v('NavY')} 0) {wrap('Cursor',f"(+ 3 {ln('PSpecies')})")} {s('Msg','""')})
+  (if (!= {v('NavX')} 0) {s('Cursor',si(3,0,f"(< {v('Cursor')} 3)"))} {s('Msg','""')})
+  (if {v('Ok')}
+    (if (< {v('Cursor')} 2)
+      (set `local.At` {v('Cursor')})
+      (if (>= (`local.At`) {ln('NSpecies')}) {s('Msg','"This nest is empty. Pick a friend from your team to stay here."')} {snd('S_Empty',.5)}
+        (elif (>= {ln('PSpecies')} 10) {s('Msg','"Your team is full. Leave someone in the meadow first."')} {snd('S_Empty',.6)})
+        (else
+          {s('Msg',cat(nn('(`local.At`)','N'),'" runs back to you, rested and happy."'))}
+          {add('PSpecies',ag('NSpecies','(`local.At`)'))} {add('PLevel',ag('NLevel','(`local.At`)'))} {add('PXP',ag('NXP','(`local.At`)'))} {add('PHP',mhp(ag('NSpecies','(`local.At`)'),ag('NLevel','(`local.At`)')))} {add('PNick',ag('NNick','(`local.At`)'))}
+          {' '.join(f'({AR}Array_Remove` {v(a)} (`local.At`))' for a in NEST)}
+          {s('EggW',0)} (`self.EggCheck`) (`self.SaveGame`) {snd('S_Catch',.5,1.4)}))
+      (elif (== {v('Cursor')} 2)
+        (if (<= {v('EggS')} 0) {s('Msg',ss('"The egg in your bag is warm. Keep walking!"','"No egg yet."',f"(> {v('EggC')} 0)"))} {snd('S_Empty',.5)}
+          (elif (> {v('EggC')} 0) {s('Msg','"You already carry an egg. Hatch that one first."')} {snd('S_Empty',.6)})
+          (else {s('EggC',v('EggS'))} {s('EggS',0)} {s('EggH',EGGN(v('EggC')))} {s('Msg','"You tuck the egg into your bag. It hatches while you walk."')} (`self.SaveGame`) {snd('FX_Catch',.6,1.3)})))
+      (else
+        (set `local.At` (- {v('Cursor')} 3)) (`self.CountStanding` (`local.At`))
+        (if (>= {ln('NSpecies')} 2) {s('Msg','"Both nests are taken. Pick one on the left to bring a friend back."')} {snd('S_Empty',.6)}
+          (elif (<= {v('Standing')} 0) {s('Msg','"Someone rested must stay with you!"')} {snd('S_Empty',.6)})
+          (else
+            {s('Msg',cat(nn('(`local.At`)'),'" curls up in a nest."'))}
+            {add('NSpecies',ag('PSpecies','(`local.At`)'))} {add('NLevel',ag('PLevel','(`local.At`)'))} {add('NXP',ag('PXP','(`local.At`)'))} {add('NHP',ag('PHP','(`local.At`)'))} {add('NNick',ag('PNick','(`local.At`)'))}
+            {' '.join(f'({AR}Array_Remove` {v(a)} (`local.At`))' for a in TEAM)}
+            {s('Cursor',f"({M}Min` {v('Cursor')} (+ 2 {ln('PSpecies')}))")} {s('EggW',0)} (`self.EggCheck`) (`self.SaveGame`) {snd('S_Catch',.5,1.1)}))))
+    (elif (or {v('Back')} {v('MenuKey')}) {s('Mode',1)} {s('Msg','""')} {snd('S_Hit',.3,.9)})))
 (fn `TickShop`
   (locals (Pos :type Integer))
   (if (!= {v('NavY')} 0) {s('Msg','""')} {wrap('Cursor',sel(v('Shop'),[28,27,13,5,8,16,6]))})
@@ -2237,14 +2312,14 @@ D['BP_PocketPawn']=f'''
               (:`3` {s('Treats',f"(+ {v('Treats')} 5)")}) (:`4` {s('Calm',f"(+ {v('Calm')} 150)")}) (:`5` {s('HMP',v('MMax'))})))))
       (elif (== {v('Shop')} 2)
         (if (> {ag('Homes','(`local.It`)')} 0) {s('Msg','"That one is already your home."')} {snd('S_Empty',.6)}
-          (elif (< {v('Won7')} 3) {s('Msg',cat('"Only for hunters with three trophies. You have "',st(v('Won7')),'"."'))} {snd('S_Empty',.6)})
+          (elif (and (> (`local.It`) 1) (< {v('Won7')} 3)) {s('Msg',cat('"The cottage and the apartment are for everyone. The rest need three trophies. You have "',st(v('Won7')),'"."'))} {snd('S_Empty',.6)})
           (elif (>= {v('Coins')} {ag('HPrice','(`local.It`)')})
             {s('Coins',f"(- {v('Coins')} {ag('HPrice','(`local.It`)')})")} {aset('Homes','(`local.It`)',1)}
             {s('Msg','"Here are the keys! Walk up to the door and step inside."')} {snd('S_Catch',.8)})
           (else {s('Msg','"You need more Deth Dollars. Win some battles and come back!"')} {snd('S_Empty',.6)})))
       (else
         (if (> {ag('Rides','(`local.It`)')} 0) {s('Msg','"That one is already yours."')} {snd('S_Empty',.6)}
-          (elif (and (> (`local.It`) 0) (< {v('Won7')} 3)) {s('Msg',cat('"The bicycle is for everyone. The rest need three trophies. You have "',st(v('Won7')),'"."'))} {snd('S_Empty',.6)})
+          (elif (and (> (`local.It`) 1) (< {v('Won7')} 3)) {s('Msg',cat('"The bicycle and the moped are for everyone. The rest need three trophies. You have "',st(v('Won7')),'"."'))} {snd('S_Empty',.6)})
           (elif (>= {v('Coins')} {ag('RideP','(`local.It`)')})
             {s('Coins',f"(- {v('Coins')} {ag('RideP','(`local.It`)')})")} {aset('Rides','(`local.It`)',1)} {snd('S_Catch',.8)}
             {s('Msg',sel('(`local.It`)',['Sold! Press ^R outdoors to hop on, and again to hop off.','Sold! Press ^R outdoors to ride. She is quick!','Sold! Press ^R to drive. Road trips are free, and wild monsters stay away.','Sold! Walk into any water to sail. For the open sea, press ^E at the end of a town dock.','Sold! Fly free from the World map, or pick it in Rides to take the controls.'],'String'))})
@@ -2490,7 +2565,7 @@ D['BP_PocketPawn']=f'''
       (if {v('Ok')}
         {snd('S_Hit',.4,1.2)} {s('Msg','""')} {s('HAct',-1)} {s('Chosen',-1)}
         (switch `int` {v('Cursor')}
-          (:`0` {s('Phase',2)} {s('Cursor',0)})
+          (:`0` {s('Phase',2)} {s('Cursor',lastmv())})
           (:`1` {s('Phase',6)} {s('Cursor',0)})
           (:`2` (if (not {HUM}) {s('Msg','"Magic is only for dojos, the pagoda and boss fights."')} {snd('S_Empty',.6)} (elif (<= {v('HHP')} 0) {s('Msg','"You are too winded to cast!"')} {snd('S_Empty',.6)} (else {s('Phase',5)} {s('Cursor',1)}))))
           (:`3` {s('Phase',7)} {s('Arm',0)} {s('Cursor',si(2,0,f"(> {v('Duel')} 0)"))})
@@ -2500,7 +2575,8 @@ D['BP_PocketPawn']=f'''
       {s('Cursor',f"(+ (* 3 {div(v('Cursor'),3)}) {mod('(+ (+ '+mod(v('Cursor'),3)+' '+v('NavX')+') 3)',3)})")}
       (if (!= {v('NavY')} 0) {s('Cursor',mod(f"(+ (+ {v('Cursor')} (* 3 {v('NavY')})) 9)",9))})
       (if (and {v('Ok')} (>= {v('Cursor')} {nk(ag('PLevel',0))})) {snd('S_Empty',.6)} {s('Ok','false')})
-      (if {v('Ok')} {s('Chosen',v('Cursor'))}
+      (if {v('RideKey')} {s('MvOff',f"(- 1 {v('MvOff')})")} {s('Ok','false')} {snd('S_Hit',.4,1.5)})
+      (if {v('Ok')} {s('Chosen',v('Cursor'))} {aset('MvMem',ag('PSpecies',0),v('Cursor'))}
         ; Side by side: in a duel the hunter acts in the same turn
         (if (and {HUM} (and (> {v('HHP')} 0) (< {v('HAct')} 0))) {s('Phase',5)} {s('Cursor',0)} {snd('S_Hit',.4,1.2)}
           (else (`self.Turn` 0 {v('Chosen')})))
@@ -2529,7 +2605,7 @@ D['BP_PocketPawn']=f'''
           (else {s('Msg','""')} {s('HAct',v('Cursor'))}
             (if (== {v('Duel')} 0) (`self.Turn` 4 0)
               (elif (>= {v('Chosen')} 0) (`self.Turn` 0 {v('Chosen')}))
-              (else {s('Phase',2)} {s('Cursor',0)}))))
+              (else {s('Phase',2)} {s('Cursor',lastmv())}))))
         (elif {v('Back')} {s('Phase',1)} {s('Cursor',0)} {s('Msg','""')})))
     ; Items: heals take the turn, switching weapons does not
     (:`6`
@@ -2799,7 +2875,7 @@ D['BP_PocketPawn']=f'''
       (`self.GiveXP`)
       (if (== {ag('Dex',v('FoeS'))} 1)
         (`self.CountKinds`)
-        {push(cat('"New field note! "',st(v('Kinds')),'" of 256 kinds found."',ss('" The summit gate opens!"','""',f"(== {v('Kinds')} {GATE})")),7)})
+        {push(cat('"New field note! "',st(v('Kinds')),'" of 257 kinds found."',ss('" The summit gate opens!"','""',f"(== {v('Kinds')} {GATE})")),7)})
       (if (< {ln('PSpecies')} 10)
         {add('PSpecies',v('FoeS'))} {add('PLevel',v('FoeL'))} {add('PNick','""')} {add('PXP',0)} {add('PHP',f"({M}Max` {div(v('FoeMax'),2)} {v('FoeHP')})")}
         (else
@@ -3017,7 +3093,7 @@ D['BP_PocketPawn']=f'''
         (if (== {v('Cursor')} 1)
           (if (>= {v('Coins')} 30) {s('Coins','(- (`self.Coins`) 30)')} (`self.HealTeam`) {s('Msg','"Hungry, hon? My delivery drone just dropped snacks for everyone. That is 30 Deth Dollars! Your team is rested."')}
             (else {s('Msg','"Snack delivery is 30 Deth Dollars, hon. Call me when you have it!"')}))
-          (else {s('Msg',sel(v('Cursor'),["@M@","","The new beat? Almost done. Spend Deth Dollars on a weapon that matches your spells. Style is a stat!","Tide is good today. Pierlit hide in the weeds by the harbor. Bring something with Stone.","You eating right, baby? Go home, sleep in your own bed. It fixes nearly everything.","I have thirteen homes on my books now, one in every town. Stop in at any Key Realty, and bring three trophies!","Kojo here! In a duel, swing your weapon at the other hunter and save your magic for their creatures.","Amara speaking. Win all ten dojos and the pagoda opens. The Hokage San use Shard, then Moon, then a mix. Bring Stone, then Shard.","Bram. There is a rune on a rock east of Volt Bolt. Try magic on it."],'String').replace('"@M@"',cat('"Your notes have "',st(v('Kinds')),'" of 256 kinds, and you hold "',st(v('Won7')),'" of 15 trophies. I am so proud of you!"')))}))))
+          (else {s('Msg',sel(v('Cursor'),["@M@","","The new beat? Almost done. Spend Deth Dollars on a weapon that matches your spells. Style is a stat!","Tide is good today. Pierlit hide in the weeds by the harbor. Bring something with Stone.","You eating right, baby? Go home, sleep in your own bed. It fixes nearly everything.","I have thirteen homes on my books now, one in every town. Stop in at any Key Realty. The first two need no trophies!","Kojo here! In a duel, swing your weapon at the other hunter and save your magic for their creatures.","Amara speaking. Win all ten dojos and the pagoda opens. The Hokage San use Shard, then Moon, then a mix. Bring Stone, then Shard.","Bram. There is a rune on a rock east of Volt Bolt. Try magic on it."],'String').replace('"@M@"',cat('"Your notes have "',st(v('Kinds')),'" of 256 kinds, and you hold "',st(v('Won7')),'" of 15 trophies. I am so proud of you!"')))}))))
     (elif (or {v('Back')} {v('MenuKey')}) {s('Sub',5)} {s('Call',-1)} {s('Cursor',10)} {s('Msg','""')})))
 (fn `FindPair`
   (params (Least :type Integer))
@@ -3306,7 +3382,7 @@ STY=[0,0,0,0,0,5, 2,5,2,1,1,0, 2,5,2,2,5,2, 2,5,5,3,3,5, 0,1,0,0,1,0, 4,4,4,5,4,
 assert len(STY)==58
 def walker(row,dirx,fr,x,y,sz=32): return spr('T_PocketWalkers',(x-4 if not isinstance(x,str) else f'(- {x} 4.0)' if sz==32 else f"(- {x} {sf(0.0,4.0,'_kid')})"),y,sz,sz,f'(/ (+ (* {fl(dirx)} 3.0) {fl(fr)}) 12.0)',row/72 if not isinstance(row,str) else row,1/12,1/72)
 MARCH=lambda sp=3.2: sel(mod(tr(f"(* {sp} {P('Clock')})"),4),[0,1,0,2])
-def mini(sp,dirx,x,y,sz=32,c=W_,fr=0): return spr('T_PocketMinis',x,y,sz,sz,f"(/ {fl('(+ (+ (* 12 '+mod(sp,4)+') (* 3 '+str(dirx)+')) '+str(fr)+')')} 48.0)",f"(/ {fl(div(sp,4))} 64.0)",1/48,1/64,c)
+def mini(sp,dirx,x,y,sz=32,c=W_,fr=0): return spr('T_PocketMinis',x,y,sz,sz,f"(/ {fl('(+ (+ (* 12 '+mod(sp,4)+') (* 3 '+str(dirx)+')) '+str(fr)+')')} 48.0)",f"(/ {fl(div(sp,4))} 65.0)",1/48,1/65,c)
 def lerp(a,b): return f'(* 16.0 ({M}Lerp` {fl(P(a))} {fl(P(b))} _t))'
 IN=lambda a:f"(== {P('Area')} {a})"
 def npcs(cmp):
@@ -3378,8 +3454,8 @@ def rolling(k,d,x,y,sz=48):
         (if (> _turn 0) {spr('T_PocketSpin',x,y,sz,sz,f"(/ {fl(mod(n,16))} 16.0)",f"(/ {fl(div(n,16))} 14.0)",1/16,1/14)} (else {vehicle(k,d,x,y,sz)}))"""
 TT=P('TripT')
 def rider(row,t): return spr('T_PocketHeroCast','X','Y',80,'Cut',f"(/ (+ (* 3.0 {fl(mod(row,3))}) 2.0) 9.0)",f"(/ {fl(div(row,3))} 44.0)",1/9,'(/ Cut 4224.0)',t)
-def legs(row,t): return spr('T_PocketStyle','X','Y',32,'Long','(/ '+fl('Cell')+' 12.0)',f"(/ (+ 24.0 (* 32.0 {fl(row)})) 4224.0)",1/12,8/4224,t)
-def topper(row,t): return spr('T_PocketStyle','X','Y',32,'Cut','(/ '+fl('Cell')+' 12.0)',f"(/ {fl(row)} 132.0)",1/12,'(/ Cut 4224.0)',t)
+def legs(row,t): return spr('T_PocketStyleRide','X','Y',32,'Long','(/ '+fl('Cell')+' 24.0)',f"(/ (+ 24.0 (* 32.0 {fl(row)})) 4224.0)",1/24,8/4224,t)
+def topper(row,t): return spr('T_PocketStyleRide','X','Y',32,32,'(/ '+fl('Cell')+' 24.0)',f"(/ {fl(row)} 132.0)",1/24,1/132,t)
 def roadside(n,v0,h,y,f,c,k=1.0): # scenery that scrolls with the distance driven
     return f"""(bind _r{n} ({M}FMod` (* _dd {f}) {512.0*k}))
     (for _j{n} (range 3) {spr('T_PocketRoad',f"(- (+ -256.0 (* {512.0*k} {fl(f'_j{n}')})) _r{n})",y,512*k,h*k,0,v0,1,h/448,c)})"""
@@ -3434,7 +3510,8 @@ D['BP_PocketHUD']=f'''
       (:`17` (`self.DrawPick`))
       (:`18` (`self.DrawTrip`))
       (:`19` (`self.DrawCards`))
-      (:`20` (`self.DrawVoyage`)))
+      (:`20` (`self.DrawVoyage`))
+      (:`21` (`self.DrawNest`)))
     (if {P('TOn')} (`self.DrawTouch`))
     (if (and (and (!= {P('Mode')} 11) (!= {P('Mode')} 16)) (or (> {P('PadT')} 0.0) (and (== {P('Mode')} 4) (and (== {P('Sub')} 0) (== {P('Cursor')} 7)))))
       (bind _nm {ss(P('PadName'),ss('"Touch buttons"','"Keyboard and mouse"',f"(== {P('PadIn')} 2)"),f"(== {P('PadIn')} 1)")})
@@ -3900,7 +3977,11 @@ D['BP_PocketHUD']=f'''
   (if {IN(0)} (if (<= {pa('Dex',4)} 0) {spr('T_PocketTiles',698,122,44,12,112/256,0,24/256,.25)} {mini(4,0,696,82,48,fr=MARCH(1.5))}))
   (if (and {IN(3)} (< (+ (* 4 {div(P('PY'),12)}) {div(P('PX'),16)}) 3))
     (for _t7 (range 15) (if (> {pa('Trophies','_t7')} 0) {trophy('_t7','(+ (+ _rx 58.0) (* 17.0 '+fl(mod('_t7',8))+'))','(+ (+ _ry 9.0) (* 16.0 '+fl(div('_t7',8))+'))')})))
-  (if {IN(1)} {spr('T_PocketMagic',784,134,48,44,0,0,48/256,44/64)})
+  (if {IN(1)} {spr('T_PocketMagic',784,134,48,44,0,0,48/256,44/64)} {spr('T_PocketDaycare',208,134,48,44,0,0,48/256,44/64)})
+  (if (and {IN(26)} (and (and (>= {P('PX')} 16) (< {P('PX')} 32)) (and (>= {P('PY')} 12) (< {P('PY')} 24))))
+    (if (> {ln_('NSpecies')} 0) {mini(pa('NSpecies',0),0,302,300,fr=MARCH(1.6))})
+    (if (> {ln_('NSpecies')} 1) {mini(pa('NSpecies',1),0,434,300,fr=MARCH(1.9))})
+    (if (> {P('EggS')} 0) {spr('T_PocketDaycare',376,f"(- 298.0 (* 1.5 ({M}Abs` {sin('(* 3.0 '+P('Clock')+')')})))",16,18,48/256,4/64,32/256,36/64)}))
   ; Dot's Bodega: an Alleykit helps behind the counter, and Penny keeps watch from her crate
   (if (and {IN(3)} (and (>= {P('PX')} 48) (and (>= {P('PY')} 12) (< {P('PY')} 24))))
     {mini(209,0,792,225,fr=MARCH(1.2))}
@@ -3919,6 +4000,8 @@ D['BP_PocketHUD']=f'''
   (if (and {IN(3)} (and (>= {P('PY')} 24) (and (< {P('PY')} 36) (< {P('PX')} 32))))
     (for _w (range 2) (bind _lx2 (+ 46.0 (* 256.0 {fl('_w')}))) {rect('_lx2',406,20,42,INK)} {rect('(+ _lx2 2.0)',408,16,40,f"({M}SelectColor` {col('6a6090')} {col('6c8478')} (== _w 0))")} (for _u (range 5) {rect('(+ _lx2 2.0)',f"(+ 412.0 (* 8.0 {fl('_u')}))",16,2,INK)}) {rect('(+ _lx2 4.0)',400,12,8,INK)} {txt(q('UP'),'(+ _lx2 4.0)',401,GO)}))
   (`self.Parked` false) (`self.Boulders` false)
+  (if (and {IN(3)} (and (>= {P('PX')} 32) (and (>= {P('PY')} 24) (< {P('PY')} 36))))
+    (if (<= {pa('Trophies',si(10,11,'(< '+P('PX')+' 48)'))} 0) {spr('T_PocketStairGate',sf(608.0,864.0,'(< '+P('PX')+' 48)'),384,64,64,0,0,1,1)}))
   {npcs('>=')}
   (if (and (> {plen()} 0) (not {P('TripHide')}))
     (bind _ax {lerp('BX','AX')})
@@ -3964,9 +4047,9 @@ D['BP_PocketHUD']=f'''
   ; body, shoes, bottoms, top, hair, extras, then headwear
   {' '.join(small(*q) for q in rows()[0]+rows()[1][:2])}
   {' '.join(small(*q) for q in rows()[1][2:])})
-; The same hunter cut off at the chest or chin, to sit on or in something
+; The same hunter holding on to a ride; cells 0-11 are already cut where the ride covers them, 12-23 are whole
 (fn `HunterTop`
-  (params (X :type Float) (Y :type Float) (Cell :type Integer) (Cut :type Float))
+  (params (X :type Float) (Y :type Float) (Cell :type Integer))
   {ME}
   {' '.join(topper(*q) for q in rows()[0]+rows()[1][:2])}
   {' '.join(topper(*q) for q in rows()[1][2:])})
@@ -3981,11 +4064,12 @@ D['BP_PocketHUD']=f'''
   {ME}
   (bind _sea (and (== Kind 4) (or (== D 1) (== D 2))))
   (bind _rx (+ (- X 8.0) (* {sel('D',[0.0,1.0,-1.0,0.0],'Float')} {sf(7.0,sf(10.0,6.0,'(== Kind 4)'),'(== Kind 2)')}))) (bind _ry (- (- (+ Y {sf(4.0,0.0,'_sea')}) {sf(23.0,sf(22.0,20.0,'(!= D 0)'),'(== Kind 4)')}) Bob))
-  (bind _two (and (< Kind 3) (or (== D 1) (== D 2)))) (bind _up {sf(sf(6.0,4.0,'(== Kind 1)'),sf(sf(5.0,3.0,'(== D 0)'),0.0,'(< Kind 3)'),'_two')})
-  (if (and (!= Kind 3) (and (not _sea) (not _two))) (`self.Hunter` _rx (- _ry _up) (* 3 D)))
+  (bind _hc (+ (* 4 {si(2,f'({M}Clamp` (- Kind 1) 0 1)','(== Kind 4)')}) D))
+  (bind _two (and (< Kind 3) (or (== D 1) (== D 2)))) (bind _up {sf(sf(6.0,4.0,'(== Kind 1)'),sf(sf(8.0,7.0,'(== D 0)'),0.0,'(< Kind 3)'),'_two')})
+  (if (and (!= Kind 3) (and (not _sea) (not _two))) (`self.HunterTop` _rx (- _ry _up) (+ 12 _hc)))
   {rolling('(- Kind 1)','D','(- X 16.0)','(- (- Y 30.0) Bob)')}
-  (if _two (`self.HunterLeg` (+ _rx {sel('D',[0.0,-2.0,2.0,0.0],'Float')}) (+ (- _ry _up) 23.0) (* 3 D) {sf(11.0,9.0,'(== Kind 1)')}))
-  (if (and (!= Kind 3) (or _two (or _sea (or (== D 0) (== D 3))))) (`self.HunterTop` _rx (- _ry _up) (* 3 D) {sf(20.0,sf(24.0,23.0,'(or _two _sea)'),'(== D 0)')})))
+  (if _two (`self.HunterLeg` (+ _rx {sel('D',[0.0,-2.0,2.0,0.0],'Float')}) (+ (- _ry _up) 23.0) (+ 12 _hc) {sf(11.0,9.0,'(== Kind 1)')}))
+  (if (and (!= Kind 3) (or _two (or _sea (or (== D 0) (== D 3))))) (`self.HunterTop` _rx (- _ry _up) _hc)))
 
 (fn `HunterBig`
   (params (X :type Float) (Y :type Float) (Back :type Integer) (K :type Float))
@@ -4196,7 +4280,7 @@ D['BP_PocketHUD']=f'''
   {s('TextSize',1.0)}
   {rect(64,75,255,13,col('08060a',.6))}
   {txt(q('created by DethDatGamer AKA Jarron Person'),69,78,WH)}
-  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.12.3'),327,78,CY)}
+  {rect(323,75,49,13,col('08060a',.6))} {txt(q('v1.13.0'),327,78,CY)}
   {s('TextSize',1.0)}
   (bind _show (* 5 {mod(tr('(/ '+P('Clock')+' 2.5)'),40)}))
   (for _i (range 5) {mini('(+ _show _i)',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'88.0',fr=MARCH(4))})
@@ -4413,7 +4497,7 @@ D['BP_PocketHUD']=f'''
     (bind _x (+ 16.0 (* 36.0 {fl(mod('_i',5))}))) (bind _y (+ 28.0 (* 44.0 {fl(div('_i',5))})))
     {rect('_x','_y',34,42,f"({M}SelectColor` {SEL} {ROW} (== _i _c))")} (if (== _i _c) {rect('_x','(+ _y 40.0)',34,2,GO)})
     {spr('T_PocketTrophies15','(+ _x 3.0)','(+ _y 6.0)',28,28,f"(/ {fl('_i')} 15.0)",0,1/15,1,f"({M}SelectColor` {W_} {col('2c2a30')} (> {pa('Trophies','_i')} 0))")})
-  {txt(q('Every trophy adds 3 magic.'),20,166,WH)} {txt(q('3 open homes and rides.'),20,177,SOFT)} {txt(q('5 wake Holo grow.'),20,188,SOFT)} {txt(q('10 dojos open the pagoda.'),20,199,SOFT)}
+  {txt(q('Every trophy adds 3 magic.'),20,166,WH)} {txt(q('3 open more homes, rides.'),20,177,SOFT)} {txt(q('5 wake Holo grow.'),20,188,SOFT)} {txt(q('10 dojos open the pagoda.'),20,199,SOFT)}
   ; the chosen one turns in the light
   {rect(218,12,148,62,ROW)}
   (bind _w (* 56.0 {sf(f"(+ 0.12 (* 0.88 ({M}Abs` ({M}Cos` (* 1.6 {P('Clock')})))))",1.0,'_got')}))
@@ -4430,7 +4514,7 @@ D['BP_PocketHUD']=f'''
       {txt(P('PlayerN'),24,13,CY)}
       (`self.HunterArmed` 46.0 16.0 {si(2,3,f"(> {pa('WGun',P('Weapon'))} 0)")})
       {txt(cat('"Team  "',st(plen()),'" / 10"'),24,110,GO)}
-      {txt(cat('"Kinds "',st(P('Kinds')),'" / 256"'),24,124)}
+      {txt(cat('"Kinds "',st(P('Kinds')),'" / 257"'),24,124)}
       {txt(cat('"Lead  "',nn(0)),24,138,SOFT)}
       {txt(cat('"Deth $ "',st(P('Coins'))),24,152,GO)}
       {box(10,170,220,40)} {txt(q('TROPHIES'),20,178,CY)} {txt(cat(st(P('Won7')),'" / 15"'),20,192,GO)}
@@ -4450,7 +4534,7 @@ D['BP_PocketHUD']=f'''
     (:`2`
       (if (== {P('NoteO')} 1) (if (== {P('NotePg')} 1) (`self.DrawCard2` {P('Note')}) (else (`self.DrawCard` {P('Note')}))) (else
       {box(8,4,368,208)} {txt(q('FIELD NOTES'),20,12,CY)}
-      {txt(cat(st(P('Kinds')),'" / 256"'),160,12,GO)}
+      {txt(cat(st(P('Kinds')),'" / 257"'),160,12,GO)}
       {txt(cat('"Page "',st(f"(+ 1 {div(P('Note'),40)})"),'" of 7"'),304,12,SOFT)}
       (bind _n {P('Note')})
       (bind _first (* 40 {div('_n',40)}))
@@ -4459,7 +4543,7 @@ D['BP_PocketHUD']=f'''
       (for _i (range 40)
         (bind _sp (+ _first _i))
         (if (< _sp {ALL})
-        (`self.Sprite` "{R}Sprites/T_PocketMinis.T_PocketMinis" (+ 20.0 (* 35.0 {fl(mod('_i',10))})) (+ 26.0 (* 35.0 {fl(div('_i',10))})) 32.0 32.0 (/ {fl(mod('_sp',4))} 4.0) (/ {fl(div('_sp',4))} 64.0) 0.0208333 0.015625 ({M}SelectColor` {W_} {col('4a4078',1.0)} (> {pa('Dex','_sp')} 0)))))
+        (`self.Sprite` "{R}Sprites/T_PocketMinis.T_PocketMinis" (+ 20.0 (* 35.0 {fl(mod('_i',10))})) (+ 26.0 (* 35.0 {fl(div('_i',10))})) 32.0 32.0 (/ {fl(mod('_sp',4))} 4.0) (/ {fl(div('_sp',4))} 65.0) 0.0208333 0.0153846 ({M}SelectColor` {W_} {col('4a4078',1.0)} (> {pa('Dex','_sp')} 0)))))
       (bind _known (> {pa('Dex','_n')} 0))
       {txt(cat('"No. "',st('(+ _n 1)'),'"  "',ss(name('_n'),'"? ? ?"','_known')),20,172)}
       {txt(ss(sel(pa('Elem','_n'),EL,'String'),'""','_known'),170,173,ecol(pa('Elem','_n')))}
@@ -4509,15 +4593,18 @@ D['BP_PocketHUD']=f'''
       {rect(f"(+ 190.0 (* _rr ({M}Cos` _an)))",f"(+ 84.0 (* (* 0.7 _rr) {sin('_an')}))",4,4,ecol(pa('Elem','(`local.New`)'))) })
     (set `local.Sp` {si('(`local.New`)','(`local.Old`)',f"(or (>= (`local.T`) 3.0) (and (> (`local.T`) 1.2) (> {sin('(* (* 6.0 (`local.T`)) (`local.T`))')} 0.0)))")})
     ; A partner, or the hunter's own light, slides in and joins
-    (if (and (< (`local.T`) 1.2) (!= (`local.Mix`) -1))
+    (if (and (< (`local.T`) 1.2) (and (!= (`local.Mix`) -1) (> (`local.Mix`) -9)))
       (bind _dx (* 86.0 (- 1.0 (/ (`local.T`) 1.2))))
       (if (>= (`local.Mix`) 0) {spr('T_PocketBattlers','(+ 152.0 _dx)',44,80,80,f"(/ {fl(mod('(`local.Mix`)',5))} 5.0)",f"(/ {fl(div('(`local.Mix`)',5))} 52.0)",1/30,1/52)}
         (else (`self.HunterBig` (+ 152.0 _dx) 44.0 0 1.0))))
     (bind _lit {sf(f"(+ 1.0 (* 14.0 {mx(0.0,'(- 1.0 (* 1.4 (- (`local.T`) 3.0)))')}))",'(+ 1.0 (* 14.0 (* (`local.K`) (`local.K`))))','(>= (`local.T`) 3.0)')})
-    {spr('T_PocketBattlers',sf(132.0,'(- 152.0 (* 0.0 (`local.K`)))','(>= (`local.T`) 3.0)'),sf(24.0,44.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),f"(/ {fl(mod('(`local.Sp`)',5))} 5.0)",f"(/ {fl(div('(`local.Sp`)',5))} 52.0)",1/30,1/52,f"({M}MakeColor` _lit _lit _lit 1.0)")}
+    (if (and (<= (`local.Mix`) -9) (< (`local.T`) 3.0))
+      {spr('T_PocketDaycare',f"(+ 156.0 (* (* 1.3 (`local.T`)) {sin('(* 22.0 (`local.T`))')}))",40,72,81,f"(/ (+ 48.0 (* 32.0 {fl(f'({M}Clamp` '+tr('(`local.T`)')+' 0 2)')})) 256.0)",4/64,32/256,36/64)}
+      (else {spr('T_PocketBattlers',sf(132.0,'(- 152.0 (* 0.0 (`local.K`)))','(>= (`local.T`) 3.0)'),sf(24.0,44.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),sf(120.0,80.0,'(>= (`local.T`) 3.0)'),f"(/ {fl(mod('(`local.Sp`)',5))} 5.0)",f"(/ {fl(div('(`local.Sp`)',5))} 52.0)",1/30,1/52,f"({M}MakeColor` _lit _lit _lit 1.0)")}))
     {box(30,152,324,56)}
-    (if (< (`local.T`) 3.0) {txt(cat('"What is this? "',name('(`local.Old`)'),ss('" and "','" is growing!"','(>= (`local.Mix`) 0)'),ss(cat(name(f"({M}Max` 0 (`local.Mix`))"),'" are becoming one!"'),'""','(>= (`local.Mix`) 0)')),42,166,WH,50)}
-      (else {txt(cat(name('(`local.Old`)'),'" became "',name('(`local.New`)'),'"!"'),42,162,GO,50)}
+    (if (< (`local.T`) 3.0) {txt(ss('"Your egg is moving! Something wants to come out..."',cat('"What is this? "',name('(`local.Old`)'),ss('" and "','" is growing!"','(>= (`local.Mix`) 0)'),ss(cat(name(f"({M}Max` 0 (`local.Mix`))"),'" are becoming one!"'),'""','(>= (`local.Mix`) 0)')),'(<= (`local.Mix`) -9)'),42,166,WH,50)}
+      (else {txt(ss(cat(name('(`local.New`)'),'" hatched from the egg!"'),cat(name('(`local.Old`)'),'" became "',name('(`local.New`)'),'"!"'),'(<= (`local.Mix`) -9)'),42,162,GO,50)}
+        (if (== (`local.Mix`) -10) {txt(q('Your team is full, so it waits in the meadow.'),42,176,CY)})
         (if (>= {pa('Spec','(`local.New`)')} 0) {txt(cat('"Special move: "',pa('MoveN',f"({M}Max` 0 {pa('Spec','(`local.New`)')})"),'"!"'),42,176,CY)})
         {txt(q('^E continue'),42,191,SOFT)}))))
 (fn `DrawColors`
@@ -4650,6 +4737,28 @@ D['BP_PocketHUD']=f'''
         {txt(sel(P('Cursor'),HAPP,'String'),196,'(+ 58.0 _bob)',WH,22)}
         (else {txt(q('Pick one and press ^E to cast'),158,84,SOFT)}))))
   {box(4,166,376,46)} {txt(ss(q('Your wristband hums, ready to cast.   ^X back'),P('Msg'),f'(== {P("Msg")} "")'),16,175,WH,57)})
+(fn `DrawNest`
+  {ME}
+  {box(4,4,188,152)} {box(196,4,184,152)} {box(4,158,376,54)}
+  {txt(q('COZY NEST DAYCARE'),16,12,CY)} {txt(q('YOUR TEAM'),208,12,CY)}
+  (bind _c {P('Cursor')}) (bind _nn {ln_('NSpecies')})
+  {rect(10,f"(+ 25.0 (* 42.0 {fl(f'({M}Min` _c 2)')}))",176,41,f"({M}SelectColor` {SEL} {col('000000',0.0)} (< _c 3))")}
+  (for _i (range 2)
+    (bind _y (+ 26.0 (* 42.0 {fl('_i')})))
+    {spr('T_PocketDaycare',14,'(+ _y 13.0)',52,24,156/256,12/64,52/256,24/64)}
+    (if (< _i _nn)
+      {mini(pa('NSpecies','_i'),0,24,'(- _y 1.0)',32,fr=MARCH(2))}
+      {txt(nn('_i','N'),74,'(+ _y 8.0)',ecol(pa('Elem',pa('NSpecies','_i'))))} {txt(cat('"Level "',st(pa('NLevel','_i'))),74,'(+ _y 21.0)')}
+      (else {txt(q('Empty nest'),74,'(+ _y 14.0)',SOFT)})))
+  (if (> {P('EggS')} 0) {spr('T_PocketDaycare',28,109,34,38,'(/ (+ 48.0 (* 32.0 0.0)) 256.0)',4/64,32/256,36/64)} {txt(q('An egg!'),74,118,GO)} {txt(q('^E take it'),74,131)}
+    (elif (> {P('EggC')} 0) {spr('T_PocketDaycare',28,109,34,38,'(/ (+ 48.0 (* 32.0 0.0)) 256.0)',4/64,32/256,36/64)} {txt(q('In your bag'),74,118,CY)} {txt(cat('"Steps left: "',st(P('EggH'))),74,131)})
+    (else {txt(q('No egg yet'),74,124,SOFT)}))
+  (for _i (range {ln_('PSpecies')})
+    (bind _y (+ 29.0 (* 12.4 {fl('_i')})))
+    (if (== (- _c 3) _i) {rect(200,'(- _y 3.0)',176,13,SEL)})
+    {txt(nn('_i'),210,'_y',f"({M}SelectColor` {GO} {WH} (== (- _c 3) _i))")} {rtxt(cat('"Lv "',st(pa('PLevel','_i'))),370,'_y',SOFT)})
+  {txt(ss(ss('"Leave two friends here. The same family, or anyone with a Mimeo, can leave you an egg."',ss('"There is an egg in the nest! Pick it on the left."',ss(cat('"They get along! Steps until a "',name(f"({M}Max` 0 (- {P('EggP')} 1))"),'" egg: "',st(f"(- {EGGN(P('EggP'))} {P('EggW')})")),'"They play nicely, but no egg will come. Try the same family, or pair one with a Mimeo."',f"(> {P('EggP')} 0)"),f"(> {P('EggS')} 0)"),'(< _nn 2)'),P('Msg'),f'(== {P("Msg")} "")'),16,167,WH,58)}
+  {txt(q('^E choose   ^X leave'),16,196,SOFT)})
 (fn `DrawShop`
   {ME}
   {box(4,4,214,150)} {box(222,4,158,150)} {box(4,158,376,54)}
@@ -4793,7 +4902,7 @@ D['BP_PocketHUD']=f'''
   {box(42,20,300,176)}
   {s('TextSize',2.0)} {txt(q('SUMMIT REACHED!'),102,34,GO)} {s('TextSize',1.0)}
   (for _i (range 5) {mini('_i',0,f"(+ 82.0 (* 47.0 {fl('_i')}))",'62.0',fr=MARCH(4))})
-  {txt(q('Monolo, guardian of the valley, walks with you now. Can you fill in all 256 field notes?'),62,112,WH,44)}
+  {txt(q('Monolo, guardian of the valley, walks with you now. Can you fill in all 257 field notes?'),62,112,WH,44)}
   {txt(q('Thank you for playing!'),126,152,CY)}
   {txt(q('Press ^E to keep exploring'),117,174,SOFT)})
 ; An arrow in flight; Way is 1 to the right, -1 to the left
@@ -5226,6 +5335,7 @@ D['BP_PocketHUD']=f'''
         (else {txt(ss('"What will you and"','"What will"',HUMP),18,177)} {txt(cat(P('OwnN'),'" do?"'),18,188)} {txt(q('^T: field notes'),18,199,SOFT)}))
       {menu(P('Cursor'))})
     (:`2`
+      {box(6,44,142,18)} {txt(ss('"^R Last attack: on"','"^R Last attack: off"',f"(== {P('MvOff')} 0)"),15,49,f"({M}SelectColor` {CY} {SOFT} (== {P('MvOff')} 0))")}
       (bind _kn {nk(P('OwnL'))})
       (for _i (range 9) (`self.Text` {ss(move(P('OwnS'),'_i'),cat('"Lv "',st(sel('_i',SKL))),'(< _i _kn)')} (+ 24.0 (* 90.0 {fl(mod('_i',3))})) (+ 177.0 (* 11.0 {fl(div('_i',3))})) ({M}SelectColor` {GO} ({M}SelectColor` {WH} {DIM} (< _i _kn)) (== _i {P('Cursor')})) 99 999))
       {ptr(f"(+ 12.0 (* 90.0 {fl(mod(P('Cursor'),3))}))",f"(+ 177.0 (* 11.0 {fl(div(P('Cursor'),3))}))")}
@@ -5300,7 +5410,7 @@ def nest(t):
             if k:
                 a=b+k.end(); e=end(t,a); t=t[:b-1]+'\n'+t[a:e]+')'+t[e:]; break
         else: return t
-PV=dict(BPrev='Boolean',Phone='Boolean',**{k_:'Integer' for k_ in ('PSel','BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
+PV=dict(MvMem='Array of Integer',MvOff='Integer',**{k_:'Array of Integer' for k_ in NEST[:4]},NNick='Array of String',**{k_:'Integer' for k_ in ('EggW','EggS','EggC','EggH','EggP','KinR')},BPrev='Boolean',Phone='Boolean',**{k_:'Integer' for k_ in ('PSel','BJam','ShSort','ShFor','UpM','VizM','MBtn','FrI','FrS','SceneM','VoK','VoF','VoN','VoD')},**{k_:'Float' for k_ in ('VoX','VoY','VoU','VoV','VoT')},**{k_:'Array of Integer' for k_ in ('ShOrd','ShKey','Relic','FlDone','CWin','Jig','CDeck','CHand','OHand','ODeck','KMon','KHp','KEn','KEo','KSt','KNew','KGu','KCnt')},KQ='Array of String',**{k_:'Integer' for k_ in ('CNext','KEl','KTurn','KAtt','KRet','KBst','KSel','KHit','KWon')},**{k_:'Integer' for k_ in ('JigH','NotePg','CWho','CSc','OSc','CPh')},CT='Float',Und='Array of Integer',UndN='Array of Integer',SortS='Array of String',TMid='Float',WrenP='Integer',WrenT='Integer',WrenD='Integer',WrenW='Integer',TUp='Float',SaveN='Integer',SlotStep='Integer',SlotW='Integer',LoadOk='Boolean',SlotU='Array of Integer',SlotP='Array of Integer',SlotT='Array of String',SlotX='Array of String',TapX='Float',TapY='Float',TapN='Integer',Boul='Array of Integer',BoulI='Integer',SortK='Array of Integer',SortBy='Integer',TripA='Integer',TripFrom='String',TripTo='String',TripT='Float',TripN='Integer',TripHide='Boolean',TripFull='Boolean',TripSnd='AudioComponent Object Reference',PadSet='Integer',PadIn='Integer',PadK='Integer',PadBrand='Integer',PadSeen='Boolean',PadT='Float',PadName='String',TouchM='Integer',SaveBad='Boolean',RunLock='Boolean',TGrab='Array of Integer',TBig='Float',TCell='Float',TOn='Boolean',TStep='Boolean',TPulse='Boolean',RideKey='Boolean',TDir='Integer',TS='Float',TW='Float',TH='Float',TRep='Float',Btn='Array of Integer',BtnP='Array of Integer',TTest='Array of Float',Trial='Array of Integer',RideC='Array of Integer',PG='Array of Integer',PH='Array of Integer',PKind='Integer',PPad='Integer',PFl='Float',NoteO='Integer',Best='Integer',Knock='Boolean',PNick='Array of String',SNick='Array of String',QNick='Array of String',PlayerN='String',Typed='String',OwnN='String',NameT='Integer',Opening='Integer',Extra='Integer',TeamO='Integer',VizF='Array of Float (single-precision)',VizB='Array of Float',VizP='Array of Float',VizC='Array of Float',Charm='Integer',PairF='Integer',PairA='Integer',PairB='Integer',Bag='Array of Integer',OwnList='Array of Integer',NF='Array of Integer',GOld='Array of Integer',GNew='Array of Integer',GMix='Array of Integer',Chart='Array of Integer',Spec='Array of Integer',CmbA='Array of Integer',CmbB='Array of Integer',Jam='Integer',JamK='Integer',JamT='Float',Link='String',LinkW='UserWidget Object Reference',HintN='Integer',Arm='Integer',GT='Float',GBack='Integer',ShownI='Integer',WanI='Integer',WanX='Integer',WanY='Integer',WanT='Float',WanC='Float',DoorHold='Boolean',AmbI='Integer',AmbD='Integer',AmbX='Integer',AmbY='Integer',AmbLast='Integer',AmbT='Float',Trap='Boolean',Story='Integer',SLn='Integer',SEnd='Integer',CardT='Float',GoalT='Float',TimeMin='Float',DayN='Integer',Season='Integer',Night='Float',Warm='Float',SeasonT='Float',SkyR='Float',**{a:'Array of Integer' for a in ('OwnW','Spells','Homes','Trophies','Found','QH','QR','Rides','Ruins','Beat','PZ','NHere','SkillT')},**{k:('Array of String' if isinstance(x[0],str) else 'Array of Integer') for k,x in TAB.items() if k!="VizF"},**{a:'Boolean' for a in ('Afloat','PDone','Hint','Fly','GuardO','GuardF','StunO','StunF')},RepT='Float',**{a:'Integer' for a in ('Treats','Calm','Part','Paint_','Tune','Ride','PN','PB','PZId','PLast','Moves','Fare','MapFrom','FMove','BuffO','BuffF','Coins','Weapon','HMP','HHP','MMax','Won7','Badges','Slot','Pending','Shop','Duel','FoeI','RHP','RMax','HAct','Chosen','CastEl','ShownH','ShownR','Call')},AtRival='Boolean',Area='Integer',WarpT='Float',**{a:'Array of Integer' for a in REST[:4]},GC='Integer',GR='Integer',Page='Integer',PickSide='Integer',Standing='Integer',Msg='String',Look='Array of Integer',StyleN='Array of String',StyleC='Array of Integer',StyleO='Array of Integer',NewStart='Boolean',NeedLook='Boolean',Turn_='Integer',Note='Integer',Mode='Integer',Sub='Integer',Phase='Integer',NextPhase='Integer',Cursor='Integer',Picked='Integer',NavX='Integer',NavY='Integer',Held='Integer',PX='Integer',PY='Integer',FX='Integer',FY='Integer',AX='Integer',AY='Integer',BX='Integer',BY='Integer',Dir='Integer',ADir='Integer',Flip='Integer',Grace='Integer',Region='Integer',Kinds='Integer',Lead='Integer',FoeS='Integer',FoeL='Integer',FoeHP='Integer',FoeMax='Integer',Arena='Integer',QI='Integer',BtlFx='Integer',OwnS='Integer',OwnL='Integer',TalkTo='Integer',
  Ok='Boolean',Back='Boolean',MenuKey='Boolean',Run='Boolean',Moving='Boolean',HasSave='Boolean',Confirming='Boolean',FoeGone='Boolean',OwnGone='Boolean',Won='Boolean',Forced='Boolean',
  SplT='Float',SplN='Integer',Clock='Float',MoveT='Float',FxT='Float',RegionT='Float',ShownFoe='Float',ShownOwn='Float',TgtFoe='Float',TgtOwn='Float',QT='Float',FadeT='Float',Roll='Float',AimT='Float',AimX='Float',AimY='Float',Aimed='Float',Volume='Float',
  Sol='String',Line='String',Under='String',Music='AudioComponent Object Reference',**{a:'Array of Integer' for a in ('PSpecies','PLevel','PXP','PHP','Dex','QFoe','QOwn','QSp','QLv','QFx')},QText='Array of String',Names='Array of String',MoveN='Array of String',**{a:'Array of Integer' for a in ('Elem','HPB','HPG','Spd','Atk','Rate','Evo','EvoLv','MSet','Home','ZoneA','ZoneN','MoveP','MoveA','MoveD')})

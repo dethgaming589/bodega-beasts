@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # a newer push replaces an older check of the same branch
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   scripts:
     name: Scripts and data
@@ -45,10 +50,14 @@ jobs:
           filter: blob:none
           sparse-checkout: Docs
       - name: Install, look at the files, then uninstall
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           bash install.sh
           game="$HOME/.local/share/BodegaBeasts"
           head -1 "$game/README.txt"
+          # on a release, the download must be that version
+          if [ -n "$TAG" ]; then head -1 "$game/README.txt" | grep -F "${TAG#v}"; fi
           test -x "$game/BodegaBeasts.sh"
           test -f "$game/MyProject4/Binaries/Linux/BodegaBeasts-Linux-Shipping"
           bash install.sh --uninstall
