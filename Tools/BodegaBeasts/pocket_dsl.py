@@ -730,10 +730,9 @@ D['BP_PocketPawn']=f'''
     {s('TW',f"(/ ({M}Conv_IntToDouble` _sx) {v('TS')})")} {s('TH',f"(/ ({M}Conv_IntToDouble` _sy) {v('TS')})")}
     (if (< {ln('TGrab')} 8) ({AR}Array_Resize` {v('TGrab')} 8) (for _g (range 8) {aset('TGrab','_g',-1)}))
     {s('TBig',f"({M}FClamp` (- (* 0.5 (- {v('TW')} 384.0)) 8.0) 44.0 52.0)")}
-    (bind _fgt (or (== {v('Mode')} 2) (== {v('Mode')} 5)))
     {s('TCell',"(/ (+ 5.0 (* 2.0 {v('TBig')})) 3.0)".replace("{v('TBig')}",v('TBig')))}
-    ; in battle the arrows sit above the text box, unless there is room beside or below the picture
-    {s('TMid',sf(f"(+ (+ 48.0 (* 0.5 (- {v('TH')} 216.0))) (* 1.5 {v('TCell')}))",f"(+ 8.5 {v('TBig')})",f"(and _fgt (and (< {v('TW')} 624.0) (< {v('TH')} 456.0)))"))}
+    ; the buttons sit in the same place on every screen
+    {s('TMid',f"(+ 8.5 {v('TBig')})")}
     {s('TUp',f"(- {v('TMid')} (* 1.5 {v('TCell')}))")}
     (bind (_x1 _y1 _p1) (`PlayerController.GetInputTouchState` _pc "Touch1")) (if _p1 (`self.TouchAt` _x1 _y1 0) (else {aset('TGrab',0,-1)}))
     (bind (_x2 _y2 _p2) (`PlayerController.GetInputTouchState` _pc "Touch2")) (if _p2 (`self.TouchAt` _x2 _y2 1) (else {aset('TGrab',1,-1)}))
@@ -759,8 +758,8 @@ D['BP_PocketPawn']=f'''
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) (+ 2.5 (* 0.5 {v('TBig')}))) (< ({M}Abs` (- _w (- {v('TH')} (+ {v('TMid')} (+ 2.5 (* 0.5 {v('TBig')})))))) (+ 2.5 (* 0.5 {v('TBig')})))) {aset('TGrab','Finger',4)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) (+ 2.5 (* 0.5 {v('TBig')}))) (< ({M}Abs` (- _w (- {v('TH')} (- {v('TMid')} (+ 2.5 (* 0.5 {v('TBig')})))))) (+ 2.5 (* 0.5 {v('TBig')})))) {aset('TGrab','Finger',5)})
     (elif (and (< ({M}Abs` (- _u (- {v('TW')} (+ 4.0 (* 0.5 {v('TBig')}))))) 22.0) (< ({M}Abs` (- _w (- {v('TH')} (+ {v('TMid')} (+ 27.5 {v('TBig')}))))) 22.0)) (if (or (== {v('Mode')} 1) (== {v('Mode')} 20)) {aset('TGrab','Finger',7)}))
-    (elif (or (and (<= {v('Mode')} 1) (and (< ({M}Abs` _dx) (+ 8.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dy) (+ 14.0 (* 1.5 {v('TCell')})))))
-        (or (and (< ({M}Abs` _dx) (+ 1.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dy) (* 0.5 {v('TCell')}))) (and (< ({M}Abs` _dy) (+ 1.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dx) (* 0.5 {v('TCell')}))))) {aset('TGrab','Finger',10)})
+    (elif (and (not (and (and (or (== {v('Mode')} 2) (== {v('Mode')} 5)) (< (- (+ 108.0 (* 0.5 {v('TH')})) {v('TMid')}) 171.0)) (and (> (- _u (* 0.5 (- {v('TW')} 384.0))) 6.0) (> (- _w (* 0.5 (- {v('TH')} 216.0))) 170.0)))) (or (and (<= {v('Mode')} 1) (and (< ({M}Abs` _dx) (+ 8.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dy) (+ 14.0 (* 1.5 {v('TCell')})))))
+        (or (and (< ({M}Abs` _dx) (+ 1.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dy) (* 0.5 {v('TCell')}))) (and (< ({M}Abs` _dy) (+ 1.0 (* 1.5 {v('TCell')}))) (< ({M}Abs` _dx) (* 0.5 {v('TCell')})))))) {aset('TGrab','Finger',10)})
     (elif (and (> _u 60.0) (< _u (- {v('TW')} 60.0))) {aset('TGrab','Finger',9)} {s('TapX',f"(- _u (* 0.5 (- {v('TW')} 384.0)))")} {s('TapY',f"(- _w (* 0.5 (- {v('TH')} 216.0)))")})))
   (if (== {ag('TGrab','Finger')} 10)
     (if (> (+ (* _dx _dx) (* _dy _dy)) 30.0)
@@ -3378,6 +3377,7 @@ def rolling(k,d,x,y,sz=48):
         (if (> _turn 0) {spr('T_PocketSpin',x,y,sz,sz,f"(/ {fl(mod(n,16))} 16.0)",f"(/ {fl(div(n,16))} 14.0)",1/16,1/14)} (else {vehicle(k,d,x,y,sz)}))"""
 TT=P('TripT')
 def rider(row,t): return spr('T_PocketHeroCast','X','Y',80,'Cut',f"(/ (+ (* 3.0 {fl(mod(row,3))}) 2.0) 9.0)",f"(/ {fl(div(row,3))} 44.0)",1/9,'(/ Cut 4224.0)',t)
+def legs(row,t): return spr('T_PocketStyle','X','Y',32,'Long','(/ '+fl('Cell')+' 12.0)',f"(/ (+ 24.0 (* 32.0 {fl(row)})) 4224.0)",1/12,8/4224,t)
 def topper(row,t): return spr('T_PocketStyle','X','Y',32,'Cut','(/ '+fl('Cell')+' 12.0)',f"(/ {fl(row)} 132.0)",1/12,'(/ Cut 4224.0)',t)
 def roadside(n,v0,h,y,f,c,k=1.0): # scenery that scrolls with the distance driven
     return f"""(bind _r{n} ({M}FMod` (* _dd {f}) {512.0*k}))
@@ -3970,14 +3970,22 @@ D['BP_PocketHUD']=f'''
   {' '.join(topper(*q) for q in rows()[0]+rows()[1][:2])}
   {' '.join(topper(*q) for q in rows()[1][2:])})
 ; The hunter on a ride, both facing D: 0 toward you, 1 left, 2 right, 3 away
+; The same hunter from the hips down, Long units tall: a leg over the side of a bike
+(fn `HunterLeg`
+  (params (X :type Float) (Y :type Float) (Cell :type Integer) (Long :type Float))
+  {ME}
+  {' '.join(legs(*q) for q in rows()[0])})
 (fn `Mounted`
   (params (X :type Float) (Y :type Float) (Kind :type Integer) (D :type Integer) (Bob :type Float))
   {ME}
   (bind _sea (and (== Kind 4) (or (== D 1) (== D 2))))
-  (bind _rx (+ (- X 8.0) (* {sel('D',[0.0,1.0,-1.0,0.0],'Float')} {sf(6.0,sf(10.0,6.0,'(== Kind 4)'),'(== Kind 2)')}))) (bind _ry (- (- (+ Y {sf(4.0,0.0,'_sea')}) {sf(23.0,sf(22.0,20.0,'(!= D 0)'),'(== Kind 4)')}) Bob))
-  (if (and (!= Kind 3) (not _sea)) (`self.Hunter` _rx _ry (* 3 D)))
+  (bind _rx (+ (- X 8.0) (* {sel('D',[0.0,1.0,-1.0,0.0],'Float')} {sf(7.0,sf(10.0,6.0,'(== Kind 4)'),'(== Kind 2)')}))) (bind _ry (- (- (+ Y {sf(4.0,0.0,'_sea')}) {sf(23.0,sf(22.0,20.0,'(!= D 0)'),'(== Kind 4)')}) Bob))
+  (bind _two (and (< Kind 3) (or (== D 1) (== D 2)))) (bind _up {sf(sf(6.0,4.0,'(== Kind 1)'),sf(sf(5.0,3.0,'(== D 0)'),0.0,'(< Kind 3)'),'_two')})
+  (if (and (!= Kind 3) (and (not _sea) (not _two))) (`self.Hunter` _rx (- _ry _up) (* 3 D)))
   {rolling('(- Kind 1)','D','(- X 16.0)','(- (- Y 30.0) Bob)')}
-  (if (and (!= Kind 3) (or _sea (or (== D 0) (== D 3)))) (`self.HunterTop` _rx _ry (* 3 D) {sf(20.0,sf(24.0,23.0,'_sea'),'(== D 0)')})))
+  (if _two (`self.HunterLeg` (+ _rx {sel('D',[0.0,-2.0,2.0,0.0],'Float')}) (+ (- _ry _up) 23.0) (* 3 D) {sf(11.0,9.0,'(== Kind 1)')}))
+  (if (and (!= Kind 3) (or _two (or _sea (or (== D 0) (== D 3))))) (`self.HunterTop` _rx (- _ry _up) (* 3 D) {sf(20.0,sf(24.0,23.0,'(or _two _sea)'),'(== D 0)')})))
+
 (fn `HunterBig`
   (params (X :type Float) (Y :type Float) (Back :type Integer) (K :type Float))
   {ME}
